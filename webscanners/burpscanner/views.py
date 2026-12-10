@@ -286,7 +286,9 @@ def export(request):
 
         zap_resource = BurpResource()
         queryset = WebScanResultsDb.objects.filter(
-            scanner="Burp", scan_id__in=value_split
+            scanner="Burp",
+            scan_id__in=value_split,
+            organization=request.user.organization,
         )
         dataset = zap_resource.export(queryset)
         if report_type == "csv":

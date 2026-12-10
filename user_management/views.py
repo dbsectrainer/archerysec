@@ -523,7 +523,7 @@ class OrganizationDetail(APIView):
 
     permission_classes = (
         IsAuthenticated,
-        permissions.IsAdmin,
+        permissions.IsSuperAdmin,
     )
 
     def get(self, request):
@@ -553,7 +553,7 @@ class OrgAdd(APIView):
 
     permission_classes = (
         IsAuthenticated,
-        permissions.IsAdmin,
+        permissions.IsSuperAdmin,
     )
 
     def get(self, request):
@@ -579,7 +579,7 @@ class OrgEdit(APIView):
 
     permission_classes = (
         IsAuthenticated,
-        permissions.IsAdmin,
+        permissions.IsSuperAdmin,
     )
 
     def get(self, request, uu_id=None):

@@ -2,6 +2,8 @@
 
 from rest_framework import serializers
 
+from common.validation import UnsafeTarget, validate_outbound_url
+
 from findings.models import (Asset, AuditEvent, Engagement, Finding,
                              FindingNote, FindingOccurrence, ImportJob, Scan,
                              SavedFilter, StatusHistory, WebhookEndpoint)
@@ -157,6 +159,13 @@ class AuditEventSerializer(serializers.ModelSerializer):
 
 class WebhookEndpointSerializer(serializers.ModelSerializer):
     secret = serializers.CharField(write_only=True, required=True)
+
+    def validate_url(self, value):
+        try:
+            validate_outbound_url(value)
+        except UnsafeTarget as exc:
+            raise serializers.ValidationError(str(exc))
+        return value
 
     class Meta:
         model = WebhookEndpoint

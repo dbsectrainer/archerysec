@@ -138,3 +138,41 @@ def validate_scan_target(target: str) -> str:
                 "set ARCHERYSEC_ALLOW_PRIVATE_TARGETS=1 or add an allowlist entry"
             )
     return host
+
+
+def validate_outbound_url(url: str) -> str:
+    """Validate a tenant-supplied outbound URL (e.g. a webhook receiver).
+
+    Unlike scan targets, this ignores ``ARCHERYSEC_TARGET_ALLOWLIST`` and only
+    applies the SSRF rules: http(s) only, no cloud metadata addresses, and no
+    private/loopback/link-local/reserved addresses (including after DNS
+    resolution) unless ``ARCHERYSEC_ALLOW_PRIVATE_TARGETS`` is enabled.
+    """
+    value = (url or "").strip()
+    if urlsplit(value).scheme.lower() not in {"http", "https"}:
+        raise UnsafeTarget("URL must use http or https")
+    host = _host_from_target(value)
+    if host in METADATA_HOSTNAMES:
+        raise UnsafeTarget("cloud metadata endpoints are not valid URLs")
+
+    allow_private = bool(getattr(settings, "ARCHERYSEC_ALLOW_PRIVATE_TARGETS", False))
+    try:
+        candidates = [ipaddress.ip_address(host)]
+    except ValueError:
+        try:
+            candidates = [
+                ipaddress.ip_address(info[4][0])
+                for info in socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
+            ]
+        except OSError:
+            return host
+
+    for address in candidates:
+        if address in METADATA_IPS:
+            raise UnsafeTarget("URL resolves to a cloud metadata address")
+        if _is_blocked_ip(address) and not allow_private:
+            raise UnsafeTarget(
+                "URL resolves to a private/loopback/reserved address; "
+                "set ARCHERYSEC_ALLOW_PRIVATE_TARGETS=1 to allow"
+            )
+    return host

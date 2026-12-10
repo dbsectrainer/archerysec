@@ -4,9 +4,11 @@ from django.core.mail import send_mail
 from archerysettings.models import EmailDb
 
 
-def email_sch_notify(subject, message):
+def email_sch_notify(subject, message, organization=None):
     to_mail = ""
     all_email = EmailDb.objects.all()
+    if organization is not None:
+        all_email = all_email.filter(organization=organization)
     for email in all_email:
         to_mail = email.recipient_list
 

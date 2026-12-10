@@ -393,3 +393,17 @@ class ApiKeyRotationTest(TestCase):
             anonymous.get("/api/v2/findings/", HTTP_X_API_KEY=new_raw).status_code,
             200,
         )
+
+
+class WebhookSsrfApiTest(TestCase):
+    """Creating a webhook pointing at an internal address is rejected."""
+
+    def test_internal_url_rejected_on_create(self):
+        from findings.serializers import WebhookEndpointSerializer
+
+        for url in ("http://169.254.169.254/x", "http://127.0.0.1/x", "file:///etc/passwd"):
+            serializer = WebhookEndpointSerializer(
+                data={"url": url, "secret": "s", "events": ["import.completed"]}
+            )
+            self.assertFalse(serializer.is_valid(), url)
+            self.assertIn("url", serializer.errors)

@@ -8,6 +8,7 @@ import logging
 import requests
 from celery import shared_task
 
+from common.validation import UnsafeTarget, validate_outbound_url
 from findings.models import WebhookDelivery
 from findings.webhooks import signature_for
 
@@ -33,6 +34,13 @@ def deliver_webhook(self, delivery_id):
     signature = signature_for(endpoint.secret, body)
     delivery.attempts += 1
     try:
+        validate_outbound_url(endpoint.url)
+    except UnsafeTarget as exc:
+        delivery.status = "failed"
+        delivery.save(update_fields=["attempts", "status", "updated_at"])
+        logger.warning("webhook %s blocked: %s", delivery_id, exc)
+        return "blocked"
+    try:
         response = requests.post(
             endpoint.url,
             data=body,
@@ -43,6 +51,7 @@ def deliver_webhook(self, delivery_id):
                 "X-ArcherySec-Delivery": str(delivery.id),
             },
             timeout=10,
+            allow_redirects=False,
         )
         delivery.response_code = response.status_code
         delivery.status = "delivered" if 200 <= response.status_code < 300 else "failed"

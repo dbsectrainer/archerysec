@@ -81,7 +81,11 @@ class EmailSetting(APIView):
         subject_test = "test"
         message = "test"
 
-        email = email_sch_notify(subject=subject_test, message=message)
+        email = email_sch_notify(
+            subject=subject_test,
+            message=message,
+            organization=request.user.organization,
+        )
 
         if email is False:
             setting_status = False

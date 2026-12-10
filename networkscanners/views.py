@@ -256,7 +256,7 @@ class OpenvasDetails(APIView):
     def post(self, request):
         setting_id = uuid.uuid4()
         save_openvas_setting = save_settings.SaveSettings(
-            api_data,
+            api_data, request.user.organization
         )
 
         if request.POST.get("openvas_enabled") == "on":
@@ -343,7 +343,7 @@ class OpenvasSetting(APIView):
 
     def get(self, request):
         load_openvas_setting = load_settings.ArcherySettings(
-            api_data,
+            api_data, request.user.organization
         )
         openvas_host = load_openvas_setting.openvas_host()
         openvas_port = load_openvas_setting.openvas_port()
@@ -487,7 +487,7 @@ class OpenvasSettingEnable(APIView):
 
     def get(self, request):
         load_nv_setting = load_settings.ArcherySettings(
-            api_data,
+            api_data, request.user.organization
         )
         nv_enabled = str(load_nv_setting.nv_enabled())
         nv_online = str(load_nv_setting.nv_enabled())
@@ -523,7 +523,7 @@ class OpenvasSettingEnableDetails(APIView):
 
     def post(self, request):
         save_nv_setting = save_settings.SaveSettings(
-            api_data,
+            api_data, request.user.organization
         )
         if str(request.POST.get("nv_enabled")) == "on":
             nv_enabled = True

@@ -26,8 +26,11 @@ from archerysettings.models import (ArachniSettingsDb, BurpSettingDb, EmailDb,
 
 
 class SaveSettings:
-    def __init__(self, setting_file):
+    def __init__(self, setting_file, organization):
+        if organization is None:
+            raise ValueError("SaveSettings requires an organization")
         self.setting_file = setting_file
+        self.organization = organization
 
     def nmap_vulners(self, enabled, version, online, timing):
         """
@@ -38,7 +41,7 @@ class SaveSettings:
         :param timing:
         :return:
         """
-        all_nv = NmapVulnersSettingDb.objects.filter()
+        all_nv = NmapVulnersSettingDb.objects.filter(organization=self.organization)
         all_nv.delete()
         if timing > 5:
             timing = 5
@@ -46,7 +49,11 @@ class SaveSettings:
             timing = 0
 
         save_nv_settings = NmapVulnersSettingDb(
-            enabled=enabled, version=version, online=online, timing=timing
+            enabled=enabled,
+            version=version,
+            online=online,
+            timing=timing,
+            organization=self.organization,
         )
         save_nv_settings.save()
 
@@ -58,14 +65,16 @@ class SaveSettings:
         :param zaport:
         :return:
         """
-        all_zap = ZapSettingsDb.objects.filter()
+        all_zap = ZapSettingsDb.objects.filter(organization=self.organization)
         all_zap.delete()
 
         save_zapsettings = ZapSettingsDb(
             zap_url=zaphost,
             zap_api=apikey,
             zap_port=zaport,
+            enabled=True,
             setting_id=setting_id,
+            organization=self.organization,
         )
         save_zapsettings.save()
 
@@ -77,7 +86,7 @@ class SaveSettings:
         :return:
         """
 
-        all_burp = BurpSettingDb.objects.filter()
+        all_burp = BurpSettingDb.objects.filter(organization=self.organization)
         all_burp.delete()
 
         save_burpsettings = BurpSettingDb(
@@ -85,6 +94,7 @@ class SaveSettings:
             burp_port=burport,
             burp_api_key=burpapikey,
             setting_id=setting_id,
+            organization=self.organization,
         )
         save_burpsettings.save()
 
@@ -112,6 +122,7 @@ class SaveSettings:
             user=openvas_user,
             password=openvas_password,
             setting_id=setting_id,
+            organization=self.organization,
         )
         openvas_settings.save()
         try:
@@ -159,12 +170,13 @@ class SaveSettings:
         :param arachniport:
         :return:
         """
-        all_arachni = ArachniSettingsDb.objects.all()
+        all_arachni = ArachniSettingsDb.objects.filter(organization=self.organization)
         all_arachni.delete()
 
         save_arachnisettings = ArachniSettingsDb(
             arachni_url=arachnihost,
             arachni_port=arachniport,
+            organization=self.organization,
         )
         save_arachnisettings.save()
 
@@ -175,7 +187,7 @@ class SaveSettings:
         :param arachniport:
         :return:
         """
-        all_email = EmailDb.objects.filter()
+        all_email = EmailDb.objects.filter(organization=self.organization)
         all_email.delete()
 
         save_emailsettings = EmailDb(
@@ -183,5 +195,6 @@ class SaveSettings:
             message=message,
             setting_id=setting_id,
             recipient_list=recipient_list,
+            organization=self.organization,
         )
         save_emailsettings.save()

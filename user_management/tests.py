@@ -170,14 +170,18 @@ class OrgManagementTest(TestCase):
         This is the class which runs at the start before running test case.
         This method updates password of admin user
         """
-        # Creating Admin user
-        UserProfile.objects.create_user(
+        # Organization management is restricted to platform superusers; a
+        # plain tenant Admin must not manage organizations (see
+        # tests/test_tenant_isolation_settings.py).
+        admin = UserProfile.objects.create_user(
             name=self.auth_test.admin.get("name"),
             email=self.auth_test.admin.get("email"),
             password=self.auth_test.admin.get("password"),
             role=1,
             organization=1,
         )
+        admin.is_superuser = True
+        admin.save()
 
         # Creating analyst User
         UserProfile.objects.create_user(

@@ -433,7 +433,9 @@ def export(request):
 
         zap_resource = ArachniResource()
         queryset = WebScanResultsDb.objects.filter(
-            scan_id__in=value_split, scanner="Arachni"
+            scan_id__in=value_split,
+            scanner="Arachni",
+            organization=request.user.organization,
         )
         dataset = zap_resource.export(queryset)
         if report_type == "csv":
