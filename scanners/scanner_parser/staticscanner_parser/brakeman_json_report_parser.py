@@ -241,7 +241,7 @@ def brakeman_report_json(data, project_id, scan_id, request):
         scanner="Brakeman_scan",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - brakeman Report Uploaded"
     message = (
         "brakeman Scanner has completed the scan "

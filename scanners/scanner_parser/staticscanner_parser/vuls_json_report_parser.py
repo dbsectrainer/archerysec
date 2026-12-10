@@ -238,7 +238,7 @@ def vuls_report_json(data, project_id, scan_id, request):
         scanner="Vuls",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - Vuls Report Uploaded"
     message = (
         "Vuls Scanner has completed the scan "

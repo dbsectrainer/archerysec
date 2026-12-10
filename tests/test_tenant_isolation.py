@@ -20,6 +20,7 @@ from archerysettings.models import (BurpSettingDb, OpenvasSettingDb,
 from cloudscanners.models import CloudScansDb, CloudScansResultsDb
 from compliance.models import (DockleScanDb, DockleScanResultsDb, InspecScanDb,
                                InspecScanResultsDb)
+from jiraticketing.models import jirasetting
 from networkscanners.models import NetworkScanDb, NetworkScanResultsDb
 from pentest.models import PentestScanDb, PentestScanResultsDb
 from projects.models import ProjectDb
@@ -230,6 +231,12 @@ class TenantIsolationTest(TestCase):
             organization=cls.org_a,
         )
 
+        cls.jira_settings = jirasetting.objects.create(
+            organization=cls.org_a,
+            jira_server="https://tenant-a.atlassian.net",
+            jira_username="tenant-a-jira-user",
+            jira_password="TENANT-A-JIRA-SECRET",
+        )
         # A notification belonging to tenant A must never appear for a B user.
         notify.send(cls.user_a, recipient=cls.user_a, verb=SECRET)
 
@@ -487,6 +494,48 @@ class TenantIsolationTest(TestCase):
         self.assertTrue(
             SslscanResultDb.objects.filter(scan_id=self.sslscan_scan_id).exists()
         )
+
+    def test_dashboard_only_lists_own_projects(self):
+        response = self.client_b.get("/dashboard/")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8", errors="ignore")
+        self.assertIn("project-b", content)
+        self.assertNotIn("project-a", content)
+
+    def test_dashboard_export_rejects_foreign_project(self):
+        response = self.client_b.post(
+            "/dashboard/export/",
+            {
+                "project_id": str(self.project_a.uu_id),
+                "type": "json",
+                "severity": "All",
+            },
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_compliance_exports_are_tenant_scoped(self):
+        for url in ("/inspec/export/", "/dockle/export/"):
+            response = self.client_b.post(
+                url, {"scan_id": str(self.inspec_scan_id), "type": "json"}
+            )
+            self.assertNotEqual(response.status_code, 500)
+            content = response.content.decode("utf-8", errors="ignore")
+            self.assertNotIn(SECRET, content)
+
+    def test_jira_setting_write_does_not_change_another_tenant(self):
+        before = jirasetting.objects.get(pk=self.jira_settings.pk)
+        self.client_b.post(
+            "/jira/jira_setting/",
+            {
+                "jira_url": "https://tenant-b.atlassian.net",
+                "jira_username": "tenant-b",
+                "jira_password": "tenant-b-token",
+            },
+        )
+        after = jirasetting.objects.get(pk=self.jira_settings.pk)
+        self.assertEqual(after.jira_server, before.jira_server)
+        self.assertEqual(after.jira_username, before.jira_username)
+        self.assertEqual(after.jira_password, before.jira_password)
 
     def test_settings_endpoints_do_not_expose_another_tenant(self):
         for url in (

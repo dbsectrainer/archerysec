@@ -223,7 +223,7 @@ def xml_parser(root, project_id, scan_id, request):
         print("Something went wrong while updating the vulnerability count")
         # pass
 
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - Nmap Vulners Report Uploaded"
     message = (
         "Nmap Vulners has completed the scan "

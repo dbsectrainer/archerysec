@@ -227,7 +227,7 @@ def semgrep_report_json(data, project_id, scan_id, request):
         scanner="Semgrep",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - semgrep Report Uploaded"
     message = (
         "semgrep Scanner has completed the scan "

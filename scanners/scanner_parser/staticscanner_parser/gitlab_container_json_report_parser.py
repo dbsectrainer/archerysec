@@ -213,7 +213,7 @@ def gitlabcontainerscan_report_json(data, project_id, scan_id, request):
         scanner="Gitlabcontainerscan",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - GitLab Container Scan Report Uploaded"
     message = (
         "GitLab Container Scan has completed the scan "

@@ -152,7 +152,7 @@ def retirejs_report_json(data, project_id, scan_id, request):
             organization=organization,
         )
         save_all.save()
-        trend_update()
+        trend_update(organization=request.user.organization)
 
 
 parser_header_dict = {

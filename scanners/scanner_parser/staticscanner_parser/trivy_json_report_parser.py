@@ -564,7 +564,7 @@ def trivy_report_json(data, project_id, scan_id, request):
         organization=organization,
     )
 
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - Trivy Report Uploaded"
     message = (
         "Trivy Scanner has completed the scan "

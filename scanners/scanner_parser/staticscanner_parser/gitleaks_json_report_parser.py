@@ -207,7 +207,7 @@ def gitleaks_report_json(data, project_id, scan_id, request):
         scanner="gitleaks",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - GitLab Dependency Report Uploaded"
     message = (
         "Gitleaks Scanner has completed the scan "

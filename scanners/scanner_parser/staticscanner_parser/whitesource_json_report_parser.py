@@ -184,7 +184,7 @@ def whitesource_report_json(data, project_id, scan_id, request):
         scanner="Whitesource",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - whitesource Report Uploaded"
     message = (
         "whitesource Scanner has completed the scan "

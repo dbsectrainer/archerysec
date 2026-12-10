@@ -196,7 +196,7 @@ def checkov_report_json(data, project_id, scan_id, request):
         scanner="checkov",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "ArcherySec Tool Scan Status - checkov Report Uploaded"
     message = (
         "Nodejsscan Scanner has completed the scan "

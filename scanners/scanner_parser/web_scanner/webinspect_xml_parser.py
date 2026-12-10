@@ -219,7 +219,7 @@ def xml_parser(root, project_id, scan_id, request):
             total_dup=total_duplicate,
             organization=organization,
         )
-    trend_update()
+    trend_update(organization=request.user.organization)
 
     subject = "Archery Tool Scan Status - Webinspect Report Uploaded"
     message = (

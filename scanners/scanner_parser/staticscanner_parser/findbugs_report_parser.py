@@ -272,7 +272,7 @@ class FindsecbugsParser(object):
                 scanner="Findbugs",
                 organization=organization,
             )
-        trend_update()
+        trend_update(organization=self.request.user.organization)
         subject = "Archery Tool Scan Status - Findbugs Report Uploaded"
         message = (
             "Findbugs Scanner has completed the scan "

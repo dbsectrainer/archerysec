@@ -169,7 +169,7 @@ bash integration-test.sh
 | No cross-tenant access in the regression suite | ✅ 167 tests including two-organization API v2 tests |
 | 3.0-beta released with a migration guide | ⛔ pending release; backfill guide and API docs exist |
 
-**Verification:** 189 tests pass on SQLite and PostgreSQL 16; ruff correctness
+**Verification:** 193 tests pass on SQLite and PostgreSQL 16; ruff correctness
 lint passes; migration drift check passes; importer conformance 21/21.
 
 ## Decisions and deviations

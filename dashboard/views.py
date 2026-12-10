@@ -47,16 +47,21 @@ all_high_stat = ""
 data = ""
 
 
-def trend_update():
+def trend_update(organization=None):
     current_month = ""
 
-    all_project = ProjectDb.objects.filter()
+    # Never iterate all tenants: this runs on every dashboard request and from
+    # report parsers. An omitted organization means no work (safe default).
+    if organization is None:
+        return
+    all_project = ProjectDb.objects.filter(organization=organization)
 
     for project in all_project:
         proj_id = project.uu_id
         project_id = project.id
         all_date_data = (
-            ProjectDb.objects.annotate(month=Month("date_time"))
+            ProjectDb.objects.filter(organization=organization)
+            .annotate(month=Month("date_time"))
             .values("month")
             .annotate(total_critical=Sum("total_critical"))
             .annotate(total_high=Sum("total_high"))
@@ -66,13 +71,15 @@ def trend_update():
         )
 
         try:
-            critical = all_date_data.first()["total_critical"]
-            high = all_date_data.first()["total_high"]
-            medium = all_date_data.first()["total_medium"]
-            low = all_date_data.first()["total_low"]
+            first = all_date_data.first() or {}
+            critical = first.get("total_critical") or 0
+            high = first.get("total_high") or 0
+            medium = first.get("total_medium") or 0
+            low = first.get("total_low") or 0
         except:
             all_date_data = (
-                ProjectDb.objects.annotate(month=MonthSqlite("date_time"))
+                ProjectDb.objects.filter(organization=organization)
+                .annotate(month=MonthSqlite("date_time"))
                 .values("month")
                 .annotate(total_critical=Sum("total_critical"))
                 .annotate(total_high=Sum("total_high"))
@@ -80,12 +87,13 @@ def trend_update():
                 .annotate(total_low=Sum("total_low"))
                 .order_by("month")
             )
-            critical = all_date_data.first()["total_critical"]
-            high = all_date_data.first()["total_high"]
-            medium = all_date_data.first()["total_medium"]
-            low = all_date_data.first()["total_low"]
+            first = all_date_data.first() or {}
+            critical = first.get("total_critical") or 0
+            high = first.get("total_high") or 0
+            medium = first.get("total_medium") or 0
+            low = first.get("total_low") or 0
 
-        all_month_data_display = MonthDb.objects.all()
+        all_month_data_display = MonthDb.objects.filter(organization=organization)
 
         if len(all_month_data_display) == 0:
             add_data = MonthDb(
@@ -95,26 +103,31 @@ def trend_update():
                 high=high,
                 medium=medium,
                 low=low,
+                organization=organization,
             )
             add_data.save()
 
         for data in all_month_data_display:
             current_month = datetime.datetime.now().month
             if int(current_month) == 1:
-                MonthDb.objects.filter(project_id=project_id, month="2").delete()
-                MonthDb.objects.filter(project_id=project_id, month="3").delete()
-                MonthDb.objects.filter(project_id=project_id, month="4").delete()
-                MonthDb.objects.filter(project_id=project_id, month="5").delete()
-                MonthDb.objects.filter(project_id=project_id, month="6").delete()
-                MonthDb.objects.filter(project_id=project_id, month="7").delete()
-                MonthDb.objects.filter(project_id=project_id, month="8").delete()
-                MonthDb.objects.filter(project_id=project_id, month="9").delete()
-                MonthDb.objects.filter(project_id=project_id, month="10").delete()
-                MonthDb.objects.filter(project_id=project_id, month="11").delete()
-                MonthDb.objects.filter(project_id=project_id, month="12").delete()
+                MonthDb.objects.filter(
+                    project_id=project_id, organization=organization, month="2"
+                ).delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="3").delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="4").delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="5").delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="6").delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="7").delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="8").delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="9").delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="10").delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="11").delete()
+                MonthDb.objects.filter(project_id=project_id, organization=organization, month="12").delete()
 
             match_data = MonthDb.objects.filter(
-                project_id=project_id, month=current_month
+                project_id=project_id,
+                organization=organization,
+                month=current_month,
             )
             if len(match_data) == 0:
                 add_data = MonthDb(
@@ -128,7 +141,11 @@ def trend_update():
                 add_data.save()
 
             elif int(data.month) == int(current_month):
-                MonthDb.objects.filter(month=current_month).update(
+                MonthDb.objects.filter(
+                    project_id=project_id,
+                    organization=organization,
+                    month=current_month,
+                ).update(
                     critical=critical, high=high, medium=medium, low=low
                 )
 
@@ -169,7 +186,9 @@ def trend_update():
         low_static = scans_query.all_static(proj_id, query="low")
         low_cloud = scans_query.all_cloud(proj_id, query="low")
 
-        ProjectDb.objects.filter(uu_id=proj_id).update(
+        ProjectDb.objects.filter(
+            uu_id=proj_id, organization=organization
+        ).update(
             total_vuln=total_vuln,
             total_open=total_open,
             total_close=total_close,
@@ -209,7 +228,7 @@ def dashboard(request):
     """
     scanners = "vscanners"
 
-    trend_update()
+    trend_update(request.user.organization)
 
     all_project = ProjectDb.objects.filter(organization=request.user.organization)
 
@@ -218,7 +237,7 @@ def dashboard(request):
     all_notify = request.user.notifications.unread()
 
     all_month_data_display = (
-        MonthDb.objects.all()
+        MonthDb.objects.filter(organization=request.user.organization)
         .values("month", "critical", "high", "medium", "low")
         .distinct()
     )
@@ -813,9 +832,17 @@ def export(request):
         report_type = request.POST.get("type")
         severity = request.POST.get("severity")
 
+        project = ProjectDb.objects.filter(
+            uu_id=project_id, organization=request.user.organization
+        ).first()
+        if project is None:
+            return HttpResponse(status=404)
+
         resource = AllResource()
 
-        all_data = scans_query.all_vuln_count(project_id=project_id, query=severity)
+        all_data = scans_query.all_vuln_count(
+            project_id=project.uu_id, query=severity
+        )
 
         dataset = resource.export(all_data)
 

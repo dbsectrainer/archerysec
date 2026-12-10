@@ -280,7 +280,7 @@ def twistlock_report_json(data, project_id, scan_id, request):
         scanner="Twistlock",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - twistlock Report Uploaded"
     message = (
         "twistlock Scanner has completed the scan "

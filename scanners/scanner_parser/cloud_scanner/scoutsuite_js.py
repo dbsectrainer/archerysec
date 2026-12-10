@@ -214,7 +214,7 @@ def scoutsuite_cloud_report_js(data, project_id, scan_id, request):
         scanner="scoutsuite",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - scoutsuite Cloud Report Uploaded"
     message = (
         "Scout Suite Scanner has completed the scan "

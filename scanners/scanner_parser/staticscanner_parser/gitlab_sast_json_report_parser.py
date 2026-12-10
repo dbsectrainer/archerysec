@@ -214,7 +214,7 @@ def gitlabsast_report_json(data, project_id, scan_id, request):
         scanner="Gitlabsast",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - GitLab SAST Report Uploaded"
     message = (
         "GitLab SAST Scanner has completed the scan "

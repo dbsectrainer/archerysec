@@ -201,7 +201,7 @@ def prisma_cloud_report_csv(data, project_id, scan_id, request):
         scanner="Prismacloud",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - Prisma Cloud Report Uploaded"
     message = (
         "Prisma CSPM Scanner has completed the scan "

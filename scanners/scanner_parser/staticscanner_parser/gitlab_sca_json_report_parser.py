@@ -210,7 +210,7 @@ def gitlabsca_report_json(data, project_id, scan_id, request):
         scanner="Gitlabsca",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - GitLab Dependency Report Uploaded"
     message = (
         "GitLab Dependency Scanner has completed the scan "

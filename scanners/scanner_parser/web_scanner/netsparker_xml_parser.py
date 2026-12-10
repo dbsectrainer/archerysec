@@ -239,7 +239,7 @@ def xml_parser(root, project_id, scan_id, request):
         scanner="Netsparker",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - Netsparker Report Uploaded"
     message = (
         "Netsparker Scanner has completed the scan "

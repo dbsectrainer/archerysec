@@ -189,7 +189,7 @@ def updated_xml_parser(root, project_id, scan_id, request):
             low_vul=total_low,
             total_dup=total_duplicate,
         )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - OpenVAS Report Uploaded"
     message = (
         "OpenVAS Scanner has completed the scan "

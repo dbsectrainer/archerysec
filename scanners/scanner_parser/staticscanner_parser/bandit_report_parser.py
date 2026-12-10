@@ -250,7 +250,7 @@ def bandit_report_json(data, project_id, scan_id, request):
             total_dup=total_duplicate,
             organization=organization,
         )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - Bandit Report Uploaded"
     message = (
         "Bandit Scanner has completed the scan "

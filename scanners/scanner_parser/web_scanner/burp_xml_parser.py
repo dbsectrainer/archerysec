@@ -305,7 +305,7 @@ def burp_scan_data(root, project_id, scan_id, request):
         organization=organization,
     )
     print(host)
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - Burp Report Uploaded"
     message = (
         "Burp Scanner has completed the scan "

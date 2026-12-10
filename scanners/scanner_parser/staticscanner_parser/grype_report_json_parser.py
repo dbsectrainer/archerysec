@@ -197,7 +197,7 @@ def grype_report_json(data, project_id, scan_id, request):
         scanner="grype_scan",
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - grype Report Uploaded"
     message = (
         "Nodejsscan Scanner has completed the scan "

@@ -325,7 +325,7 @@ def xml_parser(root, project_id, scan_id, request):
         scan_url=ScanStartURL,
         organization=organization,
     )
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - Acunetix Report Uploaded"
     message = (
         "Acunetix Scanner has completed the scan "

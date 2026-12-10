@@ -299,7 +299,7 @@ def updated_nessus_parser(root, project_id, scan_id, request):
                     )
             except Exception:
                 continue
-    trend_update()
+    trend_update(organization=request.user.organization)
     subject = "Archery Tool Scan Status - Nessus Report Uploaded"
     message = (
         "Nessus Scanner has completed the scan "

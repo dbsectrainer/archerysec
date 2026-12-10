@@ -34,15 +34,12 @@ def export(request):
     :param request:
     :return:
     """
-    username = request.user.username
-
     if request.method == "POST":
         scan_id = request.POST.get("scan_id")
         report_type = request.POST.get("type")
 
         inspec_resource = InspecResource()
         queryset = InspecScanResultsDb.objects.filter(
-            username=username,
             scan_id=scan_id,
             organization=request.user.organization,
         )

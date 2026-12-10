@@ -215,7 +215,7 @@ def xml_parser(root, project_id, scan_id, request):
             organization=organization,
         )
 
-    trend_update()
+    trend_update(organization=request.user.organization)
 
     subject = "Archery Tool Scan Status - ZAP Report Uploaded"
     message = (
