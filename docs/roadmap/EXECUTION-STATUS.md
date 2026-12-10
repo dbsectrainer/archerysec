@@ -143,7 +143,7 @@ bash integration-test.sh
 | Declarative importer metadata + pure `parse(payload, context)` | ✅ | `findings/importers/base.py`, explicit registry; no Django/request imports in parsers |
 | SARIF reference importer | ✅ | `findings/importers/sarif.py`; 2.1.0 rules/results/locations/properties |
 | 20 importers supported | ✅ 21 | SARIF, ZAP, Trivy, Semgrep, Gitleaks, Bandit, Checkov, Grype, npm audit, GitLab SAST, GitLab Dependency Scanning, dependency-check, Burp, Nessus, OpenVAS, Nmap, Snyk, tfsec, KICS, Nuclei, ScoutSuite |
-| Golden fixtures checked in, no network | ✅ | `findings/tests/fixtures/<importer>/`; 21 fixtures; conformance command 100% (synthetic fixtures, replace with real reports as contributed) |
+| Golden fixtures checked in, no network | ✅ | 21 deterministic fixtures + 10 unmodified real-world reports (`findings/tests/fixtures/real/`); conformance 100% |
 | `archerysec import --dry-run` CLI + conformance report | ✅ | `manage.py import_report --dry-run --json`; `manage.py check_importers --json` |
 | Raw report archive (S3/MinIO) | ✅ | Archived under `raw_reports/<org>/<job>/`; `ARCHERYSEC_STORAGE_BACKEND=s3` configures S3 or MinIO (django-storages) with bucket/endpoint/key env vars. |
 | Thread-safety tests | ✅ | `findings/tests/test_importers.py` parses all 21 fixtures concurrently |
@@ -169,7 +169,7 @@ bash integration-test.sh
 | No cross-tenant access in the regression suite | ✅ 167 tests including two-organization API v2 tests |
 | 3.0-beta released with a migration guide | ⛔ pending release; backfill guide and API docs exist |
 
-**Verification:** 193 tests pass on SQLite and PostgreSQL 16; ruff correctness
+**Verification:** 194 tests pass on SQLite and PostgreSQL 16; ruff correctness
 lint passes; migration drift check passes; importer conformance 21/21.
 
 ## Decisions and deviations

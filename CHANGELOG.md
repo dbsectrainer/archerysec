@@ -24,8 +24,8 @@ All notable changes to ArcherySec are documented here. The format follows
   Trivy, Semgrep, Gitleaks, Bandit, Checkov, Grype, npm audit, GitLab SAST,
   GitLab Dependency Scanning, OWASP dependency-check, Burp, Nessus, OpenVAS,
   Nmap, Snyk, tfsec, KICS, Nuclei, and ScoutSuite.
-- Checked-in golden fixtures and `manage.py check_importers` conformance
-  report (21/21, 100%).
+- Checked-in golden fixtures (21 deterministic + 10 unmodified real-world
+  reports) and `manage.py check_importers` conformance report (21/21, 100%).
 - `manage.py import_report` with `--dry-run`, JSON output, importer listing,
   and raw-report archiving through Django storage.
 - `manage.py backfill_findings` with per-source dry runs, idempotent

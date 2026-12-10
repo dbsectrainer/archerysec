@@ -80,3 +80,45 @@ class ImporterConformanceTest(SimpleTestCase):
             for future in concurrent.futures.as_completed(futures):
                 name = futures[future]
                 self.assertEqual(future.result(), expected[name])
+
+
+class RealWorldFixtureTest(SimpleTestCase):
+    """Sanity-check importers against unmodified public scanner reports."""
+
+    REAL = Path(__file__).parent / "fixtures" / "real"
+
+    def test_representative_real_reports_parse(self):
+        expectations = {
+            "bandit": 1,
+            "burp": 1,
+            "gitlab_dependency_scanning": 1,
+            "gitlab_sast": 1,
+            "grype": 10,
+            "npm_audit": 1,
+            "openvas": 10,
+            "semgrep": 1,
+            "trivy": 10,
+            "tfsec": 1,
+        }
+        total = 0
+        for name, minimum in expectations.items():
+            files = list(self.REAL.glob(f"{name}.*"))
+            self.assertTrue(files, f"missing real fixture for {name}")
+            importer_cls = __import__(
+                "findings.importers", fromlist=[name]
+            ).get_importer(name)
+            findings = list(
+                importer_cls().parse(
+                    files[0].read_bytes(),
+                    ImportContext(
+                        organization_id=1,
+                        scanner=name,
+                        asset_identifier="real-world",
+                    ),
+                )
+            )
+            self.assertGreaterEqual(
+                len(findings), minimum, f"{name} parsed too few real findings"
+            )
+            total += len(findings)
+        self.assertGreaterEqual(total, 100)

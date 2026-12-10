@@ -17,6 +17,7 @@ _ALIASES = {
     "warning": Severity.MEDIUM,
     "warn": Severity.MEDIUM,
     "low": Severity.LOW,
+    "negligible": Severity.LOW,
     "minor": Severity.LOW,
     "note": Severity.LOW,
     "info": Severity.INFO,

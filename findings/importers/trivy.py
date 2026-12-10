@@ -17,7 +17,8 @@ class TrivyImporter(Importer):
 
     def parse(self, payload, context: ImportContext):
         data = load_json(payload)
-        for result in nested(data, "Results", default=[]) or []:
+        results = data if isinstance(data, list) else nested(data, "Results", default=[])
+        for result in results or []:
             target = result.get("Target") or result.get("Class") or ""
             for vuln in result.get("Vulnerabilities") or []:
                 cvss = None
