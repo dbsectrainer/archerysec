@@ -37,6 +37,8 @@ from rest_framework.views import APIView
 import PyArachniapi
 from archerysettings.models import ArachniSettingsDb, SettingsDb
 from jiraticketing.models import jirasetting
+from common.scan_targets import validate_targets
+from common.validation import UnsafeTarget
 from projects.models import ProjectDb
 from scanners.scanner_parser.web_scanner import arachni_xml_parser
 from user_management import permissions
@@ -257,6 +259,12 @@ class ArachniScan(APIView):
         value = target_item.replace(" ", "")
         target__split = value.split(",")
         split_length = target__split.__len__()
+        try:
+            validate_targets(target__split, request=request, scanner="arachni")
+        except UnsafeTarget as exc:
+            if request.path[:4] == "/api":
+                return Response({"message": str(exc)}, status=400)
+            return HttpResponse(str(exc), status=400)
         for i in range(0, split_length):
             target = target__split.__getitem__(i)
             scan_id = uuid.uuid4()

@@ -24,7 +24,7 @@ import uuid
 from datetime import datetime
 
 import defusedxml.ElementTree as ET
-from django.shortcuts import HttpResponseRedirect, render
+from django.shortcuts import HttpResponse, HttpResponseRedirect, render
 from django.urls import reverse
 from notifications.signals import notify
 from rest_framework import status
@@ -33,6 +33,8 @@ from rest_framework.renderers import TemplateHTMLRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from common.scan_targets import validate_targets
+from common.validation import UnsafeTarget
 from scanners.scanner_parser.network_scanner import nmap_parser
 from scanners.scanner_parser.tools.nikto_htm_parser import nikto_html_parser
 from tools.models import (NiktoResultDb, NiktoVulnDb, NmapResultDb, NmapScanDb,
@@ -79,6 +81,10 @@ class SslScanLaunch(APIView):
         value = scan_item.replace(" ", "")
         value_split = value.split(",")
         split_length = value_split.__len__()
+        try:
+            validate_targets(value_split, request=request, scanner="sslscan")
+        except UnsafeTarget as exc:
+            return HttpResponse(str(exc), status=400)
         for i in range(0, split_length):
             scan_id = uuid.uuid4()
             scans_url = value_split.__getitem__(i)
@@ -172,6 +178,10 @@ class NiktoScanLaunch(APIView):
         value = scan_item.replace(" ", "")
         value_split = value.split(",")
         split_length = value_split.__len__()
+        try:
+            validate_targets(value_split, request=request, scanner="nikto")
+        except UnsafeTarget as exc:
+            return HttpResponse(str(exc), status=400)
         for i in range(0, split_length):
             date_time = datetime.now()
             scan_id = uuid.uuid4()
@@ -445,6 +455,10 @@ class Nmap(APIView):
         ip_address = request.POST.get("ip")
         project_id = request.POST.get("project_id")
         scan_id = uuid.uuid4()
+        try:
+            validate_targets([ip_address], request=request, scanner="nmap")
+        except UnsafeTarget as exc:
+            return HttpResponse(str(exc), status=400)
 
         try:
             print("Start Nmap scan")

@@ -206,6 +206,14 @@ Required when saving credentials. Generate with
 For rotation, set `ARCHERYSEC_SECRETS_KEYS` with the new key first, then the old
 keys. Back the key up separately from the database.
 
+#### `ARCHERYSEC_ALLOW_PRIVATE_TARGETS` / `ARCHERYSEC_TARGET_ALLOWLIST`
+
+Scanner launch requests are validated against an SSRF policy. Loopback,
+private, link-local, and metadata addresses are blocked by default. Set
+`ARCHERYSEC_ALLOW_PRIVATE_TARGETS=1` for intentional internal scanning, and/or
+set a comma-separated `ARCHERYSEC_TARGET_ALLOWLIST` (hostnames or CIDRs) to
+narrow allowed targets further.
+
 #### `DJANGO_CORS_ALLOWED_ORIGINS`
 
 Comma-separated origins for browser clients. There is no allow-all mode.

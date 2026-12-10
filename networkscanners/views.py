@@ -50,6 +50,8 @@ from networkscanners.serializers import (NetworkScanDbSerializer,
                                          NetworkScanResultsDbSerializer,
                                          OpenvasScansSerializer,
                                          OpenvasSettingsSerializer)
+from common.scan_targets import validate_targets
+from common.validation import UnsafeTarget
 from projects.models import ProjectDb
 from scanners.scanner_plugin.network_scanner.openvas_plugin import (
     OpenVAS_Plugin, vuln_an_id)
@@ -196,7 +198,12 @@ class OpenvasLaunchScan(APIView):
         target_split = ip.split(",")
         split_length = target_split.__len__()
 
-        print(split_length)
+        try:
+            validate_targets(target_split, request=request, scanner="openvas")
+        except UnsafeTarget as exc:
+            if request.path[:4] == "/api":
+                return Response({"message": str(exc)}, status=400)
+            return HttpResponse(str(exc), status=400)
 
         for i in range(0, split_length):
             target = target_split.__getitem__(i)

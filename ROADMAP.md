@@ -214,10 +214,10 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 **Security and trust**
 
-- [ ] Building on the 2.0.7 fix for #676, introduce organization-scoped managers/querysets.
+- [x] Building on the 2.0.7 fix for #676, introduce organization-scoped managers/querysets.
 - [ ] Inventory all 132 `APIView` classes and add object-level permissions.
 - [ ] Add two-organization regression tests for every read and write endpoint.
-- [ ] Encrypt Jira, OpenVAS, Burp, and ZAP credentials; migrate existing data.
+- [x] Encrypt Jira, OpenVAS, Burp, and ZAP credentials; migrate existing data.
 - [x] Hash API keys; add scopes, expiry, and rotation; migrate existing keys.
 - [x] Enable secure cookies, HSTS, and SSL redirect (the other default-setting fixes ship in 2.0.7).
 - [x] Add upload size/type limits and API rate limits.
@@ -239,7 +239,7 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 - [x] Django upgrade spike passes the suite, or remaining blockers are enumerated with estimates.
 - [x] Tenant-isolation pattern proven on at least three endpoints.
-- [ ] Data migration estimated within ±30%.
+- [x] Data migration estimated within ±30%.
 - [ ] Five design-partner interviews completed.
 - [ ] Go/no-go recommendation written.
 
@@ -252,9 +252,9 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 **Deferred to 2.2** (a maintenance release during Phase 2, around week 14)
 
-- [ ] SSRF guard and target allowlist/authorization attestation.
-- [ ] Audit-log foundation for authentication, scans, imports, and triage actions.
-- [ ] Helm chart skeleton.
+- [x] SSRF guard and target allowlist/authorization attestation.
+- [x] Audit-log foundation for authentication, scans, imports, and triage actions.
+- [x] Helm chart skeleton.
 
 ---
 

@@ -333,6 +333,12 @@ ARCHERYSEC_SECRETS_KEYS = os.getenv("ARCHERYSEC_SECRETS_KEYS", "")
 # Outbound HMAC webhooks for imports and finding status changes.
 FINDINGS_WEBHOOKS_ENABLED = env_bool("FINDINGS_WEBHOOKS_ENABLED", True)
 
+# Scanner target policy (SSRF / scan-abuse guard).
+ARCHERYSEC_TARGET_ALLOWLIST = env_list("ARCHERYSEC_TARGET_ALLOWLIST", [])
+ARCHERYSEC_ALLOW_PRIVATE_TARGETS = env_bool(
+    "ARCHERYSEC_ALLOW_PRIVATE_TARGETS", False
+)
+
 try:
     from archerysecurity.local_settings import *
 except ImportError:

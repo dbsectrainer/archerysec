@@ -1,0 +1,110 @@
+# Skeleton values. This chart assumes PostgreSQL 16, Redis 7, and object
+# storage are provided externally (managed service or their own Helm charts).
+replicaCount:
+  web: 2
+  worker: 1
+  beat: 1
+
+image:
+  repository: ghcr.io/archerysec/archerysec
+  tag: "2.1.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Create this Secret out of band (or via your secret manager) with:
+#   DJANGO_SECRET_KEY, DB_PASSWORD, ARCHERYSEC_SECRETS_KEY
+# Optional: DJANGO_ADMIN_PASSWORD
+existingSecret: archerysec-secrets
+
+config:
+  djangoSettingsModule: archerysecurity.settings.production
+  djangoAllowedHosts: "archerysec.example.com"
+  djangoCsrfTrustedOrigins: "https://archerysec.example.com"
+  djangoSecureSslRedirect: "1"
+  corsAllowedOrigins: "https://archerysec.example.com"
+  # Internal scanners are a common MSSP use case; enable deliberately.
+  allowPrivateTargets: "0"
+  targetAllowlist: ""
+  dbName: archerysec
+  dbUser: archerysec
+  dbHost: postgres.example.internal
+  dbPort: "5432"
+  redisUrl: redis://redis.example.internal:6379/0
+  celeryBrokerUrl: redis://redis.example.internal:6379/0
+  celeryResultBackend: redis://redis.example.internal:6379/1
+  findingsWebhooksEnabled: "1"
+
+persistence:
+  media:
+    size: 10Gi
+    storageClass: ""
+  rawReports:
+    size: 20Gi
+    storageClass: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: archerysec.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: archerysec-tls
+      hosts:
+        - archerysec.example.com
+
+resources:
+  web:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  worker:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  beat:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 9901
+  runAsGroup: 9901
+  fsGroup: 9901
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop: ["ALL"]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

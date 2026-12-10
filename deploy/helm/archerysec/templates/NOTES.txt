@@ -1,0 +1,19 @@
+ArcherySec has been installed as {{ include "archerysec.fullname" . }}.
+
+Web service:
+  kubectl port-forward svc/{{ include "archerysec.fullname" . }} 8080:{{ .Values.service.port }}
+
+Health check:
+  curl -fsS http://127.0.0.1:8080/api/v1/
+
+Required external services:
+  PostgreSQL 16 at {{ .Values.config.dbHost }}:{{ .Values.config.dbPort }}
+  Redis 7 at {{ .Values.config.redisUrl }}
+
+Secrets are read from the existing Secret {{ .Values.existingSecret }}.
+The web pod runs migrations; the worker and beat wait for it via their
+deployment rollout, not via a Kubernetes init container. For production use,
+run migrations as a pre-upgrade Job instead of from every replica.
+
+This chart skeleton does not provision PostgreSQL, Redis, object storage,
+backups, TLS, or network policies. Those are deployment responsibilities.

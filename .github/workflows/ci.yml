@@ -83,6 +83,19 @@ jobs:
       - name: Test suite on PostgreSQL
         run: uv run python manage.py test -v 1
 
+  helm:
+    name: Helm chart lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: "v3.16.4"
+      - name: Lint chart
+        run: helm lint deploy/helm/archerysec
+      - name: Render chart
+        run: helm template archerysec deploy/helm/archerysec > /tmp/archerysec-rendered.yaml
+
   container:
     name: Container build and smoke test
     runs-on: ubuntu-latest

@@ -1,0 +1,12 @@
+apiVersion: v2
+name: archerysec
+description: ArcherySec — self-hosted, multi-tenant vulnerability management
+type: application
+version: 0.1.0
+appVersion: "2.1.0"
+home: https://www.archerysec.com/
+sources:
+  - https://github.com/archerysec/archerysec
+maintainers:
+  - name: ArcherySec maintainers
+    url: https://github.com/archerysec

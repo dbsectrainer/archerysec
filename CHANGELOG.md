@@ -8,6 +8,12 @@ All notable changes to ArcherySec are documented here. The format follows
 
 ### Added
 
+- SSRF-aware scanner target policy: metadata/loopback/private targets are
+  blocked by default, with `ARCHERYSEC_ALLOW_PRIVATE_TARGETS` and
+  `ARCHERYSEC_TARGET_ALLOWLIST`; blocked and launched scans emit audit events.
+- Audit events for password login/logout, scan launches, and blocked targets.
+- Helm chart skeleton (web/worker/beat/service/ingress/SA/PVC) with external
+  PostgreSQL/Redis and an existing-secret contract.
 - Canonical findings model: `Asset`, `Engagement`, `Scan`, `Finding`,
   `FindingOccurrence`, `StatusHistory`, `ScannerConfig`, `ImportJob`,
   `AuditEvent`, `FindingNote`, `SavedFilter`, and HMAC webhook endpoints.

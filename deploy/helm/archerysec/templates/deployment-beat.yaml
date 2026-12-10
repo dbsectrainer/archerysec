@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "archerysec.fullname" . }}-beat
+  labels:
+    {{- include "archerysec.labels" . | nindent 4 }}
+    app.kubernetes.io/component: beat
+spec:
+  replicas: {{ .Values.replicaCount.beat }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "archerysec.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: beat
+  template:
+    metadata:
+      labels:
+        {{- include "archerysec.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: beat
+    spec:
+      {{- include "archerysec.pod" . | nindent 6 }}
+      containers:
+        - name: beat
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["beat"]
+          env:
+            {{- include "archerysec.env" . | nindent 12 }}
+            - name: SKIP_MIGRATIONS
+              value: "1"
+          resources:
+            {{- toYaml .Values.resources.beat | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}

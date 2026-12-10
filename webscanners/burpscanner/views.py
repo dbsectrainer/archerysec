@@ -37,6 +37,8 @@ from rest_framework.views import APIView
 
 from archerysettings.models import BurpSettingDb, SettingsDb
 from jiraticketing.models import jirasetting
+from common.scan_targets import validate_targets
+from common.validation import UnsafeTarget
 from projects.models import ProjectDb
 from scanners.scanner_plugin.web_scanner import burp_plugin
 from user_management import permissions
@@ -238,6 +240,12 @@ class BurpScanLaunch(APIView):
         )
         target__split = target_url.split(",")
         split_length = target__split.__len__()
+        try:
+            validate_targets(target__split, request=request, scanner="burp")
+        except UnsafeTarget as exc:
+            if request.path[:4] == "/api":
+                return Response({"message": str(exc)}, status=400)
+            return HttpResponse(str(exc), status=400)
         for i in range(0, split_length):
             target = target__split.__getitem__(i)
             print("Targets"), target

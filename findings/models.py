@@ -400,6 +400,11 @@ class AuditEvent(TenantModel):
         ("scan.created", "Scan created"),
         ("api_key.created", "API key created"),
         ("webhook.queued", "Webhook queued"),
+        ("auth.login", "User logged in"),
+        ("auth.logout", "User logged out"),
+        ("scan.launched", "Scan launched"),
+        ("scan.blocked", "Scan blocked by target policy"),
+        ("export.requested", "Export requested"),
     ]
 
     actor = models.ForeignKey(

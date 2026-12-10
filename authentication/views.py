@@ -82,6 +82,24 @@ def auth_view(request):
 
     if user is not None:
         auth.login(request, user)
+        try:
+            from findings.audit import emit_audit
+
+            forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
+            ip = (
+                forwarded.split(",")[0].strip()
+                if forwarded
+                else request.META.get("REMOTE_ADDR")
+            )
+            emit_audit(
+                organization=user.organization,
+                actor=user,
+                action="auth.login",
+                metadata={"method": "password"},
+                ip_address=ip,
+            )
+        except Exception:
+            pass
         return HttpResponseRedirect(reverse("dashboard:dashboard"))
     else:
         messages.add_message(
@@ -97,6 +115,18 @@ def logout(request):
     :param request:
     :return:
     """
+    user = getattr(request, "user", None)
+    if user is not None and user.is_authenticated:
+        try:
+            from findings.audit import emit_audit
+
+            emit_audit(
+                organization=user.organization,
+                actor=user,
+                action="auth.logout",
+            )
+        except Exception:
+            pass
     auth.logout(request)
     return render(request, "logout/logout.html")
 
