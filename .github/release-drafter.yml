@@ -1,33 +1,33 @@
 # Configuration for Release Drafter: https://github.com/toolmantim/release-drafter
-name-template: '$NEXT_PATCH_VERSION 🌈'
-tag-template: 'v$NEXT_PATCH_VERSION'
+name-template: "$NEXT_PATCH_VERSION 🌈"
+tag-template: "v$NEXT_PATCH_VERSION"
 branches:
   - master
 categories:
-  - title: '🚀 New scanners'
+  - title: "🚀 New scanners"
     labels:
-      - 'New Scanner'
-  - title: '🚀 Features and enhancements'
+      - "New Scanner"
+  - title: "🚀 Features and enhancements"
     labels:
-      - 'feature'
-      - 'enhancement'
-      - 'performance'
-  - title: '🐛 Bug Fixes'
+      - "feature"
+      - "enhancement"
+      - "performance"
+  - title: "🐛 Bug Fixes"
     labels:
-      - 'fix'
-      - 'bugfix'
-      - 'bug'
-  - title: '🧰 Maintenance'
+      - "fix"
+      - "bugfix"
+      - "bug"
+  - title: "🧰 Maintenance"
     labels:
-      - 'dependencies'
-      - 'maintenance'
-  - title: '🚩 Requires settings change'
+      - "dependencies"
+      - "maintenance"
+  - title: "🚩 Requires settings change"
     labels:
-      - 'settings_changes'
-  - title: '🚩 Security'
+      - "settings_changes"
+  - title: "🚩 Security"
     labels:
-      - 'security'
-change-template: '- $TITLE (#$NUMBER)'
+      - "security"
+change-template: "- $TITLE (#$NUMBER)"
 template: |
   **Disclaimer**: This is an automatically generated changelog draft for ArcherySec releases.
   $CHANGES

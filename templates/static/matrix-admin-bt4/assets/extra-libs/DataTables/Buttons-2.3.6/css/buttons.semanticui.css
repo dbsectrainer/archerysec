@@ -179,7 +179,9 @@ div.dt-button-collection.fixed > :last-child {
   max-height: 100vh;
   overflow: auto;
 }
-div.dt-button-collection.two-column > :last-child, div.dt-button-collection.three-column > :last-child, div.dt-button-collection.four-column > :last-child {
+div.dt-button-collection.two-column > :last-child,
+div.dt-button-collection.three-column > :last-child,
+div.dt-button-collection.four-column > :last-child {
   display: block !important;
   -webkit-column-gap: 8px;
   -moz-column-gap: 8px;
@@ -187,7 +189,9 @@ div.dt-button-collection.two-column > :last-child, div.dt-button-collection.thre
   -o-column-gap: 8px;
   column-gap: 8px;
 }
-div.dt-button-collection.two-column > :last-child > *, div.dt-button-collection.three-column > :last-child > *, div.dt-button-collection.four-column > :last-child > * {
+div.dt-button-collection.two-column > :last-child > *,
+div.dt-button-collection.three-column > :last-child > *,
+div.dt-button-collection.four-column > :last-child > * {
   -webkit-column-break-inside: avoid;
   break-inside: avoid;
 }
@@ -232,7 +236,9 @@ div.dt-button-collection.columns > :last-child .dt-button {
   flex: 0 1;
   margin: 0;
 }
-div.dt-button-collection.columns.dtb-b3 > :last-child, div.dt-button-collection.columns.dtb-b2 > :last-child, div.dt-button-collection.columns.dtb-b1 > :last-child {
+div.dt-button-collection.columns.dtb-b3 > :last-child,
+div.dt-button-collection.columns.dtb-b2 > :last-child,
+div.dt-button-collection.columns.dtb-b1 > :last-child {
   justify-content: space-between;
 }
 div.dt-button-collection.columns.dtb-b3 .dt-button {
@@ -270,7 +276,9 @@ div.dt-button-collection.columns div.ui.basic.buttons span.dt-button-spacer {
   border: none;
   flex: 1 1 100%;
 }
-div.dt-button-collection.columns div.ui.basic.buttons span.dt-button-spacer:hover {
+div.dt-button-collection.columns
+  div.ui.basic.buttons
+  span.dt-button-spacer:hover {
   background: transparent !important;
 }
 div.dt-button-collection:not(.columns) .ui.vertical.buttons {
@@ -397,13 +405,16 @@ div.dt-buttons.ui.basic.buttons .button.dt-button-spacer:hover {
   background-color: rgba(34, 36, 38, 0.05) !important;
 }
 
-div.dt-btn-split-wrapper:active:not(.disabled) button.button, div.dt-btn-split-wrapper.active:not(.disabled) button.button {
+div.dt-btn-split-wrapper:active:not(.disabled) button.button,
+div.dt-btn-split-wrapper.active:not(.disabled) button.button {
   background-color: #f8f8f8 !important;
 }
-div.dt-btn-split-wrapper:active:not(.disabled) button.dt-btn-split-drop, div.dt-btn-split-wrapper.active:not(.disabled) button.dt-btn-split-drop {
+div.dt-btn-split-wrapper:active:not(.disabled) button.dt-btn-split-drop,
+div.dt-btn-split-wrapper.active:not(.disabled) button.dt-btn-split-drop {
   box-shadow: none;
   background-color: transparent !important;
 }
-div.dt-btn-split-wrapper:active:not(.disabled) button.button:hover, div.dt-btn-split-wrapper.active:not(.disabled) button.button:hover {
+div.dt-btn-split-wrapper:active:not(.disabled) button.button:hover,
+div.dt-btn-split-wrapper.active:not(.disabled) button.button:hover {
   background-color: transparent !important;
 }

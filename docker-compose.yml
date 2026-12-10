@@ -1,4 +1,4 @@
-version: '3.6'
+version: "3.6"
 
 services:
   db:
@@ -64,14 +64,13 @@ services:
     ports:
       - "8090:8090"
     expose:
-    # ZAP is running on 8090, we want it to be accessible by our tools
+      # ZAP is running on 8090, we want it to be accessible by our tools
       - "8090"
     environment:
       - ZAP_PORT=8090
     links:
       - archerysec
     container_name: zapscanner
-
 
   arachni:
     image: arachni/arachni
@@ -84,19 +83,19 @@ services:
       - archerysec
     container_name: arachniscanner
 
-#  openvas:
-#    image: avhost/docker-openvas
-#    ports:
-#      - "443:443"
-#      - "9390:9390"
-#      - "9392:9392"
-#    expose:
-#      - "9390"
-#      - "9392"
-#      - "443"
-#    links:
-#      - archerysec
-#    container_name: openvas
+  #  openvas:
+  #    image: avhost/docker-openvas
+  #    ports:
+  #      - "443:443"
+  #      - "9390:9390"
+  #      - "9392:9392"
+  #    expose:
+  #      - "9390"
+  #      - "9392"
+  #      - "443"
+  #    links:
+  #      - archerysec
+  #    container_name: openvas
 
   mailhog:
     image: mailhog/mailhog

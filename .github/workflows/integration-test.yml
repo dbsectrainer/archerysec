@@ -14,14 +14,14 @@ jobs:
         python-version: [3.6, 3.7, 3.8]
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v2
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Setup
-      run: |
-        ./setup.sh
+      - uses: actions/checkout@v2
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v2
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Setup
+        run: |
+          ./setup.sh
 
   SAST:
     name: Scurity Scanner
@@ -31,28 +31,28 @@ jobs:
         uses: actions/checkout@v2
       - name: run dependency check scan
         run: |
-         docker run \
-          --env SECURE_LOG_LEVEL=${SECURE_LOG_LEVEL} \
-          -v "$PWD:/code" \
-          -v /var/run/docker.sock:/var/run/docker.sock \
-          registry.gitlab.com/gitlab-org/security-products/dependency-scanning:latest /code
-          ls
+          docker run \
+           --env SECURE_LOG_LEVEL=${SECURE_LOG_LEVEL} \
+           -v "$PWD:/code" \
+           -v /var/run/docker.sock:/var/run/docker.sock \
+           registry.gitlab.com/gitlab-org/security-products/dependency-scanning:latest /code
+           ls
 
-          sudo apt-get install jq
-          sudo pip install archerysec-cli
+           sudo apt-get install jq
+           sudo pip install archerysec-cli
 
-          DATE=`date +%Y-%m-%d`
-          export PROJECT_ID=`archerysec-cli -s ${ARCHERYSEC_HOST} -u ${ARCHERYSEC_USER} -p ${ARCHERYSEC_PASS} --createproject \
-         --project_name=devsecops --project_disc="devsecops project" --project_start=${DATE} \
-         --project_end=${DATE} --project_owner=dev | tail -n1 | jq '.project_id' | sed -e 's/^"//' -e 's/"$//'`
+           DATE=`date +%Y-%m-%d`
+           export PROJECT_ID=`archerysec-cli -s ${ARCHERYSEC_HOST} -u ${ARCHERYSEC_USER} -p ${ARCHERYSEC_PASS} --createproject \
+          --project_name=devsecops --project_disc="devsecops project" --project_start=${DATE} \
+          --project_end=${DATE} --project_owner=dev | tail -n1 | jq '.project_id' | sed -e 's/^"//' -e 's/"$//'`
 
-          # Upload Scan report in archerysec
+           # Upload Scan report in archerysec
 
-          export SCAN_ID=`archerysec-cli -s ${ARCHERYSEC_HOST} -u ${ARCHERYSEC_USER} -p ${ARCHERYSEC_PASS} \
-          --upload --file_type=JSON --file=gl-dependency-scanning-report.json --TARGET=${GITHUB_SHA} \
-          --scanner=gitlabsca --project_id=''$PROJECT_ID'' | tail -n1 | jq '.scan_id' | sed -e 's/^"//' -e 's/"$//'`
+           export SCAN_ID=`archerysec-cli -s ${ARCHERYSEC_HOST} -u ${ARCHERYSEC_USER} -p ${ARCHERYSEC_PASS} \
+           --upload --file_type=JSON --file=gl-dependency-scanning-report.json --TARGET=${GITHUB_SHA} \
+           --scanner=gitlabsca --project_id=''$PROJECT_ID'' | tail -n1 | jq '.scan_id' | sed -e 's/^"//' -e 's/"$//'`
 
-          echo "Scan Report Uploaded Successfully, Scan Id:" $SCAN_ID
+           echo "Scan Report Uploaded Successfully, Scan Id:" $SCAN_ID
 
         env:
           ARCHERYSEC_HOST: ${{ secrets.ARCHERYSEC_HOST }}
@@ -61,24 +61,24 @@ jobs:
 
       - name: run source code review
         run: |
-         docker run \
-          --volume "$PWD:/code" \
-          --volume /var/run/docker.sock:/var/run/docker.sock \
-          registry.gitlab.com/gitlab-org/security-products/sast:latest /app/bin/run /code
-          ls
+          docker run \
+           --volume "$PWD:/code" \
+           --volume /var/run/docker.sock:/var/run/docker.sock \
+           registry.gitlab.com/gitlab-org/security-products/sast:latest /app/bin/run /code
+           ls
 
-              sudo apt-get install jq
-              sudo pip install archerysec-cli
+               sudo apt-get install jq
+               sudo pip install archerysec-cli
 
-            DATE=`date +%Y-%m-%d`
-             export PROJECT_ID=`archerysec-cli -s ${ARCHERYSEC_HOST} -u ${ARCHERYSEC_USER} -p ${ARCHERYSEC_PASS} --createproject \
-             --project_name=devsecops --project_disc="devsecops project" --project_start=${DATE} \
-             --project_end=${DATE} --project_owner=dev | tail -n1 | jq '.project_id' | sed -e 's/^"//' -e 's/"$//'`
+             DATE=`date +%Y-%m-%d`
+              export PROJECT_ID=`archerysec-cli -s ${ARCHERYSEC_HOST} -u ${ARCHERYSEC_USER} -p ${ARCHERYSEC_PASS} --createproject \
+              --project_name=devsecops --project_disc="devsecops project" --project_start=${DATE} \
+              --project_end=${DATE} --project_owner=dev | tail -n1 | jq '.project_id' | sed -e 's/^"//' -e 's/"$//'`
 
-            export SCAN_ID=`archerysec-cli -s ${ARCHERYSEC_HOST} -u ${ARCHERYSEC_USER} -p ${ARCHERYSEC_PASS} \
-            --upload --file_type=JSON --file=gl-sast-report.json --TARGET=${GITHUB_SHA} \
-            --scanner=gitlabsast --project_id=''$PROJECT_ID'' | tail -n1 | jq '.scan_id' | sed -e 's/^"//' -e 's/"$//'`
-            echo "Scan Report Uploaded Successfully, Scan Id:" $SCAN_ID
+             export SCAN_ID=`archerysec-cli -s ${ARCHERYSEC_HOST} -u ${ARCHERYSEC_USER} -p ${ARCHERYSEC_PASS} \
+             --upload --file_type=JSON --file=gl-sast-report.json --TARGET=${GITHUB_SHA} \
+             --scanner=gitlabsast --project_id=''$PROJECT_ID'' | tail -n1 | jq '.scan_id' | sed -e 's/^"//' -e 's/"$//'`
+             echo "Scan Report Uploaded Successfully, Scan Id:" $SCAN_ID
 
         env:
           ARCHERYSEC_HOST: ${{ secrets.ARCHERYSEC_HOST }}

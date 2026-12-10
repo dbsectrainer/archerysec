@@ -1,6 +1,7 @@
 <!-- ## IMPORTANT -->
 <!-- Issues are ONLY for reporting bugs and feature requests.
 -->
+
 ## EXPLANATION OF THE ISSUE
 
 <!-- What happens, under which versions, under what conditions, when, and what were you expecting instead. -->

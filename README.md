@@ -6,22 +6,23 @@
 [![Road Map](https://github.com/anandtiwarics/photoVideos/blob/master/Photos/roadmap-orange.svg)](https://github.com/archerysec/archerysec/projects/1) [![BlackHat USA Arsenal 2018](https://github.com/anandtiwarics/photoVideos/blob/master/Photos/blackhat-usa-2018.svg)](http://www.toolswatch.org/2018/05/black-hat-arsenal-usa-2018-the-w0w-lineup/) [![BlackHat Asia Arsenal 2018](https://github.com/anandtiwarics/photoVideos/blob/master/Photos/blackhat-asia-2018.svg)](https://www.blackhat.com/asia-18/arsenal/schedule/#archery---open-source-vulnerability-assessment-and-management-9837) [![DEFCON 26 Demolabs](https://github.com/anandtiwarics/photoVideos/blob/master/Photos/defcon-26-demo-labs-orange.svg)](https://www.defcon.org/html/defcon-26/dc-26-demolabs.html#Archery)
 
 ## Support.
+
 **Your generous donations will keep us motivated.**
 
-*Paypal:* [![Donate via Paypal](https://www.paypalobjects.com/en_GB/i/btn/btn_donateCC_LG.gif)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=LZU8R3F76D3GN&source=url)
+_Paypal:_ [![Donate via Paypal](https://www.paypalobjects.com/en_GB/i/btn/btn_donateCC_LG.gif)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=LZU8R3F76D3GN&source=url)
 
 Archery
 =================
 
 - [Overview of the tool](#overview-of-the-tool)
-    - [Note](#note)
+  - [Note](#note)
 - [Requirements](#requirements)
-    - [OpenVAS](#openvas)
-    - [OWASP Zap](#owasp-zap)
-    - [Burp Scanner](#burp-scanner)
-    - [SSLScan](#sslscan)
-    - [Nikto](#nikto)
-    - [NMAP Vulners](#nmap-vulners)
+  - [OpenVAS](#openvas)
+  - [OWASP Zap](#owasp-zap)
+  - [Burp Scanner](#burp-scanner)
+  - [SSLScan](#sslscan)
+  - [Nikto](#nikto)
+  - [NMAP Vulners](#nmap-vulners)
 - [Installation](#installation)
 - [Windows Installation](#windows-installation)
 - [Note on installation for developers and contributors](#note-on-installation-for-developers-and-contributors)
@@ -29,9 +30,9 @@ Archery
 - [Docker Installation](#docker-installation)
 - [Using ArcherySec through docker compose](#using-archerysec-through-docker-compose)
 - [Setup third-party integrations](#setup-third-party-integrations)
-    - [ZAP running daemon mode](#zap-running-daemon-mode)
-    - [Zap Setting](#zap-setting)
-    - [OpenVAS Setting](#openvas-setting)
+  - [ZAP running daemon mode](#zap-running-daemon-mode)
+  - [Zap Setting](#zap-setting)
+  - [OpenVAS Setting](#openvas-setting)
 - [Road Map](#road-map)
 - [Lead Developer](#lead-developer)
 - [Contributors](#contributors)
@@ -42,8 +43,8 @@ ArcherySec uses popular opensource tools to perform comprehensive scanning for w
 
 ### Documentation
 
-* [Official Website & Documentation](https://archerysec.com/)
-* [API Documentation](http://developers.archerysec.com/)
+- [Official Website & Documentation](https://archerysec.com/)
+- [API Documentation](http://developers.archerysec.com/)
 
 ![Demo](https://github.com/anandtiwarics/photoVideos/blob/master/Photos/new-archerysec.gif)
 
@@ -51,28 +52,27 @@ ArcherySec uses popular opensource tools to perform comprehensive scanning for w
 
 ## Overview of the tool
 
-* Perform Web and Network vulnerability Scanning using opensource tools.
-* Correlates and Collaborate all raw scans data, show them in a consolidated manner.
-* Perform authenticated web scanning.
-* Perform web application scanning using selenium.
-* Vulnerability Management.
-* Enable REST API's for developers to perform scanning and Vulnerability Management.
-* JIRA Ticketing System.
-* Sub domain discovery and scanning.
-* Periodic scans.
-* Concurrent scans.
-* Useful for DevOps teams for Vulnerability Management.
-
+- Perform Web and Network vulnerability Scanning using opensource tools.
+- Correlates and Collaborate all raw scans data, show them in a consolidated manner.
+- Perform authenticated web scanning.
+- Perform web application scanning using selenium.
+- Vulnerability Management.
+- Enable REST API's for developers to perform scanning and Vulnerability Management.
+- JIRA Ticketing System.
+- Sub domain discovery and scanning.
+- Periodic scans.
+- Concurrent scans.
+- Useful for DevOps teams for Vulnerability Management.
 
 ## Requirements
 
-* Python 3.9 - [Python 3.9 Download](https://www.python.org/downloads/)
+- Python 3.9 - [Python 3.9 Download](https://www.python.org/downloads/)
 
 ### OpenVAS
 
 You can follow the instructions to install OpenVAS from [Hacker Target](https://hackertarget.com/openvas-9-install-ubuntu-1604/)
 
-Note that, at this time, Archery generates a TCP connection towards the OpenVAS Manager (*not the GSA*): therefore, you need to update your OpenVAS Manager configuration to bind this port. Its default port (9390/tcp), but you can update this in your settings.
+Note that, at this time, Archery generates a TCP connection towards the OpenVAS Manager (_not the GSA_): therefore, you need to update your OpenVAS Manager configuration to bind this port. Its default port (9390/tcp), but you can update this in your settings.
 
 ### OWASP Zap
 
@@ -82,12 +82,11 @@ Systemd service file is available in the project.
 
 ### Burp Scanner
 
-Follow the instruction in order to enable Burp REST API. 
+Follow the instruction in order to enable Burp REST API.
 
-* [Burp REST API](https://portswigger.net/blog/burps-new-rest-api)
+- [Burp REST API](https://portswigger.net/blog/burps-new-rest-api)
 
 Configure REST API endpoint in ArcherySec Settings
-
 
 ### SSLScan
 
@@ -168,7 +167,7 @@ ArcherySec Docker is available from [ArcherySec Docker](https://hub.docker.com/r
 $ docker pull archerysec/archerysec
 $ docker run -e NAME=user -e EMAIL=user@user.com -e PASSWORD=admin@123A  -it -p  8000:8000 archerysec/archerysec:latest
 
-# Docker Alpine image 
+# Docker Alpine image
 $ docker pull archerysec/archerysec:alpine
 $ docker run -e NAME=user -e EMAIL=user@user.com -e PASSWORD=admin@123A  -it -p 8000:8000 archerysec/archerysec:alpine
 
@@ -195,7 +194,7 @@ $ docker-compose up -d
 
 The following environment variables are used to change behaviour of the container settings
 
-#### `TIME_ZONE` 
+#### `TIME_ZONE`
 
 `export TIME_ZONE='Asia/Kolkata'`
 
@@ -282,10 +281,9 @@ zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.disablekey=true -config api.
 1. Go to Setting Page
 2. Edit ZAP setting or navigate URL : [http://host:port/webscanners/setting_edit/](http://host:port/webscanners/setting/)
 3. Fill below required information.
-   + **Zap API Key**: Leave blank if you using ZAP as daemon `api.disablekey=true`
-   + **Zap API Host**: Your zap API host ip or system IP Ex. `127.0.0.1` or `192.168.0.2`
-   + **Zap API Port**: ZAP running port Ex. `8080`
-
+   - **Zap API Key**: Leave blank if you using ZAP as daemon `api.disablekey=true`
+   - **Zap API Host**: Your zap API host ip or system IP Ex. `127.0.0.1` or `192.168.0.2`
+   - **Zap API Port**: ZAP running port Ex. `8080`
 
 ### OpenVAS Setting
 
@@ -295,23 +293,22 @@ zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.disablekey=true -config api.
 
 ## Road Map
 
-* Scanners parser & Plugin
-    - [x] Nessus (XML)
-    - [x] Webinspect (XML)
-    - [x] Acunetix (XML)
-    - [x] Netsparker (XML)
-    - [x] OWASP ZAP (XML) & (Plugin)
-    - [x] Burp Pro Scanner (XML)
-    - [x] Arachni (XML) & (Plugin)
-    - [x] OpenVAS (XML) & (Plugin)
-    - [x] Bandit Scan (XML)
-    - [x] Dependency Check (XML)
-    - [x] FindBugs (XML)
-	
-	
-	[More Scanners](https://github.com/archerysec/archerysec/issues/16)
+> The active product roadmap is maintained in [ROADMAP.md](ROADMAP.md). The checklist below tracks historical scanner-parser coverage.
 
+- Scanners parser & Plugin
+  - [x] Nessus (XML)
+  - [x] Webinspect (XML)
+  - [x] Acunetix (XML)
+  - [x] Netsparker (XML)
+  - [x] OWASP ZAP (XML) & (Plugin)
+  - [x] Burp Pro Scanner (XML)
+  - [x] Arachni (XML) & (Plugin)
+  - [x] OpenVAS (XML) & (Plugin)
+  - [x] Bandit Scan (XML)
+  - [x] Dependency Check (XML)
+  - [x] FindBugs (XML)
 
+  [More Scanners](https://github.com/archerysec/archerysec/issues/16)
 
 ## Lead Developer
 
@@ -319,6 +316,6 @@ zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.disablekey=true -config api.
 
 ## Social Media
 
-* [Official Website](https://archerysec.com/)
-* [Twitter](https://twitter.com/archerysec)
-* [Facebook](https://facebook.com/archerysec)
+- [Official Website](https://archerysec.com/)
+- [Twitter](https://twitter.com/archerysec)
+- [Facebook](https://facebook.com/archerysec)

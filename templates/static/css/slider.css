@@ -43,7 +43,7 @@ Animation
   }
   50% {
     transform: scale(1.1);
-    opacity: .9;
+    opacity: 0.9;
   }
   100% {
     transform: scale(1);
@@ -61,7 +61,7 @@ Animation
   }
   50% {
     transform: scale(1);
-    opacity: .9;
+    opacity: 0.9;
   }
   100% {
     transform: scale(0.5);
@@ -105,7 +105,7 @@ Main Slider basics
 .checkbox-toggle input + span > h4 {
   display: inline;
 }
-.form-horizontal [class^='checkbox'] input + span:after {
+.form-horizontal [class^="checkbox"] input + span:after {
   top: 7px;
 }
 /*******************************************************
@@ -163,7 +163,7 @@ Main Slider
   left: 0px;
   top: 0;
   display: block;
-  background: #FFF;
+  background: #fff;
   transition: margin-left 0.1s ease-in-out;
   text-align: center;
   font-weight: bold;
@@ -231,7 +231,7 @@ Slider default
   left: 0px;
   top: 0;
   display: block;
-  background: #FFF;
+  background: #fff;
   transition: margin-left 0.1s ease-in-out;
   text-align: center;
   font-weight: bold;
@@ -245,7 +245,7 @@ Slider default
   transition: background 0.2s ease-in;
 }
 .checkbox-slider--default input + span:after {
-  background: #FFF;
+  background: #fff;
   border: solid transparent 1px;
   background-clip: content-box;
 }
@@ -309,7 +309,7 @@ Slider default rounded
   left: 0px;
   top: 0;
   display: block;
-  background: #FFF;
+  background: #fff;
   transition: margin-left 0.1s ease-in-out;
   text-align: center;
   font-weight: bold;
@@ -323,7 +323,7 @@ Slider default rounded
   transition: background 0.2s ease-in;
 }
 .checkbox-slider--a-rounded input + span:after {
-  background: #FFF;
+  background: #fff;
   border: solid transparent 1px;
   background-clip: content-box;
 }
@@ -411,7 +411,7 @@ Slider A
   left: 0px;
   top: 0;
   display: block;
-  background: #FFF;
+  background: #fff;
   transition: margin-left 0.1s ease-in-out;
   text-align: center;
   font-weight: bold;
@@ -543,7 +543,7 @@ Slider B
   left: 0px;
   top: 0;
   display: block;
-  background: #FFF;
+  background: #fff;
   transition: margin-left 0.1s ease-in-out;
   text-align: center;
   font-weight: bold;
@@ -564,7 +564,7 @@ Slider B
   width: 40px;
 }
 .checkbox-slider--b input + span:after {
-  background: #FFF;
+  background: #fff;
   content: "";
   width: 20px;
   border: solid transparent 0px;
@@ -654,7 +654,7 @@ Slider B-flat
   left: 0px;
   top: 0;
   display: block;
-  background: #FFF;
+  background: #fff;
   transition: margin-left 0.1s ease-in-out;
   text-align: center;
   font-weight: bold;
@@ -675,7 +675,7 @@ Slider B-flat
   width: 40px;
 }
 .checkbox-slider--b-flat input + span:after {
-  background: #FFF;
+  background: #fff;
   content: "";
   width: 20px;
   border: solid transparent 0px;
@@ -765,7 +765,7 @@ Slider C
   left: 0px;
   top: 0;
   display: block;
-  background: #FFF;
+  background: #fff;
   transition: margin-left 0.1s ease-in-out;
   text-align: center;
   font-weight: bold;
@@ -823,13 +823,22 @@ Slider C Sizes
   width: 40px;
   border-radius: 40px;
 }
-.form-horizontal [class*='checkbox-slider--c'].checkbox-slider-sm input + span:before {
+.form-horizontal
+  [class*="checkbox-slider--c"].checkbox-slider-sm
+  input
+  + span:before {
   top: 10px;
 }
-.form-horizontal [class*='checkbox-slider--c'].checkbox-slider-md input + span:before {
+.form-horizontal
+  [class*="checkbox-slider--c"].checkbox-slider-md
+  input
+  + span:before {
   top: 20px;
 }
-.form-horizontal [class*='checkbox-slider--c'].checkbox-slider-lg input + span:before {
+.form-horizontal
+  [class*="checkbox-slider--c"].checkbox-slider-lg
+  input
+  + span:before {
   top: 25px;
 }
 /*******************************************************
@@ -887,7 +896,7 @@ Slider C-weight
   left: 0px;
   top: 0;
   display: block;
-  background: #FFF;
+  background: #fff;
   transition: margin-left 0.1s ease-in-out;
   text-align: center;
   font-weight: bold;
@@ -967,7 +976,7 @@ State Disabled
 .checkbox-slider--a-rounded input:disabled + span:after,
 .checkbox-slider--a input:disabled + span:after {
   background: #777777;
-  color: #FFF;
+  color: #fff;
 }
 .checkbox-slider--a-rounded input:disabled + span:before,
 .checkbox-slider--a input:disabled + span:before {

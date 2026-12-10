@@ -13,5 +13,3 @@
 1. Go to setting Page
 2. Edit OpenVAS setting or navigate URL : http://host:port/networkscanners/openvas_setting
 3. Fill all required information and click on save.
-
-
