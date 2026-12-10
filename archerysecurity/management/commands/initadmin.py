@@ -1,32 +1,20 @@
-# -*- coding: utf-8 -*-
-#                    _
-#     /\            | |
-#    /  \   _ __ ___| |__   ___ _ __ _   _
-#   / /\ \ | '__/ __| '_ \ / _ \ '__| | | |
-#  / ____ \| | | (__| | | |  __/ |  | |_| |
-# /_/    \_\_|  \___|_| |_|\___|_|   \__, |
-#                                     __/ |
-#                                    |___/
-# Copyright (C) 2017 Anand Tiwari
-#
-# Email:   anandtiwarics@gmail.com
-# Twitter: @anandtiwarics
-#
-# This file is part of ArcherySec Project.
+"""Backwards-compatible alias for ``bootstrap_admin``.
 
+The old implementation used Django's built-in ``User`` model and a hard-coded
+``admin`` password; both are unsafe with the custom user model.
+"""
 
-from django.conf import settings
-from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
+
+from .bootstrap_admin import Command as BootstrapAdminCommand
 
 
 class Command(BaseCommand):
+    help = "Deprecated alias for bootstrap_admin."
+
+    def add_arguments(self, parser):
+        BootstrapAdminCommand().add_arguments(parser)
+
     def handle(self, *args, **options):
-        if User.objects.count() == 0:
-            for user in settings.ADMINS:
-                username = user[0].replace(" ", "")
-                email = user[1]
-                password = "admin"
-                User.objects.create_superuser(username, email, password)
-        else:
-            print("Admin accounts can only be initialized if no Accounts exist")
+        self.stderr.write("initadmin is deprecated; use bootstrap_admin")
+        return BootstrapAdminCommand().handle(*args, **options)

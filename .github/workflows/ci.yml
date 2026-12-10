@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DJANGO_SETTINGS_MODULE: archerysecurity.settings.test
+  DJANGO_SECRET_KEY: ci-only-secret-key-not-for-production
+  DJANGO_ALLOWED_HOSTS: testserver,localhost,127.0.0.1
+
+jobs:
+  test:
+    name: Tests (SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.7.0"
+          enable-cache: true
+      - name: Install locked dependencies
+        run: uv sync --frozen --extra dev
+      - name: System check
+        run: uv run python manage.py check
+      - name: Migration drift
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Test suite
+        run: uv run python manage.py test -v 1
+      - name: Lint (correctness rules)
+        run: uv run ruff check .
+      - name: Dependency audit
+        run: uv run pip-audit --local --progress-spinner off
+
+  postgres:
+    name: Tests (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: archerysec
+          POSTGRES_USER: archerysec
+          POSTGRES_PASSWORD: archerysec
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U archerysec -d archerysec"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DJANGO_SETTINGS_MODULE: archerysecurity.settings.test_postgres
+      DB_NAME: archerysec
+      DB_USER: archerysec
+      DB_PASSWORD: archerysec
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.7.0"
+          enable-cache: true
+      - name: Install locked dependencies
+        run: uv sync --frozen --extra dev
+      - name: Test suite on PostgreSQL
+        run: uv run python manage.py test -v 1
+
+  container:
+    name: Container build and smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke test
+        run: bash integration-test.sh

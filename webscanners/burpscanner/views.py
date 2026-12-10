@@ -199,6 +199,16 @@ class BurpSetting(APIView):
             return HttpResponseRedirect(reverse("archerysettings:settings"))
 
 
+def launch_burp_scan(project_id, target, scan_id, user):
+    """Launch one Burp scan and wait for it to be accepted.
+
+    Shared by the HTTP view and the scheduled Celery task.
+    """
+    do_scan = burp_plugin.burp_scans(project_id, target, scan_id, user)
+    do_scan.scan_launch()
+    return scan_id
+
+
 class BurpScanLaunch(APIView):
     permission_classes = (IsAuthenticated, permissions.IsAnalyst)
 
@@ -233,10 +243,9 @@ class BurpScanLaunch(APIView):
             print("Targets"), target
             scan_id = uuid.uuid4()
             try:
-                do_scan = burp_plugin.burp_scans(project_id, target, scan_id, user)
-
                 thread = threading.Thread(
-                    target=do_scan.scan_launch,
+                    target=launch_burp_scan,
+                    args=(project_id, target, scan_id, user),
                 )
                 thread.daemon = True
                 thread.start()

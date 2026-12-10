@@ -161,7 +161,7 @@ def launch_arachni_scan(target, project_id, rescan_id, rescan, scan_id, user):
             scan_id=scan_id,
             date_time=date_time,
             scanner="Arachni",
-            organization=request.user.organization,
+            organization=user.organization,
         )
 
         save_all_scan.save()

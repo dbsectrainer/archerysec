@@ -155,7 +155,7 @@ class ResetPassword(APIView):
             )
         except:
             invalid_token = True
-        regex = "^[a-z0-9]+[\._]?[a-z0-9]+[@]\w+[.]\w{2,3}$"
+        regex = r"^[a-z0-9]+[._]?[a-z0-9]+[@]\w+[.]\w{2,}$"
         if invalid_token == False and re.search(regex, user_detail[0]):
             try:
                 user = UserProfile.objects.get(email=user_detail[0])
@@ -341,9 +341,9 @@ class Logout(APIView):
             ip = request.META.get("REMOTE_ADDR")
 
         # Updating logout time
-        logout_detail = UserLoginHistory.objects.filter(id=login_id).update(
-            logouttime=datetime.now(), IP=ip
-        )
+        logout_detail = UserLoginHistory.objects.filter(
+            id=login_id, user=request.user
+        ).update(logouttime=datetime.now(), IP=ip)
 
         content = {"message": "Logged Out"}
         return Response(content, status=status.HTTP_200_OK)

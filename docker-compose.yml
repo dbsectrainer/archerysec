@@ -1,105 +1,117 @@
-version: "3.6"
+name: archerysec
+
+x-app: &app
+  build:
+    context: .
+  image: archerysec/archerysec:local
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    DJANGO_SETTINGS_MODULE: archerysecurity.settings.production
+    DB_HOST: db
+    DB_PORT: "5432"
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/1
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+  init: true
 
 services:
   db:
-    image: postgres:12-alpine
-    volumes:
-      - ./dbdata:/var/lib/postgresql/data
+    image: postgres:16-alpine
     environment:
-      - POSTGRES_DB=archerysec
-      - POSTGRES_PASSWORD=archerysec
-      - POSTGRES_USER=archerysec
+      POSTGRES_DB: ${DB_NAME:-archerysec}
+      POSTGRES_USER: ${DB_USER:-archerysec}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-archerysec} -d ${DB_NAME:-archerysec}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
 
-  archerysec:
-    image: archerysec/archerysec
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    <<: *app
+    command: ["web"]
     ports:
       - "8000:8000"
-    expose:
-      - "8000"
-    depends_on:
-      - db
-    links:
-      - db:db
-    environment:
-      - DB_PASSWORD=archerysec
-      - DB_USER=archerysec
-      - NAME=user
-      - EMAIL=admin@user.com
-      - PASSWORD=admin@123A
-      - DB_NAME=archerysec
-      - DB_HOST=db
-      - DJANGO_SETTINGS_MODULE=archerysecurity.settings.development
-      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-"SETME"}
-      - DJANGO_DEBUG=1
-      - EMAIL_HOST=mailhog
-      - EMAIL_PORT=1025
-    container_name: archerysec
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/v1/"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
 
-  archerysec-worker:
-    image: archerysec/archerysec
-    depends_on:
-      - db
-      - archerysec
-    links:
-      - db
+  worker:
+    <<: *app
+    command: ["worker"]
     environment:
-      - DB_PASSWORD=archerysec
-      - DB_USER=archerysec
-      - NAME=user
-      - EMAIL=admin@user.com
-      - PASSWORD=admin@123A
-      - DB_NAME=archerysec
-      - DB_HOST=db
-      - DJANGO_SETTINGS_MODULE=archerysecurity.settings.development
-      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-"SETME"}
-      - DJANGO_DEBUG=1
-      - EMAIL_HOST=mailhog
-      - EMAIL_PORT=1025
-      - ARCHERY_WORKER=True
-    container_name: archerysec-worker
+      <<: *app-env
+      SKIP_MIGRATIONS: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
 
+  beat:
+    <<: *app
+    command: ["beat"]
+    environment:
+      <<: *app-env
+      SKIP_MIGRATIONS: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  # Optional local scanners and mail catcher:
+  #   docker compose --profile scanners --profile mail up
   zaproxy:
     image: zaproxy/zap-stable
-    command: zap.sh -daemon -host 0.0.0.0 -port 8090 -config api.disablekey=true -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
+    profiles: ["scanners"]
+    command: >
+      zap.sh -daemon -host 0.0.0.0 -port 8090
+      -config api.disablekey=true
+      -config api.addrs.addr.name=.*
+      -config api.addrs.addr.regex=true
     ports:
       - "8090:8090"
-    expose:
-      # ZAP is running on 8090, we want it to be accessible by our tools
-      - "8090"
-    environment:
-      - ZAP_PORT=8090
-    links:
-      - archerysec
-    container_name: zapscanner
-
-  arachni:
-    image: arachni/arachni
-    ports:
-      - "9292:9292"
-      - "7331:7331"
-    environment:
-      - ARACHNI_PARAMS="--authentication-username arachni --authentication-password password --verbose --reroute-to-logfile --debug 3"
-    links:
-      - archerysec
-    container_name: arachniscanner
-
-  #  openvas:
-  #    image: avhost/docker-openvas
-  #    ports:
-  #      - "443:443"
-  #      - "9390:9390"
-  #      - "9392:9392"
-  #    expose:
-  #      - "9390"
-  #      - "9392"
-  #      - "443"
-  #    links:
-  #      - archerysec
-  #    container_name: openvas
+    restart: unless-stopped
 
   mailhog:
     image: mailhog/mailhog
+    profiles: ["mail"]
     ports:
       - "1025:1025"
       - "8025:8025"
-    container_name: mailhog
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

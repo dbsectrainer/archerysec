@@ -26,6 +26,7 @@ class zap_spider_db(models.Model):
     spider_url = models.TextField(blank=True)
     spider_scanid = models.TextField(blank=True)
     urls_num = models.TextField(blank=True)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, default=1)
 
 
 class WebScansDb(models.Model):
@@ -127,10 +128,12 @@ class WebScanResultsDb(models.Model):
 class cookie_db(models.Model):
     url = models.TextField(blank=True)
     cookie = models.TextField(blank=True)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, default=1)
 
 
 class excluded_db(models.Model):
     exclude_url = models.TextField(blank=True)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, default=1)
 
 
 class web_scan_db(models.Model):

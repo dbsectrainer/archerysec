@@ -310,11 +310,15 @@ class UsersList(APIView):
 
     def get(self, request, uu_id=None):
         if uu_id == None:
-            user_profile = UserProfile.objects.filter()
+            user_profile = UserProfile.objects.filter(
+                organization=request.user.organization
+            )
             serialized_data = UserProfileSerializers(user_profile, many=True)
         else:
             try:
-                user_profile = UserProfile.objects.filter(uu_id=uu_id)
+                user_profile = UserProfile.objects.filter(
+                    uu_id=uu_id, organization=request.user.organization
+                )
                 serialized_data = UserProfileSerializers(user_profile, many=False)
             except UserProfile.uu_id.DoesNotExist:
                 return Response(
@@ -332,7 +336,9 @@ class UsersList(APIView):
     def post(self, request):
         try:
             user_id = request.data.get("user_id")
-            user_profile = UserProfile.objects.filter(uu_id=user_id)
+            user_profile = UserProfile.objects.filter(
+                uu_id=user_id, organization=request.user.organization
+            )
             user_profile.delete()
             messages.success(request, "User Deleted")
             return HttpResponseRedirect("/users/list_user/")

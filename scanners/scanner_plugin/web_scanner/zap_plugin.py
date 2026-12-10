@@ -263,7 +263,8 @@ class ZAPScanner:
         excluded_url = ""
         try:
             all_excluded = excluded_db.objects.filter(
-                Q(exclude_url__icontains=self.target_url)
+                Q(exclude_url__icontains=self.target_url),
+                organization=self.request.user.organization,
             )
             for data in all_excluded:
                 excluded_url = data.exclude_url
@@ -288,7 +289,10 @@ class ZAPScanner:
         """
         all_cookies = ""
         try:
-            all_cookie = cookie_db.objects.filter(Q(url__icontains=self.target_url))
+            all_cookie = cookie_db.objects.filter(
+                Q(url__icontains=self.target_url),
+                organization=self.request.user.organization,
+            )
             for da in all_cookie:
                 all_cookies = da.cookie
 
@@ -327,7 +331,9 @@ class ZAPScanner:
             time.sleep(5)
 
             save_all = zap_spider_db(
-                spider_url=self.target_url, spider_scanid=spider_id
+                spider_url=self.target_url,
+                spider_scanid=spider_id,
+                organization=self.request.user.organization,
             )
             save_all.save()
         except Exception as e:

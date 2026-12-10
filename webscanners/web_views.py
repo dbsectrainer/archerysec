@@ -81,8 +81,12 @@ class Index(APIView):
 
     def get(self, request):
         all_scans = WebScansDb.objects.filter(organization=request.user.organization)
-        all_excluded_url = excluded_db.objects.filter()
-        all_cookies = cookie_db.objects.filter()
+        all_excluded_url = excluded_db.objects.filter(
+            organization=request.user.organization
+        )
+        all_cookies = cookie_db.objects.filter(
+            organization=request.user.organization
+        )
 
         all_scans_db = ProjectDb.objects.filter(organization=request.user.organization)
 
@@ -106,15 +110,26 @@ class WebTaskLaunch(APIView):
     permission_classes = (IsAuthenticated, permissions.IsAnalyst)
 
     def get(self, request):
-        task_time = request.GET["time"]
+        """List the current organization's active Celery Beat entries."""
+        from django_celery_beat.models import PeriodicTask
 
-        t = Task.objects.all()
-        # t.delete()
-        print(task_time)
-
-        for ta in t:
-            print(ta.run_at)
-            print(ta.id)
+        schedules = task_schedule_db.objects.filter(
+            organization=request.user.organization
+        ).values("task_id", "target", "scanner", "periodic_task")
+        tasks = PeriodicTask.objects.filter(
+            id__in=[row["task_id"] for row in schedules if str(row["task_id"]).isdigit()]
+        ).values("id", "name", "enabled", "last_run_at", "next_run_at")
+        return render(
+            request,
+            "webscanners/web_scan_schedule.html",
+            {
+                "all_scans_db": ProjectDb.objects.filter(
+                    organization=request.user.organization
+                ),
+                "all_scheduled_scans": schedules,
+                "beat_tasks": tasks,
+            },
+        )
 
 
 class WebScanSchedule(APIView):
@@ -136,80 +151,52 @@ class WebScanSchedule(APIView):
         )
 
     def post(self, request):
-        all_scans_db = ProjectDb.objects.filter(organization=request.user.organization)
-        all_scheduled_scans = task_schedule_db.objects.filter(
-            organization=request.user.organization
-        )
-        scan_url = request.POST.get("url")
-        scan_schedule_time = request.POST.get("datetime")
-        project_id = request.POST.get("project_id")
-        scanner = request.POST.get("scanner")
-        # periodic_task = request.POST.get('periodic_task')
-        periodic_task_value = request.POST.get("periodic_task_value")
-        # periodic_task = 'Yes'
-        if periodic_task_value == "HOURLY":
-            periodic_time = Task.HOURLY
-        elif periodic_task_value == "DAILY":
-            periodic_time = Task.DAILY
-        elif periodic_task_value == "WEEKLY":
-            periodic_time = Task.WEEKLY
-        elif periodic_task_value == "EVERY_2_WEEKS":
-            periodic_time = Task.EVERY_2_WEEKS
-        elif periodic_task_value == "EVERY_4_WEEKS":
-            periodic_time = Task.EVERY_4_WEEKS
-        else:
-            periodic_time = None
-        dt_str = scan_schedule_time
-        dt_obj = datetime.strptime(dt_str, "%d/%m/%Y %H:%M:%S %p")
-        target__split = scan_url.split(",")
-        split_length = target__split.__len__()
-        for i in range(0, split_length):
-            target = target__split.__getitem__(i)
+        from common.scheduling import create_periodic_task, parse_scan_time
 
-            if scanner == "zap_scan":
-                if periodic_task_value == "None":
-                    my_task = task(target, project_id, scanner, schedule=dt_obj)
-                    task_id = my_task.id
-                    print("Savedddddd taskid", task_id)
-                else:
-                    my_task = task(
-                        target,
-                        project_id,
-                        scanner,
-                        repeat=periodic_time,
-                        repeat_until=None,
-                    )
-                    task_id = my_task.id
-                    print("Savedddddd taskid", task_id)
-            elif scanner == "burp_scan":
-                if periodic_task_value == "None":
-                    my_task = task(target, project_id, scanner, schedule=dt_obj)
-                    task_id = my_task.id
-                else:
-                    my_task = task(
-                        target,
-                        project_id,
-                        scanner,
-                        repeat=periodic_time,
-                        repeat_until=None,
-                    )
-                    task_id = my_task.id
-                    print("Savedddddd taskid", task_id)
-            save_scheadule = task_schedule_db(
-                task_id=task_id,
+        scan_url = request.POST.get("url") or ""
+        scan_schedule_time = request.POST.get("datetime")
+        project_uuid = request.POST.get("project_id")
+        scanner = request.POST.get("scanner")
+        periodic_task_value = request.POST.get("periodic_task_value")
+
+        project = ProjectDb.objects.filter(
+            uu_id=project_uuid, organization=request.user.organization
+        ).first()
+        schedule_time = parse_scan_time(scan_schedule_time)
+        if project is None:
+            messages.error(request, "Select a project from your organization")
+            return HttpResponseRedirect(reverse("webscanners:web_scan_schedule"))
+        if schedule_time is None:
+            messages.error(request, "Invalid schedule date/time")
+            return HttpResponseRedirect(reverse("webscanners:web_scan_schedule"))
+        if scanner not in {"zap_scan", "burp_scan"}:
+            messages.error(request, "Unsupported scanner")
+            return HttpResponseRedirect(reverse("webscanners:web_scan_schedule"))
+
+        targets = [target.strip() for target in scan_url.split(",") if target.strip()]
+        for target in targets:
+            schedule = task_schedule_db.objects.create(
+                task_id="",
                 target=target,
                 schedule_time=scan_schedule_time,
-                project_id=project_id,
+                project=project,
                 scanner=scanner,
                 periodic_task=periodic_task_value,
+                created_by=request.user,
+                organization=request.user.organization,
             )
-            save_scheadule.save()
+            periodic = create_periodic_task(
+                name="archerysec-web-scan-%s" % schedule.id,
+                task="common.tasks.run_web_scheduled_scan",
+                args=[schedule.id],
+                schedule_time=schedule_time,
+                periodic_value=periodic_task_value,
+            )
+            schedule.task_id = str(periodic.id)
+            schedule.save(update_fields=["task_id"])
 
-        return render(
-            request,
-            "webscanners/web_scan_schedule.html",
-            {"all_scans_db": all_scans_db, "all_scheduled_scans": all_scheduled_scans},
-        )
+        messages.success(request, "Scan schedule saved")
+        return HttpResponseRedirect(reverse("webscanners:web_scan_schedule"))
 
 
 class WebScanScheduleDelete(APIView):
@@ -219,19 +206,20 @@ class WebScanScheduleDelete(APIView):
     permission_classes = (IsAuthenticated, permissions.IsAnalyst)
 
     def post(self, request):
-        task_id = request.POST.get("task_id")
+        from common.scheduling import delete_periodic_task
 
-        scan_item = str(task_id)
+        task_id = request.POST.get("task_id")
+        scan_item = str(task_id or "")
         taskid = scan_item.replace(" ", "")
         target_split = taskid.split(",")
-        split_length = target_split.__len__()
-        print("split_length", split_length)
-        for i in range(0, split_length):
-            task_id = target_split.__getitem__(i)
-            del_task = task_schedule_db.objects.filter(task_id=task_id)
-            del_task.delete()
-            del_task_schedule = Task.objects.filter(id=task_id)
-            del_task_schedule.delete()
+        for raw_id in target_split:
+            schedules = task_schedule_db.objects.filter(
+                task_id=raw_id.strip(),
+                organization=request.user.organization,
+            )
+            for schedule in schedules:
+                delete_periodic_task(schedule.task_id)
+            schedules.delete()
 
         return HttpResponseRedirect(reverse("webscanners:web_scan_schedule"))
 
@@ -248,17 +236,27 @@ class AddCookies(APIView):
     def post(self, request):
         target_url = request.POST.get("url")
         target_cookies = request.POST.get("cookies")
-        all_cookie_url = cookie_db.objects.filter(Q(url__icontains=target_url))
+        all_cookie_url = cookie_db.objects.filter(
+            Q(url__icontains=target_url),
+            organization=request.user.organization,
+        )
         for da in all_cookie_url:
             global cookies
             cookies = da.url
 
         if cookies == target_url:
-            cookie_db.objects.filter(Q(url__icontains=target_url)).update(
+            cookie_db.objects.filter(
+                Q(url__icontains=target_url),
+                organization=request.user.organization,
+            ).update(
                 cookie=target_cookies
             )
             return HttpResponseRedirect(reverse("webscanners:index"))
         else:
-            data_dump = cookie_db(url=target_url, cookie=target_cookies)
+            data_dump = cookie_db(
+                url=target_url,
+                cookie=target_cookies,
+                organization=request.user.organization,
+            )
             data_dump.save()
             return HttpResponseRedirect(reverse("webscanners:index"))

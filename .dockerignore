@@ -8,3 +8,11 @@ archerysecurity/local_settings.py
 static/
 server.log.1
 server.log
+.venv
+.env
+.test-media
+dbdata
+media
+__pycache__
+**/__pycache__
+*.sqlite3

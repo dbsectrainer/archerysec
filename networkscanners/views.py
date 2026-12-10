@@ -379,8 +379,6 @@ class NetworkScanSchedule(APIView):
     permission_classes = (IsAuthenticated, permissions.IsAnalyst)
 
     def get(self, request):
-        # task_id = ""
-
         all_scans_db = ProjectDb.objects.filter(organization=request.user.organization)
         all_scheduled_scans = TaskScheduleDb.objects.filter(
             organization=request.user.organization
@@ -392,60 +390,60 @@ class NetworkScanSchedule(APIView):
         )
 
     def post(self, request):
-        scan_ip = request.POST.get("ip")
+        from common.scheduling import create_periodic_task, parse_scan_time
+
+        scan_ip = request.POST.get("ip") or ""
         scan_schedule_time = request.POST.get("datetime")
-        project_id = request.POST.get("project_id")
+        project_uuid = request.POST.get("project_id")
         scanner = request.POST.get("scanner")
         periodic_task_value = request.POST.get("periodic_task_value")
 
-        if periodic_task_value == "HOURLY":
-            periodic_time = Task.HOURLY
-        elif periodic_task_value == "DAILY":
-            periodic_time = Task.DAILY
-        elif periodic_task_value == "WEEKLY":
-            periodic_time = Task.WEEKLY
-        elif periodic_task_value == "EVERY_2_WEEKS":
-            periodic_time = Task.EVERY_2_WEEKS
-        elif periodic_task_value == "EVERY_4_WEEKS":
-            periodic_time = Task.EVERY_4_WEEKS
-        else:
-            periodic_time = None
+        project = ProjectDb.objects.filter(
+            uu_id=project_uuid, organization=request.user.organization
+        ).first()
+        schedule_time = parse_scan_time(scan_schedule_time)
+        if project is None:
+            messages.error(request, "Select a project from your organization")
+            return HttpResponseRedirect(
+                reverse("networkscanners:net_scan_schedule")
+            )
+        if schedule_time is None:
+            messages.error(request, "Invalid schedule date/time")
+            return HttpResponseRedirect(
+                reverse("networkscanners:net_scan_schedule")
+            )
+        if scanner != "open_vas":
+            messages.error(request, "Unsupported scanner")
+            return HttpResponseRedirect(
+                reverse("networkscanners:net_scan_schedule")
+            )
 
-        dt_str = scan_schedule_time
-        dt_obj = datetime.strptime(dt_str, "%d/%m/%Y %H:%M:%S %p")
-
-        # task(scan_ip, project_id, schedule=dt_obj)
-        ip = scan_ip.replace(" ", "")
-        target__split = ip.split(",")
-        split_length = target__split.__len__()
-        for i in range(0, split_length):
-            target = target__split.__getitem__(i)
-
-            if scanner == "open_vas":
-                if periodic_task_value == "None":
-                    my_task = task(target, project_id, scanner, schedule=dt_obj)
-                    task_id = my_task.id
-                    print("Savedddddd taskid"), task_id
-                else:
-                    my_task = task(
-                        target,
-                        project_id,
-                        scanner,
-                        repeat=periodic_time,
-                        repeat_until=None,
-                    )
-                    task_id = my_task.id
-                    print("Savedddddd taskid"), task_id
-
-            save_scheadule = TaskScheduleDb(
-                task_id=task_id,
+        targets = [target.strip() for target in scan_ip.split(",") if target.strip()]
+        for target in targets:
+            schedule = TaskScheduleDb.objects.create(
+                task_id="",
                 target=target,
                 schedule_time=scan_schedule_time,
-                project_id=project_id,
+                project_id=str(project.uu_id),
                 scanner=scanner,
                 periodic_task=periodic_task_value,
+                created_by=request.user,
+                organization=request.user.organization,
             )
-            save_scheadule.save()
+            periodic = create_periodic_task(
+                name="archerysec-network-scan-%s" % schedule.id,
+                task="common.tasks.run_network_scheduled_scan",
+                args=[schedule.id],
+                schedule_time=schedule_time,
+                periodic_value=periodic_task_value,
+            )
+            schedule.task_id = str(periodic.id)
+            schedule.save(update_fields=["task_id"])
+
+        messages.success(request, "Network scan schedule saved")
+        return HttpResponseRedirect(
+            reverse("networkscanners:net_scan_schedule")
+        )
 
 
 class NetworkScanScheduleDelete(APIView):
@@ -455,25 +453,23 @@ class NetworkScanScheduleDelete(APIView):
     permission_classes = (IsAuthenticated, permissions.IsAnalyst)
 
     def post(self, request):
+        from common.scheduling import delete_periodic_task
+
         task_id = request.POST.get("task_id")
-
-        scan_item = str(task_id)
-        taskid = scan_item.replace(" ", "")
-        target_split = taskid.split(",")
-        split_length = target_split.__len__()
-        print("split_length"), split_length
-        for i in range(0, split_length):
-            task_id = target_split.__getitem__(i)
-            del_task = TaskScheduleDb.objects.filter(
-                task_id=task_id, organization=request.user.organization
+        scan_item = str(task_id or "")
+        target_split = scan_item.replace(" ", "").split(",")
+        for raw_id in target_split:
+            schedules = TaskScheduleDb.objects.filter(
+                task_id=raw_id.strip(),
+                organization=request.user.organization,
             )
-            del_task.delete()
-            del_task_schedule = Task.objects.filter(
-                id=task_id, organization=request.user.organization
-            )
-            del_task_schedule.delete()
+            for schedule in schedules:
+                delete_periodic_task(schedule.task_id)
+            schedules.delete()
 
-        return HttpResponseRedirect(reverse("networkscanners:net_scan_schedule"))
+        return HttpResponseRedirect(
+            reverse("networkscanners:net_scan_schedule")
+        )
 
 
 class OpenvasSettingEnable(APIView):

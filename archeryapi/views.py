@@ -470,7 +470,12 @@ class APIKey(APIView):
         name = request.POST.get("name")
 
         # new_api_key =
-        OrgAPIKey.objects.create(api_key=api_key, created_by=user, name=name)
+        OrgAPIKey.objects.create(
+            api_key=api_key,
+            created_by=user,
+            name=name,
+            organization=user.organization,
+        )
 
         # content = {"APIKey": api_key, "id": new_api_key.uu_id}
         return HttpResponseRedirect("/api/access-key/")
@@ -573,7 +578,9 @@ class ListAllScanResults(APIView):
         # scan_filter = request.GET.get("scan_filter", None)
 
         # Get scan list
-        all_cloud_data = CloudScansResultsDb.objects.annotate(
+        all_cloud_data = CloudScansResultsDb.objects.filter(
+            organization=request.user.organization
+        ).annotate(
             target=Concat(
                 "cloudAccountId", Value(" "), "cloudType", output_field=TextField()
             )
@@ -597,7 +604,9 @@ class ListAllScanResults(APIView):
             "target",
         )
 
-        all_network_data = NetworkScanResultsDb.objects.annotate(
+        all_network_data = NetworkScanResultsDb.objects.filter(
+            organization=request.user.organization
+        ).annotate(
             target=Concat(
                 Cast("ip", output_field=TextField()),
                 Value(":"),
@@ -624,7 +633,9 @@ class ListAllScanResults(APIView):
             "target",
         )
 
-        all_sast_data = StaticScanResultsDb.objects.annotate(
+        all_sast_data = StaticScanResultsDb.objects.filter(
+            organization=request.user.organization
+        ).annotate(
             target=Concat("filePath", Value("/"), "fileName", output_field=TextField())
         ).values(
             "scan_id",
@@ -646,7 +657,9 @@ class ListAllScanResults(APIView):
             "target",
         )
 
-        all_web_data = WebScanResultsDb.objects.annotate(target=F("url")).values(
+        all_web_data = WebScanResultsDb.objects.filter(
+            organization=request.user.organization
+        ).annotate(target=F("url")).values(
             "scan_id",
             "project_id",
             "date_time",

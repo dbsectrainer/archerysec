@@ -110,6 +110,7 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
     "archerysecurity",
+    "common",
     "rest_framework",
     "webscanners",
     "projects",
@@ -140,6 +141,7 @@ INSTALLED_APPS = [
     "user_management",
     "authentication",
     "rest_framework_simplejwt.token_blacklist",
+    "django_celery_beat",
 ]
 
 MIDDLEWARE = [
@@ -222,6 +224,10 @@ USE_I18N = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
+# The legacy Matrix Admin assets live under templates/static rather than an
+# app static directory. Register them so collectstatic (and the production
+# image) actually ships them.
+STATICFILES_DIRS = [os.path.join(BASE_DIR, "templates", "static")]
 
 AUTH_USER_MODEL = "user_management.UserProfile"
 
@@ -269,6 +275,22 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": r"/api/v1",
 }
+
+# Celery / Celery Beat. Redis is the default broker and result backend.
+CELERY_BROKER_URL = os.getenv(
+    "CELERY_BROKER_URL", os.getenv("REDIS_URL", "redis://localhost:6379/0")
+)
+CELERY_RESULT_BACKEND = os.getenv(
+    "CELERY_RESULT_BACKEND", os.getenv("REDIS_URL", "redis://localhost:6379/1")
+)
+CELERY_TASK_TRACK_STARTED = True
+CELERY_TASK_TIME_LIMIT = env_int("CELERY_TASK_TIME_LIMIT", 3600)
+CELERY_TASK_SOFT_TIME_LIMIT = env_int("CELERY_TASK_SOFT_TIME_LIMIT", 3300)
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+CELERY_TIMEZONE = TIME_ZONE
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
