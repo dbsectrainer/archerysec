@@ -24,3 +24,10 @@ updates:
       interval: "weekly"
     labels:
       - "area:ops"
+
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "area:ops"

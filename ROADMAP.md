@@ -37,6 +37,14 @@
 
 ## 1. Executive summary
 
+> **Fork notice (2026-12-10).** The upstream project is no longer maintained and
+> this repository is the continuing fork. Consequences: the **2.0.7 patch is
+> dropped** (its fixes ship in 2.1.0); the Docker Hub, PyPI, domain and org
+> assets belong to upstream and are not ours (see
+> [governance](docs/governance.md)); and there is **one maintainer**, so gate G0
+> is not met. Open human decisions are tracked in the
+> [human-input playbook](docs/roadmap/human-input-playbook.md).
+
 ArcherySec is a stalled but salvageable open-source vulnerability assessment and management platform. It has real assets: a working Django application, 30+ scanner parsers, built-in scan orchestration, a multi-organization data model, and 2,478 GitHub stars. It also has serious debt: the default branch has not changed since October 2024, the last release was v2.0.6 in May 2024, Django 4.2 is end-of-life, CI cannot run the project's supported Python version, scanner and API credentials are stored in plaintext, and a cross-tenant IDOR remains open.
 
 This roadmap is deliberately **not** a feature-parity plan. DefectDojo has 200+ importers and enterprise breadth; Faraday has agent-based pentest orchestration and active AI investment. ArcherySec cannot win by copying either. It can win by being the **self-hosted, multi-tenant, batteries-included scanning and vulnerability management platform for MSSPs, consultancies, and lean product-security teams** — the only stack where one install runs scans, normalizes findings, supports multiple client organizations, and produces client-ready reports.
@@ -195,7 +203,7 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 - [x] Remove the debug toolbar from base settings and middleware.
 - [x] Refuse to start without an explicit `SECRET_KEY`; restrict `ALLOWED_HOSTS`; replace CORS-allow-all with an allowlist.
 - [x] Run tests on every pull request. _(Implemented on Python 3.12, which is what the tree now requires.)_
-- [ ] Publish 2.0.7 with a security advisory.
+- [x] ~~Publish 2.0.7 with a security advisory.~~ **Dropped:** this fork has no 2.0.x user base; the advisories ship with 2.1.0 ([drafts](docs/releases/2.1.0-advisory.md)).
 
 ---
 

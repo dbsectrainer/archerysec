@@ -2,19 +2,27 @@
 
 ## Supported versions
 
-| Version | Supported                                                                  |
-| ------- | -------------------------------------------------------------------------- |
-| 2.1.x   | ✅ Security fixes                                                          |
-| 2.0.x   | ⚠️ Critical fixes only; upgrade to 2.1                                     |
-| ≤ 2.0.6 | ❌ Unsupported (includes the #676 cross-tenant IDOR and insecure defaults) |
+| Version | Supported                                                                           |
+| ------- | ----------------------------------------------------------------------------------- |
+| 2.1.x   | ✅ Security fixes (after 2.1.0 is tagged; until then, build from `master`)          |
+| ≤ 2.0.6 | ❌ Unsupported: upstream releases include the #676 cross-tenant IDOR and weak defaults |
+
+The upstream project is no longer maintained; this repository is the supported
+line. There is no 2.0.x security branch.
 
 ## Reporting a vulnerability
 
 **Please do not open a public GitHub issue for a security vulnerability.**
 
-Send a report to **security@archerysec.com** and **info@archerysec.com**.
-If e-mail delivery fails, open a minimal public issue asking for a private
-channel without disclosing the vulnerability.
+Use **GitHub private vulnerability reporting**:
+[report a vulnerability](https://github.com/dbsectrainer/archerysec/security/advisories/new)
+(repository **Security** tab → **Report a vulnerability**). The report is
+visible only to the maintainers.
+
+The `archerysec.com` mailboxes belonged to the upstream project and are not
+monitored by this fork; do not use them. If you cannot use GitHub, open a
+minimal public issue that says only "I have a security report; please enable a
+private channel" and **no details**.
 
 Include:
 
@@ -54,9 +62,10 @@ scanner binaries themselves (report those upstream).
 2. Audit for the same class of issue elsewhere.
 3. Prepare a fix and tests, including a tenant-isolation regression where
    relevant.
-4. Release the fix and advisory, then credit the reporter.
-5. Publish an upgrade note; critical fixes may be backported to 2.0.x at the
-   maintainers' discretion.
+4. Release the fix and publish a GitHub security advisory (with a CVE requested
+   through GitHub, which is a CNA), then credit the reporter.
+5. Publish an upgrade note. Fixes ship in the current and previous minor
+   releases; see [docs/releases/process.md](docs/releases/process.md).
 
 ## Hardening checklist for operators
 

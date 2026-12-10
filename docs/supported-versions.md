@@ -18,9 +18,8 @@
 
 | Version | Status                     | End of support                                       |
 | ------- | -------------------------- | ---------------------------------------------------- |
-| 2.1.x   | Current stable             | Until 2.2 is released and adoption is verified       |
-| 2.0.x   | Security-only, end of line | No new features; upgrade to 2.1                      |
-| ≤ 2.0.6 | Unsupported                | Known cross-tenant IDOR (#676) and insecure defaults |
+| 2.1.x   | Current (build from `master` until 2.1.0 is tagged) | Until 2.2 is released and adoption is verified |
+| ≤ 2.0.6 | Unsupported                | Upstream releases: known cross-tenant IDOR (#676) and insecure defaults. There is no 2.0.x security branch. |
 
 ## Scanner versions
 

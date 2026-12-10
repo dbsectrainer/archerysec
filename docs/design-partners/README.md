@@ -63,3 +63,19 @@ scanning + management stack, and **five interviews** by the mid-Phase 1 gate.
 | 5   |              |         |         | not contacted |      |                 |       |
 
 **Do not fabricate interviews.** Record only real conversations with consent.
+
+## Additions (templates, sample rules, active-partner definition)
+
+- Templates: [consent and data handling](templates/consent-and-data-handling.md),
+  [outreach and channels](templates/outreach.md),
+  [synthesis](templates/synthesis.md), and
+  [beta terms](templates/beta-agreement.md).
+- **Sample-diversity rule:** at most three of the five from one segment and at
+  least two not personally known to the maintainers.
+- **Gate wording:** G0 asks for **at least 3** interviews that confirm the wedge;
+  the pass thresholds above are evaluated out of **5** at G1. Do not report G0 as
+  met on fewer than three recorded interviews.
+- **"Using 3.0-beta"** means the *active design partner* definition in
+  [beta-agreement.md](templates/beta-agreement.md).
+- Every row in the tracker needs an owner and a date; the maintainer owns
+  scheduling and the roll-up.

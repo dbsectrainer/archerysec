@@ -1,0 +1,12 @@
+# Code owners are requested for review automatically. Until there are two
+# maintainers, branch protection cannot require an approval from someone other
+# than the author; see GOVERNANCE.md.
+*                       @dbsectrainer
+/user_management/       @dbsectrainer
+/archeryapi/            @dbsectrainer
+/common/                @dbsectrainer
+/findings/              @dbsectrainer
+/.github/               @dbsectrainer
+/docs/security/         @dbsectrainer
+SECURITY.md             @dbsectrainer
+GOVERNANCE.md           @dbsectrainer

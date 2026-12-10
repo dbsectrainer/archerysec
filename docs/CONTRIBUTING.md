@@ -13,7 +13,7 @@ patches and features.
 ArcherySec requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/archerysec/archerysec.git
+git clone https://github.com/dbsectrainer/archerysec.git
 cd archerysec
 ./setup.sh                  # creates .env, installs the lockfile, migrates
 uv run python manage.py runserver
@@ -31,6 +31,19 @@ Every pull request runs the same checks on SQLite and PostgreSQL 16, builds
 the container, and runs `pip-audit`. Migration, security, upload, auth, and
 tenancy changes need a regression test. The 2.1 feature freeze applies except
 for security fixes.
+
+## Security reports
+
+Do **not** open a public issue for a vulnerability. Use GitHub private
+vulnerability reporting; see [SECURITY.md](../SECURITY.md).
+
+## Governance and contribution terms
+
+Who decides what is in [GOVERNANCE.md](../GOVERNANCE.md). Contributions are
+accepted under GPL-3.0-only. Whether a Developer Certificate of Origin sign-off
+(`git commit -s`) will be required is undecided; see
+[ADR 0007](adr/0007-contribution-terms.md). Adding `Signed-off-by` now is
+welcome and harmless.
 
 ## Using the issue tracker
 

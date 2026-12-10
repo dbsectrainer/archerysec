@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an improvement
+labels: ["type:feature", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the workflow and who is affected (MSSP, product-security team, ...).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and workarounds you use today
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Roadmap fit
+      options:
+        - label: I checked ROADMAP.md non-goals (e.g. 200+ importers, autonomous pentesting) and this is not one of them.

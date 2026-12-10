@@ -1,0 +1,15 @@
+# Maintainers of this repository (see GOVERNANCE.md).
+# Keep this file current: it is the canonical list for release and security
+# decisions. Do not list a person who has not agreed to be listed.
+
+## Maintainers
+@dbsectrainer   (repository owner; releases, roadmap, security triage)
+
+## Security reviewer (independent of the change author)
+TBD
+
+## Backup administrator (repository admin rights, for continuity)
+TBD
+
+## Emeritus
+(none)

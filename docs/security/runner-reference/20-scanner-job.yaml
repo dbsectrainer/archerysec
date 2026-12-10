@@ -1,0 +1,58 @@
+# REFERENCE ONLY. Job template the orchestrator renders per scan. Satisfies the
+# Pod Security Standards "restricted" profile: non-root, no privilege
+# escalation, all capabilities dropped, seccomp RuntimeDefault.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: scan-${JOB_ID}
+  namespace: archerysec-scans
+  labels:
+    archerysec.io/job-id: "${JOB_ID}"
+    archerysec.io/organization: "${ORG_ID}"
+spec:
+  backoffLimit: 0                    # a failed scan is reported, not silently retried
+  activeDeadlineSeconds: 7200        # hard stop (the "max duration" control)
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        archerysec.io/job-id: "${JOB_ID}"
+    spec:
+      restartPolicy: Never
+      serviceAccountName: scanner-job
+      automountServiceAccountToken: false     # the job cannot talk to the Kubernetes API
+      hostNetwork: false
+      hostPID: false
+      hostIPC: false
+      # runtimeClassName: gvisor               # optional hardening profile (sandboxed runtime)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: scanner
+          # Digest from the approved image allowlist (docs/security/scanner-images.md);
+          # never a tag. The signature is verified before the Job is created.
+          image: ${SCANNER_IMAGE_WITH_DIGEST}
+          args: ${SCANNER_ARGS}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 250m, memory: 256Mi, ephemeral-storage: 256Mi }
+            limits: { cpu: "2", memory: 2Gi, ephemeral-storage: 1Gi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: out, mountPath: /out }
+          # Credentials, if any, are mounted from a per-job Secret the orchestrator
+          # creates and deletes; never baked into the image or passed in args.
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 256Mi }
+        - name: out
+          emptyDir: { sizeLimit: 512Mi }   # artifact size cap (see design doc)

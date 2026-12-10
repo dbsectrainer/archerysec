@@ -35,6 +35,22 @@ All notable changes to ArcherySec are documented here. The format follows
 - **Audit events** for organization create/update, API key create/rotate/delete,
   scanner/integration settings changes, and user invites.
 
+### Supply chain and release
+
+- All GitHub Actions are pinned to commit SHAs and all container base images to
+  multi-arch digests; Dependabot also watches `docker-compose.yml`.
+- The release workflow scans the image with Trivy (fails on fixable
+  critical/high), caches builds, and verifies its own cosign signature with a
+  repository-constrained identity; see `docs/releases/verify-images.md`.
+- The Docker Hub publish workflow is skipped on forks.
+- Issue forms replace the markdown templates; vulnerability reports are routed
+  to GitHub private reporting. `scripts/github-bootstrap.sh` creates labels and
+  milestones idempotently.
+- Added `GOVERNANCE.md`, `MAINTAINERS`, `.github/CODEOWNERS`, ADR 0007
+  (contribution terms, proposed), contributor and license audit scripts, release
+  process, design-partner templates, and the human-input playbook.
+- `SECURITY.md` no longer lists upstream mailboxes; 2.0.7 is dropped.
+
 ### Fixed
 
 - `risk-accept` with a timezone-aware `until` returned HTTP 500.

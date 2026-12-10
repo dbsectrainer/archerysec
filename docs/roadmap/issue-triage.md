@@ -2,8 +2,9 @@
 
 Snapshot of the **33 open issues** (7 open pull requests excluded) from the
 GitHub API. Suggested labels and milestones follow the roadmap's label
-scheme. **This triage has not been applied to GitHub**: it requires
-repository write access. Apply it with the milestone/label definitions in
+scheme. **These are upstream issue numbers** (the upstream project is abandoned and the
+fork's tracker starts empty), so this table is a backlog seed, not something to
+"apply". See [labels-and-milestones.md](labels-and-milestones.md). Apply it with the milestone/label definitions in
 [labels-and-milestones.md](labels-and-milestones.md).
 
 | Issue                                                       | Title                                                                                                                                    | Suggested labels                           | Milestone | Action                                                                                                                              |

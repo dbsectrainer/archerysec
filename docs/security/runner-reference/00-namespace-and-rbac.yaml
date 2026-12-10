@@ -1,0 +1,83 @@
+# REFERENCE ONLY. Illustrative manifests for the scanner-runner design; not
+# applied by the Helm chart and not yet exercised against a cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: archerysec-scans
+  labels:
+    # Pod Security Admission: reject any pod that violates the "restricted" profile.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+# Identity the scanner Job runs as: no API permissions at all.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: scanner-job
+  namespace: archerysec-scans
+automountServiceAccountToken: false
+---
+# Identity of the orchestrator worker (lives in the app namespace).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: scan-orchestrator
+  namespace: archerysec
+automountServiceAccountToken: true
+---
+# The orchestrator may only manage Jobs and read their logs, in the scans
+# namespace. No secrets, no exec, no cluster-wide verbs, no create on pods.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: scan-orchestrator
+  namespace: archerysec-scans
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["create", "get", "list", "watch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+  # Per-job egress policy and per-job credential secret are created and removed
+  # by the orchestrator, and only those named kinds.
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["create", "get", "delete"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["create", "delete"]   # no get/list: it can write a job secret but never read any
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: scan-orchestrator
+  namespace: archerysec-scans
+subjects:
+  - kind: ServiceAccount
+    name: scan-orchestrator
+    namespace: archerysec
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: scan-orchestrator
+---
+# Bound the blast radius of a runaway or abusive scan.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: scans
+  namespace: archerysec-scans
+spec:
+  hard:
+    count/jobs.batch: "20"
+    requests.cpu: "8"
+    requests.memory: 16Gi
+    limits.cpu: "16"
+    limits.memory: 32Gi
+    requests.ephemeral-storage: 20Gi

@@ -1,0 +1,65 @@
+# REFERENCE ONLY. NetworkPolicies are additive: any policy that allows egress to
+# an address re-opens it. The orchestrator MUST refuse targets that cover
+# link-local/metadata space (common.validation.validate_scan_target already
+# rejects 169.254.169.254 and private ranges unless explicitly allowed), because
+# no later policy can subtract an address that an earlier one allowed.
+# Requires a CNI that enforces NetworkPolicy; verify `ipBlock.except` support on
+# your CNI before relying on it.
+
+# 1. Default deny for every pod in the scans namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: archerysec-scans
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+# 2. DNS only, to the cluster resolver. Default-deny egress also blocks DNS,
+#    so scanners cannot resolve names without this.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: archerysec-scans
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+# 3. TEMPLATE created per Job by the orchestrator, deleted with the Job.
+#    Allows egress to the authorized target only, never to the cluster, cloud
+#    metadata, or other tenants. Replace the placeholders.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: job-${JOB_ID}-target
+  namespace: archerysec-scans
+spec:
+  podSelector:
+    matchLabels:
+      archerysec.io/job-id: "${JOB_ID}"
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: ${TARGET_CIDR}      # a /32 for a host; never a range covering 169.254.0.0/16
+      ports:
+        - { protocol: TCP, port: ${TARGET_PORT} }
+    # Artifact upload endpoint (object storage / import service), by address.
+    - to:
+        - ipBlock:
+            cidr: ${ARTIFACT_ENDPOINT_CIDR}
+      ports:
+        - { protocol: TCP, port: 443 }

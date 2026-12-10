@@ -24,7 +24,6 @@
 
 | Milestone | Version  | Exit criteria                                                                                              |
 | --------- | -------- | ---------------------------------------------------------------------------------------------------------- |
-| 2.0.7     | 2.0.7    | #676 fixed, secure defaults, PR CI, dependency baseline                                                    |
 | 2.1       | 2.1      | Clean install < 10 min, zero critical/high dependency vulns, cross-tenant suite green, release + advisory  |
 | 2.2       | 2.2      | SSRF guard, audit-log foundation, Helm skeleton, small bug fixes                                           |
 | 3.0-beta  | 3.0-beta | Unified findings model, SARIF-first importer SDK, API v2, 20 importers > 99% fixtures, idempotent reimport |
@@ -35,18 +34,38 @@
 ## GitHub Projects fields
 
 - **Status:** Backlog, Ready, In progress, In review, Done, Blocked.
-- **Phase:** 0, 2.0.7, 1, 2, 3, 4.
+- **Phase:** 0, 1, 2, 3, 4. (2.0.7 was dropped; its fixes ship in 2.1.)
 - **Area:** one of the `area:*` labels.
 - **Priority:** P0–P3.
 - **Size:** S/M/L/XL.
 - **Gate:** G0–G4 when the item is gate evidence.
 
-## Applying the triage
+## Applying this to the fork
 
-The 2026-12-10 triage in [issue-triage.md](issue-triage.md) has not been
-applied because it requires repository write access. A maintainer should:
+The upstream tracker is abandoned and the fork's issues are disabled. From a
+machine with `gh` authenticated as the repository owner:
 
-1. Create the labels and milestones above.
-2. Apply the proposed labels and milestone from the triage table.
-3. Close or consolidate the duplicate OpenVAS and importer items.
-4. Star the G0 evidence issues and link them from the roadmap.
+```bash
+scripts/github-bootstrap.sh --dry-run                      # review the commands
+scripts/github-bootstrap.sh --enable-issues --enable-private-reporting
+```
+
+The script is idempotent (labels use `--force`; milestones are created only if
+missing) and takes `-R owner/repo` for another repository. It also adds the
+`type:*`, `status:*`, `help wanted` and `stale` labels, which the table above
+predates. GitHub Projects boards are created in the UI with the fields above.
+
+[issue-triage.md](issue-triage.md) refers to **upstream** issue numbers. Those
+numbers mean nothing in the fork's tracker; use the table as a backlog seed and
+open fresh issues for the items you still want, rather than importing it.
+
+## Triage policy (once issues are on)
+
+- Every new issue gets `needs-triage`; a maintainer labels it (`type:*`,
+  `area:*`, `priority:*`, milestone) within **7 days**.
+- Waiting on the reporter: `status:needs-info`; close after 30 days of silence.
+- Vulnerability reports never belong in public issues; the issue chooser sends
+  them to private reporting.
+- Stale handling is a maintainer decision; if automated, use a conservative
+  window (e.g. mark `stale` at 60 days, close at 90) and exempt `priority:P0`/`P1`
+  and `good first issue`.
