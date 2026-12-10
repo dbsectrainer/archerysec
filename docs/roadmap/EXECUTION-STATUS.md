@@ -172,6 +172,12 @@ bash integration-test.sh
 **Verification:** 205 tests pass on SQLite and PostgreSQL 16; ruff correctness
 lint passes; migration drift check passes; importer conformance 21/21.
 
+## Remaining blockers
+
+Seven roadmap items and the G0 staffing gate require human/release action; see
+[BLOCKERS.md](BLOCKERS.md) for owners, evidence, and unblock steps. No further
+code, test, or documentation work is known to be outstanding.
+
 ## Decisions and deviations
 
 - **Dependency baseline.** The legacy Poetry lock cannot install on Python 3.12
