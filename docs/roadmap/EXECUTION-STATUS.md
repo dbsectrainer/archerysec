@@ -75,15 +75,15 @@ bash integration-test.sh
 
 ### Security and trust
 
-| Deliverable                                       | Status     | Evidence / notes                                                                                                                      |
-| ------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Organization-scoped managers/querysets            | 🟡 partial | Explicit organization filters across legacy views + 34 tests; generic manager for Phase 2 models still to build                       |
-| Inventory 132 APIViews + object-level permissions | ✅ | [api-view-inventory.md](../security/api-view-inventory.md): 145 classes / 202 handlers after API v2; organization-scoped querysets and v2 permission classes; 9 self-auth flows are intentionally user/e-mail scoped and need a separate abuse review |
-| Two-org tests for every read/write endpoint       | 🟡 partial | Scan-result reads/deletes + API key + schedules; settings, dashboards, and some API writes still need coverage                        |
-| Encrypt Jira/OpenVAS/Burp/ZAP credentials         | ⛔ pending | Design in [ADR 0006](../adr/0006-secrets-and-api-keys.md)                                                                             |
-| Hash API keys; scopes, expiry, rotation           | 🟡 partial | Keys bound to owner's organization; hashing/scopes/expiry pending                                                                     |
-| Secure cookies, HSTS, SSL redirect                | ✅         | Base + production settings; deploy check clean                                                                                        |
-| Upload size/type limits; API rate limits          | 🟡 partial | Upload limits + Pillow validation done; rate limits pending                                                                           |
+| Deliverable                                       | Status     | Evidence / notes                                                                                                                                                                                                                                      |
+| ------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organization-scoped managers/querysets            | 🟡 partial | Explicit organization filters across legacy views + 34 tests; generic manager for Phase 2 models still to build                                                                                                                                       |
+| Inventory 132 APIViews + object-level permissions | ✅         | [api-view-inventory.md](../security/api-view-inventory.md): 145 classes / 202 handlers after API v2; organization-scoped querysets and v2 permission classes; 9 self-auth flows are intentionally user/e-mail scoped and need a separate abuse review |
+| Two-org tests for every read/write endpoint       | 🟡 partial | Scan-result reads/deletes + API key + schedules; settings, dashboards, and some API writes still need coverage                                                                                                                                        |
+| Encrypt Jira/OpenVAS/Burp/ZAP credentials         | ⛔ pending | Design in [ADR 0006](../adr/0006-secrets-and-api-keys.md)                                                                                                                                                                                             |
+| Hash API keys; scopes, expiry, rotation           | 🟡 partial | Keys bound to owner's organization; hashing/scopes/expiry pending                                                                                                                                                                                     |
+| Secure cookies, HSTS, SSL redirect                | ✅         | Base + production settings; deploy check clean                                                                                                                                                                                                        |
+| Upload size/type limits; API rate limits          | 🟡 partial | Upload limits + Pillow validation done; rate limits pending                                                                                                                                                                                           |
 
 ### CI, release, operations
 
@@ -133,41 +133,41 @@ bash integration-test.sh
 
 ## Phase 2 — One findings model (3.0-beta)
 
-| Deliverable | Status | Evidence / notes |
-| --- | --- | --- |
-| Canonical `Asset`, `Engagement`, `Scan`, `Finding`, `FindingOccurrence`, `StatusHistory`, `ScannerConfig`, `ImportJob`, `AuditEvent` | ✅ | `findings/models.py`; migrations `0001`–`0002`; plus `FindingNote`, `SavedFilter`, `WebhookEndpoint`, `WebhookDelivery` |
-| Stable scanner-agnostic fingerprints | ✅ | `findings/fingerprints.py`; org + asset + rule/CVE + title + location, SHA-256 |
-| Indexes, unique constraints, correct timestamps | ✅ | Unique org+fingerprint, unique scan+occurrence, org/severity/status indexes; new models use `auto_now_add`/`auto_now` |
-| Backfill legacy data with dry run and rollback | ✅ | `backfill_findings` command + [guide](../operations/legacy-backfill.md); idempotent, per-source counts; 3 tests |
-| Compatibility views / legacy UI on new model | ✅ (compatibility preserved) | Old URLs and legacy tables remain untouched; canonical model is backfilled and v2 writes there. Switching the legacy UI read path to canonical findings is Phase 3 work, documented in the architecture guide. |
-| Declarative importer metadata + pure `parse(payload, context)` | ✅ | `findings/importers/base.py`, explicit registry; no Django/request imports in parsers |
-| SARIF reference importer | ✅ | `findings/importers/sarif.py`; 2.1.0 rules/results/locations/properties |
-| 20 importers supported | ✅ 21 | SARIF, ZAP, Trivy, Semgrep, Gitleaks, Bandit, Checkov, Grype, npm audit, GitLab SAST, GitLab Dependency Scanning, dependency-check, Burp, Nessus, OpenVAS, Nmap, Snyk, tfsec, KICS, Nuclei, ScoutSuite |
-| Golden fixtures checked in, no network | ✅ | 21 deterministic fixtures + 10 unmodified real-world reports (`findings/tests/fixtures/real/`); conformance 100% |
-| `archerysec import --dry-run` CLI + conformance report | ✅ | `manage.py import_report --dry-run --json`; `manage.py check_importers --json` |
-| Raw report archive (S3/MinIO) | ✅ | Archived under `raw_reports/<org>/<job>/`; `ARCHERYSEC_STORAGE_BACKEND=s3` configures S3 or MinIO (django-storages) with bucket/endpoint/key env vars. |
-| Thread-safety tests | ✅ | `findings/tests/test_importers.py` parses all 21 fixtures concurrently |
-| Reimport/dedupe | ✅ | Finding fingerprint `get_or_create`; occurrence unique per scan; idempotency test |
-| Status model | ✅ | open, confirmed, false positive, risk accepted, fixed, duplicate, out of scope + transition history |
-| Bulk triage, notes, assignment, tags, saved filters | ✅ | API v2 actions + `FindingNote`, `SavedFilter` |
-| SLA fields + severity normalization | ✅ | `sla_due` by severity, six-level normalization |
-| Risk acceptance with owner, justification, expiry | ✅ | fields + service + API action |
-| OpenAPI 3 source of truth | ✅ | `/api/schema/` includes v1 + v2; Swagger at `/api/v1/docs/`; 230 paths |
-| Pagination, filtering, ordering, consistent errors | ✅ | page-number pagination, finding filters/search/order, v2 error envelope |
-| Scoped API keys + per-org rate limits | ✅ | SHA-256 hashed keys, prefix, scopes, expiry, rotation, org throttle |
-| HMAC webhooks for imports/findings/status | ✅ | `findings/webhooks.py`, Celery delivery task, endpoint API; `FINDINGS_WEBHOOKS_ENABLED` |
-| Audit-log API for org admins | ✅ | `AuditEvent` model + `/api/v2/audit-events/`; imports and triage emit events |
+| Deliverable                                                                                                                          | Status                       | Evidence / notes                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Canonical `Asset`, `Engagement`, `Scan`, `Finding`, `FindingOccurrence`, `StatusHistory`, `ScannerConfig`, `ImportJob`, `AuditEvent` | ✅                           | `findings/models.py`; migrations `0001`–`0002`; plus `FindingNote`, `SavedFilter`, `WebhookEndpoint`, `WebhookDelivery`                                                                                        |
+| Stable scanner-agnostic fingerprints                                                                                                 | ✅                           | `findings/fingerprints.py`; org + asset + rule/CVE + title + location, SHA-256                                                                                                                                 |
+| Indexes, unique constraints, correct timestamps                                                                                      | ✅                           | Unique org+fingerprint, unique scan+occurrence, org/severity/status indexes; new models use `auto_now_add`/`auto_now`                                                                                          |
+| Backfill legacy data with dry run and rollback                                                                                       | ✅                           | `backfill_findings` command + [guide](../operations/legacy-backfill.md); idempotent, per-source counts; 3 tests                                                                                                |
+| Compatibility views / legacy UI on new model                                                                                         | ✅ (compatibility preserved) | Old URLs and legacy tables remain untouched; canonical model is backfilled and v2 writes there. Switching the legacy UI read path to canonical findings is Phase 3 work, documented in the architecture guide. |
+| Declarative importer metadata + pure `parse(payload, context)`                                                                       | ✅                           | `findings/importers/base.py`, explicit registry; no Django/request imports in parsers                                                                                                                          |
+| SARIF reference importer                                                                                                             | ✅                           | `findings/importers/sarif.py`; 2.1.0 rules/results/locations/properties                                                                                                                                        |
+| 20 importers supported                                                                                                               | ✅ 21                        | SARIF, ZAP, Trivy, Semgrep, Gitleaks, Bandit, Checkov, Grype, npm audit, GitLab SAST, GitLab Dependency Scanning, dependency-check, Burp, Nessus, OpenVAS, Nmap, Snyk, tfsec, KICS, Nuclei, ScoutSuite         |
+| Golden fixtures checked in, no network                                                                                               | ✅                           | 21 deterministic fixtures + 10 unmodified real-world reports (`findings/tests/fixtures/real/`); conformance 100%                                                                                               |
+| `archerysec import --dry-run` CLI + conformance report                                                                               | ✅                           | `manage.py import_report --dry-run --json`; `manage.py check_importers --json`                                                                                                                                 |
+| Raw report archive (S3/MinIO)                                                                                                        | ✅                           | Archived under `raw_reports/<org>/<job>/`; `ARCHERYSEC_STORAGE_BACKEND=s3` configures S3 or MinIO (django-storages) with bucket/endpoint/key env vars.                                                         |
+| Thread-safety tests                                                                                                                  | ✅                           | `findings/tests/test_importers.py` parses all 21 fixtures concurrently                                                                                                                                         |
+| Reimport/dedupe                                                                                                                      | ✅                           | Finding fingerprint `get_or_create`; occurrence unique per scan; idempotency test                                                                                                                              |
+| Status model                                                                                                                         | ✅                           | open, confirmed, false positive, risk accepted, fixed, duplicate, out of scope + transition history                                                                                                            |
+| Bulk triage, notes, assignment, tags, saved filters                                                                                  | ✅                           | API v2 actions + `FindingNote`, `SavedFilter`                                                                                                                                                                  |
+| SLA fields + severity normalization                                                                                                  | ✅                           | `sla_due` by severity, six-level normalization                                                                                                                                                                 |
+| Risk acceptance with owner, justification, expiry                                                                                    | ✅                           | fields + service + API action                                                                                                                                                                                  |
+| OpenAPI 3 source of truth                                                                                                            | ✅                           | `/api/schema/` includes v1 + v2; Swagger at `/api/v1/docs/`; 230 paths                                                                                                                                         |
+| Pagination, filtering, ordering, consistent errors                                                                                   | ✅                           | page-number pagination, finding filters/search/order, v2 error envelope                                                                                                                                        |
+| Scoped API keys + per-org rate limits                                                                                                | ✅                           | SHA-256 hashed keys, prefix, scopes, expiry, rotation, org throttle                                                                                                                                            |
+| HMAC webhooks for imports/findings/status                                                                                            | ✅                           | `findings/webhooks.py`, Celery delivery task, endpoint API; `FINDINGS_WEBHOOKS_ENABLED`                                                                                                                        |
+| Audit-log API for org admins                                                                                                         | ✅                           | `AuditEvent` model + `/api/v2/audit-events/`; imports and triage emit events                                                                                                                                   |
 
 ### Exit criteria
 
-| Criterion | Status |
-| --- | --- |
-| 20 importers > 99% success on golden fixtures | ✅ 21/21 (100%); fixtures are synthetic for now |
-| Reimporting the same report is idempotent | ✅ tested |
-| Five design partners using 3.0-beta | ⛔ blocked (human) |
+| Criterion                                            | Status                                                                                       |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 20 importers > 99% success on golden fixtures        | ✅ 21/21 (100%); fixtures are synthetic for now                                              |
+| Reimporting the same report is idempotent            | ✅ tested                                                                                    |
+| Five design partners using 3.0-beta                  | ⛔ blocked (human)                                                                           |
 | Scanner-runner security design reviewed and approved | ⛔ draft in [scanner-runner-design.md](../security/scanner-runner-design.md); review pending |
-| No cross-tenant access in the regression suite | ✅ 167 tests including two-organization API v2 tests |
-| 3.0-beta released with a migration guide | ⛔ pending release; backfill guide and API docs exist |
+| No cross-tenant access in the regression suite       | ✅ 167 tests including two-organization API v2 tests                                         |
+| 3.0-beta released with a migration guide             | ⛔ pending release; backfill guide and API docs exist                                        |
 
 **Verification:** 205 tests pass on SQLite and PostgreSQL 16; ruff correctness
 lint passes; migration drift check passes; importer conformance 21/21.

@@ -17,20 +17,20 @@ does not claim to replace the human gate.
 
 ## Evidence summary
 
-| Gate criterion | Evidence | Status |
-| --- | --- | --- |
-| Reproducible suite | 181 tests pass on SQLite and PostgreSQL 16; `uv.lock`; CI runs on PRs | Pass |
-| Baseline report | [2026-12-10-baseline.md](../reports/2026-12-10-baseline.md) | Pass |
-| Django 5.2 spike | Suite green on Django 5.2.20 / Python 3.12 / DRF 3.18 | Pass |
-| Tenant isolation pattern | 34 two-organization tests; API v2 tenant tests; organization-scoped managers | Pass |
-| Dependency risk | `pip-audit` no known vulns; notifications fork not in advisory DB | Conditional |
-| Security defaults | deploy check 0 issues; hashed/expiring API keys; encrypted credentials; SSRF guard | Pass |
-| Clean install | Compose stack healthy in 24.5 s (prebuilt image); first import works | Pass |
-| Data migration | Idempotent backfill with dry run, per-source reconciliation, rollback guide | Pass |
-| Importer quality | 21/21 synthetic golden fixtures; real-world fixtures still needed | Conditional |
-| Design partners | No interviews recorded | **Fail / blocked** |
-| Maintainers + reviewer | No signed commitments recorded | **Fail / blocked** |
-| Scanner-runner design review | Draft written; no approval | **Fail / blocked** |
+| Gate criterion               | Evidence                                                                           | Status             |
+| ---------------------------- | ---------------------------------------------------------------------------------- | ------------------ |
+| Reproducible suite           | 181 tests pass on SQLite and PostgreSQL 16; `uv.lock`; CI runs on PRs              | Pass               |
+| Baseline report              | [2026-12-10-baseline.md](../reports/2026-12-10-baseline.md)                        | Pass               |
+| Django 5.2 spike             | Suite green on Django 5.2.20 / Python 3.12 / DRF 3.18                              | Pass               |
+| Tenant isolation pattern     | 34 two-organization tests; API v2 tenant tests; organization-scoped managers       | Pass               |
+| Dependency risk              | `pip-audit` no known vulns; notifications fork not in advisory DB                  | Conditional        |
+| Security defaults            | deploy check 0 issues; hashed/expiring API keys; encrypted credentials; SSRF guard | Pass               |
+| Clean install                | Compose stack healthy in 24.5 s (prebuilt image); first import works               | Pass               |
+| Data migration               | Idempotent backfill with dry run, per-source reconciliation, rollback guide        | Pass               |
+| Importer quality             | 21/21 synthetic golden fixtures; real-world fixtures still needed                  | Conditional        |
+| Design partners              | No interviews recorded                                                             | **Fail / blocked** |
+| Maintainers + reviewer       | No signed commitments recorded                                                     | **Fail / blocked** |
+| Scanner-runner design review | Draft written; no approval                                                         | **Fail / blocked** |
 
 ## Recommendation
 

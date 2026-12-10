@@ -3,10 +3,10 @@
 These are the release artifacts that can be prepared without repository
 release permissions. Publication remains a maintainer action.
 
-| Release | Artifact | Status |
-| --- | --- | --- |
-| 2.0.7 | [Security advisory](2.0.7-advisory.md) | Draft ready |
-| 2.1.0 | [Upgrade guide](../upgrade-guide.md), [changelog](../../CHANGELOG.md) | Ready |
+| Release  | Artifact                                                                  | Status      |
+| -------- | ------------------------------------------------------------------------- | ----------- |
+| 2.0.7    | [Security advisory](2.0.7-advisory.md)                                    | Draft ready |
+| 2.1.0    | [Upgrade guide](../upgrade-guide.md), [changelog](../../CHANGELOG.md)     | Ready       |
 | 3.0-beta | [Migration guide](3.0-beta-migration.md), [API v2 docs](../developers.md) | Draft ready |
 
 ## Maintainer checklist before publishing

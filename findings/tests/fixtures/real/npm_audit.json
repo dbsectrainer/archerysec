@@ -5283,9 +5283,7 @@
       "findings": [
         {
           "version": "3.7.0",
-          "paths": [
-            "css-loader>cssnano>postcss-svgo>svgo>js-yaml"
-          ]
+          "paths": ["css-loader>cssnano>postcss-svgo>svgo>js-yaml"]
         }
       ],
       "id": 788,
@@ -5322,9 +5320,7 @@
       "findings": [
         {
           "version": "3.7.0",
-          "paths": [
-            "css-loader>cssnano>postcss-svgo>svgo>js-yaml"
-          ]
+          "paths": ["css-loader>cssnano>postcss-svgo>svgo>js-yaml"]
         }
       ],
       "id": 813,
@@ -5361,9 +5357,7 @@
       "findings": [
         {
           "version": "0.17.1",
-          "paths": [
-            "axios"
-          ]
+          "paths": ["axios"]
         }
       ],
       "id": 880,
@@ -5509,9 +5503,7 @@
         "name": "Jon Schlinkert"
       },
       "module_name": "set-value",
-      "cves": [
-        "CVE-2019-10747"
-      ],
+      "cves": ["CVE-2019-10747"],
       "vulnerable_versions": "<2.0.1 || >=3.0.0 <3.0.1",
       "patched_versions": ">=2.0.1 <3.0.0 || >=3.0.1",
       "overview": "Versions of `set-value` prior to 3.0.1 or 2.0.1 are vulnerable to Prototype Pollution. The `set` function fails to validate which Object properties it updates. This allows attackers to modify the prototype of Object, causing the addition or modification of an existing property on all objects.\n\n",
@@ -5592,9 +5584,7 @@
         "name": "Snyk Security Team"
       },
       "module_name": "mixin-deep",
-      "cves": [
-        "CVE-2019-10746"
-      ],
+      "cves": ["CVE-2019-10746"],
       "vulnerable_versions": "<1.3.2 || >=2.0.0 <2.0.1",
       "patched_versions": ">=1.3.2 <2.0.0 || >=2.0.1",
       "overview": "Versions of `mixin-deep` prior to 2.0.1 or 1.3.2 are vulnerable to Prototype Pollution. The `mixinDeep` function fails to validate which Object properties it updates. This allows attackers to modify the prototype of Object, causing the addition or modification of an existing property on all objects.\n\n",
@@ -5811,9 +5801,7 @@
         "name": "Snyk Security Team"
       },
       "module_name": "lodash",
-      "cves": [
-        "CVE-2019-10744"
-      ],
+      "cves": ["CVE-2019-10744"],
       "vulnerable_versions": "<4.17.12",
       "patched_versions": ">=4.17.12",
       "overview": "Versions of `lodash` before 4.17.12 are vulnerable to Prototype Pollution.  The function `defaultsDeep` allows a malicious user to modify the prototype of `Object` via `{constructor: {prototype: {...}}}` causing the addition or modification of an existing property that will exist on all objects.\n\n",
@@ -5833,9 +5821,7 @@
       "findings": [
         {
           "version": "4.6.1",
-          "paths": [
-            "material-ui>lodash.merge"
-          ]
+          "paths": ["material-ui>lodash.merge"]
         }
       ],
       "id": 1066,
@@ -5906,9 +5892,7 @@
         },
         {
           "version": "1.2.0",
-          "paths": [
-            "@babel/core>json5>minimist"
-          ]
+          "paths": ["@babel/core>json5>minimist"]
         },
         {
           "version": "1.2.0",
@@ -6019,9 +6003,7 @@
       "findings": [
         {
           "version": "1.6.1",
-          "paths": [
-            "webpack>terser-webpack-plugin>serialize-javascript"
-          ]
+          "paths": ["webpack>terser-webpack-plugin>serialize-javascript"]
         }
       ],
       "id": 1426,
@@ -6040,9 +6022,7 @@
         "email": ""
       },
       "module_name": "serialize-javascript",
-      "cves": [
-        "CVE-2019-16769"
-      ],
+      "cves": ["CVE-2019-16769"],
       "vulnerable_versions": "<2.1.1",
       "patched_versions": ">=2.1.1",
       "overview": "Versions of `serialize-javascript` prior to 2.1.1 are vulnerable to Cross-Site Scripting (XSS). The package fails to sanitize serialized regular expressions. This vulnerability does not affect Node.js applications.",
@@ -6062,9 +6042,7 @@
       "findings": [
         {
           "version": "6.0.6",
-          "paths": [
-            "webpack>acorn"
-          ]
+          "paths": ["webpack>acorn"]
         }
       ],
       "id": 1488,
@@ -6502,21 +6480,15 @@
         },
         {
           "version": "6.0.2",
-          "paths": [
-            "ts-loader>micromatch>kind-of"
-          ]
+          "paths": ["ts-loader>micromatch>kind-of"]
         },
         {
           "version": "6.0.2",
-          "paths": [
-            "webpack>micromatch>kind-of"
-          ]
+          "paths": ["webpack>micromatch>kind-of"]
         },
         {
           "version": "6.0.2",
-          "paths": [
-            "webpack-cli>findup-sync>micromatch>kind-of"
-          ]
+          "paths": ["webpack-cli>findup-sync>micromatch>kind-of"]
         },
         {
           "version": "6.0.2",
