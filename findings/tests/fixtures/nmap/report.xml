@@ -1,0 +1,1 @@
+<nmaprun><host><address addr="10.0.0.3" addrtype="ipv4"/><ports><port protocol="tcp" portid="80"><state state="open"/><service name="http"/><script id="vulners" output="cpe:/a:http:2.4 8.1 https://vulners.com/cve/CVE-2021-41773"/></port></ports></host></nmaprun>

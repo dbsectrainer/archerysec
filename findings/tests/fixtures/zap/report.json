@@ -1,0 +1,26 @@
+{
+  "site": [
+    {
+      "name": "http://example.test",
+      "alerts": [
+        {
+          "pluginid": "40018",
+          "alert": "SQL Injection",
+          "name": "SQL Injection",
+          "riskdesc": "High (Medium)",
+          "desc": "SQL injection",
+          "solution": "Use parameters",
+          "cweid": "89",
+          "instances": [
+            {
+              "uri": "http://example.test/a",
+              "method": "GET",
+              "param": "id",
+              "evidence": "'"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

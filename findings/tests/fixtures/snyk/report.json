@@ -1,0 +1,18 @@
+{
+  "vulnerabilities": [
+    {
+      "id": "SNYK-1",
+      "title": "Prototype Pollution",
+      "severity": "medium",
+      "packageName": "lodash",
+      "version": "4.0.0",
+      "identifiers": {
+        "CVE": ["CVE-2020-0005"],
+        "CWE": ["CWE-1321"]
+      },
+      "description": "bad",
+      "url": "https://example.test",
+      "upgradePath": ["x"]
+    }
+  ]
+}

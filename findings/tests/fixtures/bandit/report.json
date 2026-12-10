@@ -1,0 +1,17 @@
+{
+  "results": [
+    {
+      "test_id": "B101",
+      "test_name": "assert_used",
+      "issue_severity": "LOW",
+      "issue_confidence": "HIGH",
+      "issue_text": "Use of assert",
+      "filename": "app.py",
+      "line_number": 5,
+      "code": "assert x",
+      "issue_cwe": {
+        "id": 703
+      }
+    }
+  ]
+}

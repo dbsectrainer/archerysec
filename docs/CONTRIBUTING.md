@@ -8,6 +8,30 @@ the developers managing and developing this open source project. In return,
 they should reciprocate that respect in addressing your issue or assessing
 patches and features.
 
+## Development environment
+
+ArcherySec requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/archerysec/archerysec.git
+cd archerysec
+./setup.sh                  # creates .env, installs the lockfile, migrates
+uv run python manage.py runserver
+```
+
+Run the offline test suite before opening a pull request:
+
+```bash
+DJANGO_SETTINGS_MODULE=archerysecurity.settings.test uv run python manage.py test
+uv run ruff check .
+uv run python manage.py makemigrations --check --dry-run
+```
+
+Every pull request runs the same checks on SQLite and PostgreSQL 16, builds
+the container, and runs `pip-audit`. Migration, security, upload, auth, and
+tenancy changes need a regression test. The 2.1 feature freeze applies except
+for security fixes.
+
 ## Using the issue tracker
 
 The issue tracker is the preferred channel for [bug reports](#bugs),

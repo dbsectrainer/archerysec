@@ -1,0 +1,24 @@
+{
+  "dependency_files": [
+    {
+      "path": "package-lock.json",
+      "dependencies": [
+        {
+          "name": "lodash",
+          "version": "4.0.0",
+          "vulnerabilities": [
+            {
+              "id": "CVE-2020-0002",
+              "name": "Prototype Pollution",
+              "severity": "Critical",
+              "description": "bad",
+              "solution": "Upgrade",
+              "cve": "CVE-2020-0002",
+              "url": "https://example.test"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

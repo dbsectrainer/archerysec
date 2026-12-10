@@ -1,0 +1,32 @@
+{
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "CVE-2024-0002",
+        "severity": "Critical",
+        "description": "bad",
+        "fix": {
+          "versions": ["1.2"]
+        },
+        "cvss": [
+          {
+            "metrics": {
+              "baseScore": 9.1
+            }
+          }
+        ],
+        "urls": ["https://example.test"]
+      },
+      "artifact": {
+        "name": "pkg",
+        "version": "1.0",
+        "type": "python",
+        "locations": [
+          {
+            "path": "/app/pkg"
+          }
+        ]
+      }
+    }
+  ]
+}

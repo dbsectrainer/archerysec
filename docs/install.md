@@ -1,72 +1,61 @@
 # Getting started
 
-## Installation
+The maintained installation path is Docker Compose. See the
+[five-minute quickstart](quickstart.md).
 
-## Installing Archery
+## 1. Prerequisites
 
-Before installing Archery, you need to make sure you have Python and `pip`
-– the Python package manager – up and running. You can verify if you're already
-good to go with the following commands:
+- Docker Engine, current release
+- Docker Compose v2
+- 2 GB RAM minimum (4 GB recommended)
+- Ports 8000 (web) and optionally 8025 (Mailhog) available
 
-```sh
-python --version
-# Python 2.7.13
-pip --version
-# pip 9.0.1
-```
+## 2. Configure
 
-Now clone Archery tool from github
-
-```sh
+```bash
 git clone https://github.com/archerysec/archerysec.git
+cd archerysec
+cp .env.example .env
 ```
 
-Move to directory archerysec
+Edit `.env` and set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`,
+`DB_PASSWORD`, and (optionally) `DJANGO_ADMIN_EMAIL` /
+`DJANGO_ADMIN_PASSWORD`. The application refuses to start with the historical
+default secret.
 
-```sh
-cd /archerysec
+## 3. Start
+
+```bash
+docker compose up --build -d
+docker compose ps
+curl -fsS http://127.0.0.1:8000/api/v1/
 ```
 
-Copy sample settings and modify as needed
+Open <http://127.0.0.1:8000/>.
 
-```sh
-cp archerysecurity/local_settings.sample.py archerysecurity/local_settings.py
+## 4. Create the administrator
+
+If `DJANGO_ADMIN_PASSWORD` was set, the web container creates or updates the
+administrator on start. Otherwise:
+
+```bash
+docker compose exec web python manage.py bootstrap_admin
 ```
 
-Install requirements
+## Development
 
-```sh
-pip install -r requirements.txt
+```bash
+./setup.sh
+uv run python manage.py runserver
 ```
 
-Load static files
+Tests use SQLite and require no external services:
 
-```sh
-python manage.py collectstatic
+```bash
+DJANGO_SETTINGS_MODULE=archerysecurity.settings.test uv run python manage.py test
 ```
 
-Migrate all data
+## Upgrading
 
-```sh
-python manage.py migrate
-```
-
-Now you need to create application Credentials
-
-```sh
-python manage.py createsuperuser
-```
-
-Or you could auto create the superuser executing. This command uses the ADMINS
-setting to create the admin accounts so remember to set some username first.
-Default password is "admin". REMEMBER TO CHANGE IT!
-
-```sh
-python manage.py initadmin
-```
-
-Let's run the application
-
-```sh
-python manage.py runserver
-```
+Read the [upgrade guide](upgrade-guide.md) and take a database backup first.
+Restore instructions are in [backup and restore](operations/backup-restore.md).

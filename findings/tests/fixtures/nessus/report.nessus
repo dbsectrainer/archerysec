@@ -1,0 +1,1 @@
+<NessusClientData_v2><Report name="r"><ReportHost name="10.0.0.1"><ReportItem port="443" protocol="tcp" severity="3" pluginID="123" pluginName="TLS issue" cve="CVE-2020-0003" cvss3_base_score="7.5" risk_factor="High"><description>bad</description><solution>patch</solution><plugin_output>out</plugin_output></ReportItem></ReportHost></Report></NessusClientData_v2>

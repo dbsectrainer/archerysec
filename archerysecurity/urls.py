@@ -36,6 +36,7 @@ urlpatterns = [
     path("inspec/", include("compliance.inspec.urls")),
     path("dockle/", include("compliance.dockle.urls")),
     path("api/", include("archeryapi.urls")),
+    path("api/v2/", include("findings.urls_v2")),
     # path('scanapi/', include('APIScan.urls')),
     path(
         "inbox/notifications/", include(notifications.urls, namespace="notifications")

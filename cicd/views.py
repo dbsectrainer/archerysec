@@ -73,13 +73,9 @@ class ScannerCommand(APIView):
 
         if access_key == 0:
             user = request.user
-            api_key = APIKey().generate_api_key(user)
-            OrgAPIKey.objects.create(
-                api_key=api_key,
-                created_by=user,
-                name="cicd",
-                organization=user.organization,
-            )
+            from archeryapi.keys import create_api_key
+
+            _, api_key = create_api_key(user=user, name="cicd")
         else:
             access_key = OrgAPIKey.objects.filter(
                 organization=request.user.organization

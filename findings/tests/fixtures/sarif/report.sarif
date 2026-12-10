@@ -1,0 +1,57 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Test",
+          "rules": [
+            {
+              "id": "R1",
+              "name": "SQLi",
+              "shortDescription": {
+                "text": "SQL Injection"
+              },
+              "fullDescription": {
+                "text": "A SQL injection"
+              },
+              "help": {
+                "text": "Use parameters"
+              },
+              "properties": {
+                "tags": ["CWE-89"]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "R1",
+          "level": "error",
+          "message": {
+            "text": "SQL injection in query"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.py"
+                },
+                "region": {
+                  "startLine": 10,
+                  "snippet": {
+                    "text": "query = ..."
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "9.8"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "services": {
+    "s3": {
+      "findings": {
+        "s3-bucket-public": {
+          "description": "Public bucket",
+          "rationale": "bad",
+          "severity": "high",
+          "path": ["s3", "buckets"],
+          "dashboard_name": "S3"
+        }
+      }
+    }
+  }
+}

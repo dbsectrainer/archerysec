@@ -15,25 +15,15 @@ Archery
 =================
 
 - [Overview of the tool](#overview-of-the-tool)
-  - [Note](#note)
 - [Requirements](#requirements)
-  - [OpenVAS](#openvas)
-  - [OWASP Zap](#owasp-zap)
-  - [Burp Scanner](#burp-scanner)
-  - [SSLScan](#sslscan)
-  - [Nikto](#nikto)
-  - [NMAP Vulners](#nmap-vulners)
 - [Installation](#installation)
-- [Windows Installation](#windows-installation)
-- [Note on installation for developers and contributors](#note-on-installation-for-developers-and-contributors)
-- [Note on manual and automated installation](#note-on-manual-and-automated-installation)
-- [Docker Installation](#docker-installation)
-- [Using ArcherySec through docker compose](#using-archerysec-through-docker-compose)
+  - [Docker Compose (recommended)](#docker-compose-recommended)
+  - [Development from source](#development-from-source)
+  - [Windows](#windows)
+- [Installation notes](#installation-notes)
+- [Environment variables](#environment-variables-for-this-project)
 - [Setup third-party integrations](#setup-third-party-integrations)
-  - [ZAP running daemon mode](#zap-running-daemon-mode)
-  - [Zap Setting](#zap-setting)
-  - [OpenVAS Setting](#openvas-setting)
-- [Road Map](#road-map)
+- [Road map](#road-map)
 - [Lead Developer](#lead-developer)
 - [Contributors](#contributors)
 - [Social Media](#social-media)
@@ -66,13 +56,26 @@ ArcherySec uses popular opensource tools to perform comprehensive scanning for w
 
 ## Requirements
 
-- Python 3.9 - [Python 3.9 Download](https://www.python.org/downloads/)
+| Component        | Version                                                   |
+| ---------------- | --------------------------------------------------------- |
+| Python           | 3.12                                                      |
+| Django           | 5.2 LTS                                                   |
+| PostgreSQL       | 16                                                        |
+| Redis            | 7                                                         |
+| Docker / Compose | Current Docker Engine + Compose v2 (supported deployment) |
 
-### OpenVAS
+See [supported versions](docs/supported-versions.md) for the full matrix.
 
-You can follow the instructions to install OpenVAS from [Hacker Target](https://hackertarget.com/openvas-9-install-ubuntu-1604/)
+### OpenVAS / Greenbone
 
-Note that, at this time, Archery generates a TCP connection towards the OpenVAS Manager (_not the GSA_): therefore, you need to update your OpenVAS Manager configuration to bind this port. Its default port (9390/tcp), but you can update this in your settings.
+ArcherySec 2.1 still supports the legacy OpenVAS Manager (OMP, default port 9390) for compatibility. Publish only the ports you need and never expose the
+manager publicly.
+
+The roadmap replaces OMP with a containerized Greenbone scanner driven over
+GMP in Phase 3. Until then, report import is the stable path for Greenbone
+installations whose version is not OMP-compatible. See
+[supported versions](docs/supported-versions.md) and
+[ADR 0003](docs/adr/0003-supported-scanners.md).
 
 ### OWASP Zap
 
@@ -105,90 +108,61 @@ cd /usr/share/nmap/scripts/
 sudo wget https://raw.githubusercontent.com/vulnersCom/nmap-vulners/master/vulners.nse
 ```
 
-## ********* DO NOT EXPOSE PUBLICLY, INTERNAL USE ONLY **********
-
-#### Restrict ArcherySec signup page on production.
-
-- Edit file webscanners/web_views.py
-- Search def signup function and comment @public decorator
-- Edit file archeryapi/views.py
-- Search def class CreateUsers and comment @public decorator
-- Edit file archerysecurity/settings/base.py
-- Search STRONGHOLD_PUBLIC_URLS
-- Comment r'^/api/createuser/$',
-
 ## Installation
 
-`export TIME_ZONE='Asia/Kolkata'`
+### Docker Compose (recommended)
 
-[https://en.wikipedia.org/wiki/List_of_tz_database_time_zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
+The supported production path is a multi-container Compose stack with
+PostgreSQL 16, Redis 7, a Celery worker, and Celery Beat.
 
-```
-$ git clone https://github.com/archerysec/archerysec.git
-$ cd archerysec
-$ NAME=User EMAIL=user@user.com PASSWORD=admin@123A bash setup.sh
-$ ./run.sh
-```
-
-## Windows installation
-
-`set TIME_ZONE='Asia/Kolkata'`
-
-[https://en.wikipedia.org/wiki/List_of_tz_database_time_zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
-
-```
-$ git clone https://github.com/archerysec/archerysec.git
-$ cd archerysec
-$ setup.bat
-$ run.bat
+```bash
+git clone https://github.com/archerysec/archerysec.git
+cd archerysec
+cp .env.example .env
+# edit .env: DJANGO_SECRET_KEY, DJANGO_ALLOWED_HOSTS, DB_PASSWORD,
+# and optional DJANGO_ADMIN_EMAIL / DJANGO_ADMIN_PASSWORD
+docker compose up --build -d
+docker compose ps
+curl -fsS http://127.0.0.1:8000/api/v1/
 ```
 
-## Note on installation for developers and contributors
+Open <http://127.0.0.1:8000/> and sign in. See the
+[five-minute quickstart](docs/quickstart.md) for details and troubleshooting.
 
-If you wish to contribute to the project, make sure you are using requirements-dev.txt and run this command once you have installed the requirements
+### Development from source
 
-```
-pre-commit install
-```
-
-This will automatically check for code linting and rules used on this project and if everything is correct, the commit will be made.
-
-## Note on manual and automated installation
-
-If you are running the code directly without setting **DJANGO_SETTINGS_MODULE**, this will default to using `archerysec.settings.base`. all defaults will be used in this case and for customizing options you can copy `local_settings.sample.py` to `local_settings.py`
-
-Docker option should use environment variables to set different settings of the container.
-
-## Docker Installation
-
-ArcherySec Docker is available from [ArcherySec Docker](https://hub.docker.com/r/archerysec/archerysec/)
-
-```
-$ docker pull archerysec/archerysec
-$ docker run -e NAME=user -e EMAIL=user@user.com -e PASSWORD=admin@123A  -it -p  8000:8000 archerysec/archerysec:latest
-
-# Docker Alpine image
-$ docker pull archerysec/archerysec:alpine
-$ docker run -e NAME=user -e EMAIL=user@user.com -e PASSWORD=admin@123A  -it -p 8000:8000 archerysec/archerysec:alpine
-
-# For persistence
-
-docker run -it -p 8000:8000 -v <your_local_dir>:/archerysec archerysec/archerysec:latest
+```bash
+git clone https://github.com/archerysec/archerysec.git
+cd archerysec
+./setup.sh          # Python 3.12 + uv, creates .env, installs, migrates
+uv run python manage.py runserver
 ```
 
-## Using ArcherySec through docker compose
+Tests:
 
-This is the simplest way to get things running. For the time being the docker-compose.yml is focused on development configuration but with some changes you can get a production ready definition.
-
-Running the following command will get you all the services up, creates a postgres db and connects ArcherySec with it.
-
-```
-$ docker-compose up -d
+```bash
+DJANGO_SETTINGS_MODULE=archerysecurity.settings.test uv run python manage.py test
 ```
 
-## Configure Serverless on AWS
+`setup.sh` refuses to run without Python 3.12 and `uv`. The historical
+`requirements.txt`/Poetry flow is no longer supported; use `uv sync --frozen`.
 
-[Deploy ArcherySec as a Serverless on AWS using Zappa](https://blog.archerysec.com/Deploy-ArcherySec-as-a-Serverless-on-AWS-using-Zappa/)
+### Windows
+
+Windows-native deployment is not supported. Use Docker Desktop with the
+Compose stack above, or WSL2 for development.
+
+## Installation notes
+
+- `DJANGO_SETTINGS_MODULE` defaults to `archerysecurity.settings.base` for
+  development (SQLite). Production uses
+  `archerysecurity.settings.production`, which requires an explicit secret and
+  allowed hosts.
+- `archerysecurity/local_settings.py` is optional and ignored by Git.
+- The old `django-background-tasks` worker is gone. Run the `worker` and
+  `beat` services (Compose does this for you) for scheduled scans and e-mail.
+- The `initadmin` command is deprecated and uses no default password; use
+  `bootstrap_admin` with `DJANGO_ADMIN_EMAIL` and `DJANGO_ADMIN_PASSWORD`.
 
 ### Environment variables for this project <!-- omit in toc -->
 
@@ -212,23 +186,42 @@ Database user for the postgres db server
 
 Database name for the postgres db server
 
-#### `DJANGO_SETTINGS_MODULE` <!-- omit in toc -->
+#### `DJANGO_SETTINGS_MODULE`
 
-Django setting to use. currently this can be set to `archerysecurity.settings.development` or `archerysecurity.settings.production` depending on your needs
+`archerysecurity.settings.production` in containers; base/development locally.
 
-#### `DJANGO_SECRET_KEY` <!-- omit in toc -->
+#### `DJANGO_SECRET_KEY`
 
-Always generate and set a secret key for you project. Tools like [this one](https://www.miniwebtool.com/django-secret-key-generator/) can be used for this purpose
+Required outside debug. Generate a long random value and keep it out of Git.
 
-#### `DJANGO_DEBUG` <!-- omit in toc -->
+#### `DJANGO_ALLOWED_HOSTS`
 
-Set this variable to `1` if debug should be enabled
+Comma-separated hostnames; wildcards are rejected. Required outside debug.
 
-#### `ARCHERY_WORKER` <!-- omit in toc -->
+#### `DJANGO_CORS_ALLOWED_ORIGINS`
 
-This variable is used to tell the container it has to behave as a worker to process tasks
-and not as a web server running on port 8000. Set it to `True` if you want to run on
-this mode.
+Comma-separated origins for browser clients. There is no allow-all mode.
+
+#### `DJANGO_CSRF_TRUSTED_ORIGINS`
+
+Comma-separated HTTPS origins when running behind a reverse proxy.
+
+#### `DJANGO_SECURE_SSL_REDIRECT`
+
+`1` when a TLS-terminating proxy is in front of the app; `0` for local HTTP.
+
+#### `DJANGO_DEBUG`
+
+`1` enables debug mode for local development only. Never enable in production.
+
+#### `REDIS_URL` / `CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND`
+
+Redis endpoints for Celery. Compose defaults to `redis://redis:6379/0` and `/1`.
+
+#### `DJANGO_ADMIN_EMAIL` / `DJANGO_ADMIN_PASSWORD` / `DJANGO_ADMIN_NAME`
+
+Optional bootstrap administrator. The password must be at least 12 characters.
+The old `NAME`/`EMAIL`/`PASSWORD` variables are no longer used.
 
 #### `EMAIL_HOST`
 
@@ -291,24 +284,11 @@ zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.disablekey=true -config api.
 2. Edit OpenVAS setting or navigate URL: [http://host:port/networkscanners/openvas_setting](http://host:port/networkscanners/openvas_setting)
 3. Fill all required information and click on save.
 
-## Road Map
+## Road map
 
-> The active product roadmap is maintained in [ROADMAP.md](ROADMAP.md). The checklist below tracks historical scanner-parser coverage.
-
-- Scanners parser & Plugin
-  - [x] Nessus (XML)
-  - [x] Webinspect (XML)
-  - [x] Acunetix (XML)
-  - [x] Netsparker (XML)
-  - [x] OWASP ZAP (XML) & (Plugin)
-  - [x] Burp Pro Scanner (XML)
-  - [x] Arachni (XML) & (Plugin)
-  - [x] OpenVAS (XML) & (Plugin)
-  - [x] Bandit Scan (XML)
-  - [x] Dependency Check (XML)
-  - [x] FindBugs (XML)
-
-  [More Scanners](https://github.com/archerysec/archerysec/issues/16)
+See [ROADMAP.md](ROADMAP.md) for the phased plan, decision gates, and current
+status. Execution evidence lives in [docs/roadmap/](docs/roadmap/) and
+[docs/reports/](docs/reports/).
 
 ## Lead Developer
 

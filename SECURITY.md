@@ -1,42 +1,69 @@
-# Security Policies and Procedures
+# Security policy
 
-This document outlines security procedures and general policies for the `standard`
-project.
+## Supported versions
 
-- [Reporting a Bug](#reporting-a-bug)
-- [Disclosure Policy](#disclosure-policy)
-- [Comments on this Policy](#comments-on-this-policy)
+| Version | Supported                                                                  |
+| ------- | -------------------------------------------------------------------------- |
+| 2.1.x   | ✅ Security fixes                                                          |
+| 2.0.x   | ⚠️ Critical fixes only; upgrade to 2.1                                     |
+| ≤ 2.0.6 | ❌ Unsupported (includes the #676 cross-tenant IDOR and insecure defaults) |
 
-## Reporting a Bug
+## Reporting a vulnerability
 
-The `standard` team and community take all security bugs in `standard` seriously.
-Thank you for improving the security of `standard`. We appreciate your efforts and
-responsible disclosure and will make every effort to acknowledge your
-contributions.
+**Please do not open a public GitHub issue for a security vulnerability.**
 
-Report security bugs by emailing the lead maintainer at info@archerysec.com.
+Send a report to **security@archerysec.com** and **info@archerysec.com**.
+If e-mail delivery fails, open a minimal public issue asking for a private
+channel without disclosing the vulnerability.
 
-The lead maintainer will acknowledge your email within 48 hours, and will send a
-more detailed response within 48 hours indicating the next steps in handling
-your report. After the initial reply to your report, the security team will
-endeavor to keep you informed of the progress towards a fix and full
-announcement, and may ask for additional information or guidance.
+Include:
 
-Report security bugs in third-party modules to the person or team maintaining
-the module.
+- affected version/commit and deployment model;
+- a clear description and impact (especially tenant boundary impact);
+- reproduction steps or a proof of concept;
+- whether the issue is already public;
+- a safe way to contact you.
 
-## Disclosure Policy
+## What to expect
 
-When the security team receives a security bug report, they will assign it to a
-primary handler. This person will coordinate the fix and release process,
-involving the following steps:
+| Stage                                      | Target                                                          |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| Acknowledgement                            | Within 3 business days                                          |
+| Triage and severity                        | Within 7 business days                                          |
+| Fix or mitigation for critical/high issues | As fast as is practical; advisory coordinated with the reporter |
+| Public advisory                            | Within 7 days of a released fix                                 |
 
-- Confirm the problem and determine the affected versions.
-- Audit code to find any potential similar problems.
-- Prepare fixes for all releases still under maintenance. These fixes will be
-  released as fast as possible to npm.
+We will credit reporters unless they ask to remain anonymous. There is no bug
+bounty at this time.
 
-## Comments on this Policy
+## Scope
 
-If you have suggestions on how this process could be improved please submit a
-pull request.
+In scope: authentication and authorization, cross-organization isolation,
+secret handling, upload processing, command injection, SSRF in scanner
+targets, dependency vulnerabilities in supported versions, and container
+hardening.
+
+Out of scope: findings that require a compromised administrator account,
+unsupported versions, scanner false positives, social engineering, denial of
+service by an authenticated administrator, and vulnerabilities in third-party
+scanner binaries themselves (report those upstream).
+
+## Disclosure policy
+
+1. Acknowledge and validate privately.
+2. Audit for the same class of issue elsewhere.
+3. Prepare a fix and tests, including a tenant-isolation regression where
+   relevant.
+4. Release the fix and advisory, then credit the reporter.
+5. Publish an upgrade note; critical fixes may be backported to 2.0.x at the
+   maintainers' discretion.
+
+## Hardening checklist for operators
+
+- Generate a unique `DJANGO_SECRET_KEY`; never use the historical default.
+- Set an explicit `DJANGO_ALLOWED_HOSTS` and `DJANGO_CORS_ALLOWED_ORIGINS`.
+- Terminate TLS and set `DJANGO_SECURE_SSL_REDIRECT=1`.
+- Keep PostgreSQL and Redis off the public network.
+- Restrict scanner credentials to the minimum required privileges.
+- Back up the database before upgrades and keep the secrets key separate.
+- Run `pip-audit` and the test suite in your own CI if you patch locally.

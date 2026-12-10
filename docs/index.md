@@ -1,26 +1,30 @@
-# Archery
+# ArcherySec documentation
 
-### Introduction
+ArcherySec is a self-hosted, multi-tenant vulnerability assessment and
+management platform. It runs scans, imports scanner reports, normalizes
+findings, supports multiple client organizations, and produces client-ready
+reports.
 
-Archery is an opensource vulnerability assessment and management tool which helps developers and pentesters to perform scans and manage vulnerabilities. Archery uses popular opensource tools to perform comprehensive scanning for web application and network. It also performs web application dynamic authenticated scanning and covers the whole applications by using selenium. The developers can also utilize the tool for implementation of their DevOps CI/CD environment.
+## Start here
 
-### Problems Solved:
-
-- Perform Web and Network vulnerability Scanning using opensource tools.
-- Correlates and Collaborate all raw scans data, show them in a consolidated manner.
-- Perform authenticated web scanning.
-- Perform web application scanning using selenium.
-- Vulnerability Management.
-- Enable REST API's for developers to perform scanning and Vulnerability Management.
-- Useful for DevOps teams for Vulnerability Management.
-
-## Note
-
-**Currently project is in development phase and still lot of work going on**.
+| I want to…                                         | Read                                                                           |
+| -------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Install and see a first finding in ~5 minutes      | [Quickstart](quickstart.md)                                                    |
+| Understand supported versions and the upgrade path | [Supported versions](supported-versions.md), [Upgrade guide](upgrade-guide.md) |
+| Understand the architecture                        | [Architecture](architecture.md)                                                |
+| Report a vulnerability                             | [Security policy](../SECURITY.md)                                              |
+| Operate backups and restore                        | [Backup and restore](operations/backup-restore.md)                             |
+| Understand where the product is going              | [Roadmap](../ROADMAP.md), [execution status](roadmap/EXECUTION-STATUS.md)      |
+| Contribute                                         | [Contributing](CONTRIBUTING.md), [ADRs](adr/)                                  |
+| Use the REST API                                   | OpenAPI schema at `/api/schema/`, Swagger UI at `/api/v1/docs/`                |
 
 ## Requirements
 
-- Python 2.7
-- OpenVAS 8
-- [OWASP ZAP 2.7.0](https://github.com/zaproxy/zaproxy/wiki/Downloads)
-- [Selenium Python Firefox Webdriver](https://github.com/mozilla/geckodriver/releases)
+Python 3.12, Django 5.2 LTS, PostgreSQL 16, Redis 7, and Docker Compose for
+production. See [supported versions](supported-versions.md).
+
+## Status
+
+2.1 is the current release line. 3.0 (unified findings model, importer SDK,
+API v2, HTMX shell) is conditional on the roadmap's decision gates and
+staffing. 2.0.x is security-only and end of line.

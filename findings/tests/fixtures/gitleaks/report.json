@@ -1,0 +1,12 @@
+[
+  {
+    "RuleID": "aws-access-key",
+    "Description": "AWS Access Key",
+    "File": "config.py",
+    "StartLine": 2,
+    "Match": "AKIAIOSFODNN7EXAMPLE",
+    "Commit": "abc123",
+    "Author": "dev",
+    "Date": "2024-01-01"
+  }
+]

@@ -1,0 +1,2 @@
+{"template-id":"cve-2021-1","info":{"name":"CVE test","severity":"critical","description":"bad","remediation":"patch","tags":["cve"],"classification":{"cve-id":["CVE-2021-0001"],"cwe-id":["CWE-79"],"cvss-score":9.8}},"matched-at":"http://example.test","host":"example.test","type":"http"}
+

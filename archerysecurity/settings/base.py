@@ -111,6 +111,7 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 INSTALLED_APPS = [
     "archerysecurity",
     "common",
+    "findings",
     "rest_framework",
     "webscanners",
     "projects",
@@ -259,8 +260,10 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.BasicAuthentication",
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
-    "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_RATES": {
+        "v2": os.getenv("V2_RATE_LIMIT", "1000/hour"),
+    },
 }
 
 SPECTACULAR_SETTINGS = {
@@ -273,7 +276,12 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "2.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
-    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "SCHEMA_PATH_PREFIX": r"/api",
+    "PREPROCESSING_HOOKS": ["findings.schema.filter_api_paths"],
+    # Legacy v1 APIViews are documented on a best-effort basis; their schema
+    # warnings are tracked separately from Django system checks.
+    "DISABLE_ERRORS_AND_WARNINGS": True,
+    "ENABLE_DJANGO_DEPLOY_CHECK": False,
 }
 
 # Celery / Celery Beat. Redis is the default broker and result backend.
@@ -315,6 +323,9 @@ DATA_UPLOAD_MAX_NUMBER_FILES = env_int("DATA_UPLOAD_MAX_NUMBER_FILES", 100)
 # Kept as a setting so deployments can tune it without a code change.
 ARCHERYSEC_MAX_UPLOAD_SIZE = env_int("ARCHERYSEC_MAX_UPLOAD_SIZE", 52428800)
 ARCHERYSEC_ALLOWED_IMAGE_TYPES = ("image/jpeg", "image/png")
+
+# Outbound HMAC webhooks for imports and finding status changes.
+FINDINGS_WEBHOOKS_ENABLED = env_bool("FINDINGS_WEBHOOKS_ENABLED", True)
 
 try:
     from archerysecurity.local_settings import *

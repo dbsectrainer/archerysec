@@ -1,0 +1,3 @@
+# Django templates are not HTML: formatting them can split {% %} tags across
+# lines, which Django does not parse.
+templates/

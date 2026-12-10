@@ -1,0 +1,19 @@
+{
+  "vulnerabilities": {
+    "lodash": {
+      "severity": "high",
+      "via": [
+        {
+          "title": "Prototype Pollution",
+          "url": "https://example.test",
+          "cwe": ["CWE-1321"],
+          "cvss": {
+            "score": 7.4
+          }
+        }
+      ],
+      "range": "<4.17.21",
+      "fixAvailable": true
+    }
+  }
+}

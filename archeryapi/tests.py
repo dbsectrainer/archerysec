@@ -118,7 +118,11 @@ class APIKeyTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, "/api/access-key/")
 
-        # api_key = OrgAPIKey.objects.filter(name='test').values('api_key').get['api_key']
+        key = OrgAPIKey.objects.get(name="test")
+        self.assertTrue(key.key_hash)
+        self.assertTrue(key.prefix)
+        self.assertEqual(key.api_key, "")
+        self.assertEqual(len(key.key_hash), 64)
 
         # from analyst users
         client.login(
@@ -194,11 +198,11 @@ class APICreateProject(TestCase):
         response = client.post("/api/access-key/", data={"name": "test"})
         self.assertEqual(response.status_code, 302)
 
-        api_key = (
-            OrgAPIKey.objects.filter(name="test").values("api_key").get()["api_key"]
-        )
+        from archeryapi.keys import create_api_key
 
-        return api_key
+        user = UserProfile.objects.get(email=self.auth_test.admin.get("email"))
+        _, raw_key = create_api_key(user=user, name="test")
+        return raw_key
 
     # Test user profile page
     def test_api_create_project(self):

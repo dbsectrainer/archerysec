@@ -14,8 +14,11 @@
 #
 # This file is part of ArcherySec Project.
 
+from django.db.models import Q
+from django.utils import timezone
 from rest_framework import permissions
 
+from archeryapi.keys import hash_api_key
 from archeryapi.models import OrgAPIKey
 
 
@@ -91,6 +94,22 @@ class IsOwnerOrAdminOnly(permissions.BasePermission):
             return obj.owner == request.user
 
 
+class HasScope(permissions.BasePermission):
+    """Require an API-key scope when the key declares scopes."""
+
+    def has_permission(self, request, view):
+        key = getattr(request, "auth", None)
+        if not isinstance(key, OrgAPIKey):
+            return True
+        scopes = key.scopes or []
+        if not scopes:
+            return True
+        required = getattr(view, "required_scope", None)
+        if required is None:
+            required = "v2:read" if request.method in permissions.SAFE_METHODS else "v2:write"
+        return required in scopes
+
+
 class VerifyAPIKey(permissions.BasePermission):
     """Authenticate a request with an organization-scoped API key.
 
@@ -105,9 +124,12 @@ class VerifyAPIKey(permissions.BasePermission):
         if not api_key:
             return False
         key_object = OrgAPIKey.objects.filter(
-            api_key=api_key, is_active=True
+            Q(key_hash=hash_api_key(api_key)) | Q(api_key=api_key),
+            is_active=True,
         ).select_related("created_by", "organization").first()
         if key_object is None or key_object.organization_id is None:
+            return False
+        if key_object.expires_at is not None and key_object.expires_at <= timezone.now():
             return False
 
         owner = key_object.created_by
@@ -124,4 +146,5 @@ class VerifyAPIKey(permissions.BasePermission):
             return False
         request.user = owner
         request.auth = key_object
+        OrgAPIKey.objects.filter(pk=key_object.pk).update(last_used_at=timezone.now())
         return True

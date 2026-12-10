@@ -23,6 +23,7 @@ import secrets
 import uuid
 
 import defusedxml.ElementTree as ET
+from django.contrib import messages
 from django.core import signing
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
@@ -466,27 +467,45 @@ class APIKey(APIView):
     def post(self, request):
         user = request.user
 
-        api_key = self.generate_api_key(user)
+        from archeryapi.keys import create_api_key
+
         name = request.POST.get("name")
-
-        # new_api_key =
-        OrgAPIKey.objects.create(
-            api_key=api_key,
-            created_by=user,
-            name=name,
-            organization=user.organization,
+        key_object, api_key = create_api_key(user=user, name=name)
+        messages.success(
+            request,
+            "API key created. Copy it now; it will not be shown again: %s" % api_key,
         )
-
-        # content = {"APIKey": api_key, "id": new_api_key.uu_id}
         return HttpResponseRedirect("/api/access-key/")
 
     def generate_api_key(self, user: UserProfile) -> str:
-        """
-        return string api key
-        """
-        api_key = secrets.token_urlsafe(48)
+        """Deprecated: use archeryapi.keys.generate_raw_key()."""
+        import secrets as _secrets
 
-        return api_key
+        return _secrets.token_urlsafe(48)
+
+
+class RotateAPIKey(APIView):
+    permission_classes = (IsAuthenticated, permissions.IsAdmin)
+
+    def post(self, request, uu_id):
+        from archeryapi.keys import rotate_api_key
+
+        key_object = OrgAPIKey.objects.filter(
+            uu_id=uu_id, organization=request.user.organization
+        ).first()
+        if key_object is None:
+            return Response(
+                {"message": "API key not found"}, status=status.HTTP_404_NOT_FOUND
+            )
+        raw_key = rotate_api_key(key_object)
+        return Response(
+            {
+                "message": "API key rotated; copy it now",
+                "api_key": raw_key,
+                "prefix": key_object.prefix,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class DisableAPIKey(APIView):

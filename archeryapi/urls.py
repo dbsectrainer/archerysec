@@ -104,6 +104,11 @@ urlpatterns = [
     path("v1/uploadscan/", views.UploadScanResult.as_view()),
     path("access-key/", views.APIKey.as_view(), name="access-key"),
     path("access-key-delete/", views.DeleteAPIKey.as_view(), name="access-key-delete"),
+    path(
+        "access-key-rotate/<str:uu_id>/",
+        views.RotateAPIKey.as_view(),
+        name="access-key-rotate",
+    ),
     # Project API
     path("v1/project-list/", ProjectList.as_view()),
     path("v1/project-list/<str:uu_id>/", ProjectList.as_view()),

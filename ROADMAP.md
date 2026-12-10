@@ -9,6 +9,8 @@
 > **Planning horizon:** committed: 2.0.7 + 2.1 (10 weeks); conditional: 36 weeks to 3.0 GA
 >
 > **Next review:** Phase 0 exit gate
+>
+> **Execution status:** [docs/roadmap/EXECUTION-STATUS.md](docs/roadmap/EXECUTION-STATUS.md)
 
 ## Contents
 
@@ -41,12 +43,12 @@ This roadmap is deliberately **not** a feature-parity plan. DefectDojo has 200+ 
 
 The plan is organized around four releases:
 
-| Release      | Target  | Theme              | Outcome                                                                          |
-| ------------ | ------- | ------------------ | -------------------------------------------------------------------------------- |
-| **2.0.7** | Week 3 | Stop the bleeding | #676 fixed, secure default settings, CI running on PRs |
-| **2.1** | Week 10 | Trustworthy | Secure, supported, installable in under 10 minutes |
-| **3.0-beta** | Week 22 | One findings model | Unified asset/finding schema, SARIF-first imports, API v2 |
-| **3.0 GA** | Week 36 | The wedge | Multi-tenant operations, SSO/RBAC, orchestration, risk prioritization, reporting, new UI shell |
+| Release      | Target  | Theme              | Outcome                                                                                        |
+| ------------ | ------- | ------------------ | ---------------------------------------------------------------------------------------------- |
+| **2.0.7**    | Week 3  | Stop the bleeding  | #676 fixed, secure default settings, CI running on PRs                                         |
+| **2.1**      | Week 10 | Trustworthy        | Secure, supported, installable in under 10 minutes                                             |
+| **3.0-beta** | Week 22 | One findings model | Unified asset/finding schema, SARIF-first imports, API v2                                      |
+| **3.0 GA**   | Week 36 | The wedge          | Multi-tenant operations, SSO/RBAC, orchestration, risk prioritization, reporting, new UI shell |
 
 **Committed vs conditional.** The project has one effective maintainer and no funding today, while 3.0 needs 2–3 FTE for 8–10 months. The **committed plan is 2.0.7 + 2.1**, which one or two people can deliver. **3.0 is conditional** on passing G0 and G1 with the staffing those gates require. Plan and communicate as if 3.0 may not happen.
 
@@ -87,7 +89,7 @@ Facts below are as of **2026-12-10** and are the baseline this roadmap is measur
 | Community           | 2,478 stars, 521 forks, 33 open issues, one effective maintainer.                                                                                                                                                                                                   |
 | Runtime             | Django `=4.2.9` (EOL 2026-04-07), Python `^3.10`, PostgreSQL 12, Poetry 1.6.1, `django-background-tasks`.                                                                                                                                                           |
 | Security            | Open cross-tenant IDOR ([#676](https://github.com/archerysec/archerysec/issues/676)); plaintext Jira/OpenVAS/Burp/ZAP secrets; plaintext API keys; `ALLOWED_HOSTS = ["*"]`; `SECRET_KEY` default; debug toolbar enabled in base settings; `CORS_ALLOW_ALL_ORIGINS`. |
-| Tests and CI | 72 test functions, several placeholder test files, tests download fixtures from GitHub. CI never runs on pull requests: the test workflow triggers only on pushes to branch `workflow`, with Python 3.6–3.8. |
+| Tests and CI        | 72 test functions, several placeholder test files, tests download fixtures from GitHub. CI never runs on pull requests: the test workflow triggers only on pushes to branch `workflow`, with Python 3.6–3.8.                                                        |
 | Architecture        | Six parallel result tables; no unified finding model; no indexes/unique constraints; parser globals; scanners shell out on the web host; `created_time = auto_now`.                                                                                                 |
 | Documentation       | README says Python 3.9; `setup.sh` enforces 3.10–3.11; `docs/index.md` says Python 2.7, OpenVAS 8, ZAP 2.7.                                                                                                                                                         |
 
@@ -141,14 +143,14 @@ Five strategies were considered. This roadmap commits to **A**, with **D** as an
 
 Weeks are relative to the kickoff date, not calendar dates. Calendar dates should be set at the Phase 0 exit gate.
 
-| Phase | Version      | Weeks | Theme                 | Key outcome                                                                      |
-| ----- | ------------ | ----- | --------------------- | -------------------------------------------------------------------------------- |
-| 0 | — | 1–2 | Baseline and decision | Reproducible baseline, triaged backlog, signed-off strategy, wedge validated |
-| 0 | **2.0.7** | 1–3 | Security patch (parallel track) | #676 fixed, secure default settings, CI on PRs |
-| 1 | **2.1** | 3–10 | Trustworthy | Django 5.2 LTS, Celery, tenant isolation, encrypted secrets, hashed API keys, clean install |
-| 2 | **3.0-beta** | 11–22 | One findings model | Unified schema, SARIF-first importer SDK, API v2; 2.2 maintenance release |
-| 3 | **3.0 GA** | 23–36 | The wedge | Multi-tenant operations, SSO/RBAC, orchestration, risk prioritization, reporting, UI shell |
-| 4     | **3.1+**     | 37+   | Scale and community   | HA, integrations, community engine, ASPM groundwork                              |
+| Phase | Version      | Weeks | Theme                           | Key outcome                                                                                 |
+| ----- | ------------ | ----- | ------------------------------- | ------------------------------------------------------------------------------------------- |
+| 0     | —            | 1–2   | Baseline and decision           | Reproducible baseline, triaged backlog, signed-off strategy, wedge validated                |
+| 0     | **2.0.7**    | 1–3   | Security patch (parallel track) | #676 fixed, secure default settings, CI on PRs                                              |
+| 1     | **2.1**      | 3–10  | Trustworthy                     | Django 5.2 LTS, Celery, tenant isolation, encrypted secrets, hashed API keys, clean install |
+| 2     | **3.0-beta** | 11–22 | One findings model              | Unified schema, SARIF-first importer SDK, API v2; 2.2 maintenance release                   |
+| 3     | **3.0 GA**   | 23–36 | The wedge                       | Multi-tenant operations, SSO/RBAC, orchestration, risk prioritization, reporting, UI shell  |
+| 4     | **3.1+**     | 37+   | Scale and community             | HA, integrations, community engine, ASPM groundwork                                         |
 
 ### Delivery assumptions
 
@@ -167,12 +169,12 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 **Deliverables**
 
-- [ ] Reproducible development environment (Python 3.12 preferred, 3.11 fallback), lockfile, `.env.example`.
-- [ ] Run the full test suite and publish a baseline report: pass/fail/skip, duration, network-dependent and flaky tests.
-- [ ] Run `pip-audit`, `python manage.py check --deploy`, Docker build, and startup timing.
-- [ ] Triage all 33 open issues: label security, close stale items, assign milestones.
-- [ ] Write ADRs for positioning, tenancy model, supported scanners, deprecations, and frontend approach.
-- [ ] Governance inventory: maintainers, GitHub org, domain, Docker Hub, PyPI, social accounts, trademark status.
+- [x] Reproducible development environment (Python 3.12 preferred, 3.11 fallback), lockfile, `.env.example`.
+- [x] Run the full test suite and publish a baseline report: pass/fail/skip, duration, network-dependent and flaky tests.
+- [x] Run `pip-audit`, `python manage.py check --deploy`, Docker build, and startup timing.
+- [x] Triage all 33 open issues: label security, close stale items, assign milestones.
+- [x] Write ADRs for positioning, tenancy model, supported scanners, deprecations, and frontend approach.
+- [x] Governance inventory: maintainers, GitHub org, domain, Docker Hub, PyPI, social accounts, trademark status.
 - [ ] Recruit 5 design partners (MSSPs and lean product-security teams) and interview at least three to test the wedge before the 3.0 architecture is committed.
 - [ ] Create GitHub Projects, labels, and milestone definitions.
 
@@ -189,10 +191,10 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 **Goal:** Close the known cross-tenant leak and the worst default settings now, on the current Django 4.2 codebase. These fixes must not wait ten weeks behind the platform upgrade.
 
-- [ ] Fix [#676](https://github.com/archerysec/archerysec/issues/676) and add two-organization regression tests for every scan-result endpoint.
-- [ ] Remove the debug toolbar from base settings and middleware.
-- [ ] Refuse to start without an explicit `SECRET_KEY`; restrict `ALLOWED_HOSTS`; replace CORS-allow-all with an allowlist.
-- [ ] Run tests on every pull request (Python 3.10/3.11, matching the current pins).
+- [x] Fix [#676](https://github.com/archerysec/archerysec/issues/676) and add two-organization regression tests for every scan-result endpoint.
+- [x] Remove the debug toolbar from base settings and middleware.
+- [x] Refuse to start without an explicit `SECRET_KEY`; restrict `ALLOWED_HOSTS`; replace CORS-allow-all with an allowlist.
+- [x] Run tests on every pull request (Python 3.10/3.11, matching the current pins).
 - [ ] Publish 2.0.7 with a security advisory.
 
 ---
@@ -203,12 +205,12 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 **Platform**
 
-- [ ] Upgrade to Django 5.2 LTS, DRF 3.16, Python 3.12, and PostgreSQL 16.
-- [ ] Replace `django-background-tasks` with Celery + Redis; add Celery Beat; migrate scheduled tasks.
-- [ ] Replace CoreAPI/`include_docs_urls` with drf-spectacular and publish an OpenAPI 3 schema.
-- [ ] Replace abandoned dependencies (`django-easy-pdf`, `xhtml2pdf`, `jsonfield`, `django-s3-storage`, `PyPDF2`/`PyPDF3`, `django-cryptography`, `openvas-lib` Git dependency).
-- [ ] Move to `uv` or current Poetry; commit lockfile; generate an SBOM.
-- [ ] Publish signed container images with pinned base images.
+- [x] Upgrade to Django 5.2 LTS, DRF 3.16, Python 3.12, and PostgreSQL 16.
+- [x] Replace `django-background-tasks` with Celery + Redis; add Celery Beat; migrate scheduled tasks.
+- [x] Replace CoreAPI/`include_docs_urls` with drf-spectacular and publish an OpenAPI 3 schema.
+- [x] Replace abandoned dependencies (`django-easy-pdf`, `xhtml2pdf`, `jsonfield`, `django-s3-storage`, `PyPDF2`/`PyPDF3`, `django-cryptography`, `openvas-lib` Git dependency).
+- [x] Move to `uv` or current Poetry; commit lockfile; generate an SBOM.
+- [x] Publish signed container images with pinned base images.
 
 **Security and trust**
 
@@ -216,27 +218,27 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 - [ ] Inventory all 132 `APIView` classes and add object-level permissions.
 - [ ] Add two-organization regression tests for every read and write endpoint.
 - [ ] Encrypt Jira, OpenVAS, Burp, and ZAP credentials; migrate existing data.
-- [ ] Hash API keys; add scopes, expiry, and rotation; migrate existing keys.
-- [ ] Enable secure cookies, HSTS, and SSL redirect (the other default-setting fixes ship in 2.0.7).
-- [ ] Add upload size/type limits and API rate limits.
+- [x] Hash API keys; add scopes, expiry, and rotation; migrate existing keys.
+- [x] Enable secure cookies, HSTS, and SSL redirect (the other default-setting fixes ship in 2.0.7).
+- [x] Add upload size/type limits and API rate limits.
 
 **CI, release, and operations**
 
-- [ ] Extend the 2.0.7 PR workflow to Python 3.12 with Ruff, migration check, Docker build, `pip-audit`, and CodeQL.
-- [ ] Dependabot, release workflow, changelog, and version tagging.
-- [ ] Multi-stage Docker image: non-root, healthcheck, no `makemigrations` at boot, PostgreSQL 16, Redis, split web/worker.
-- [ ] Production Compose profile.
-- [ ] Backup/restore documentation and upgrade guide.
+- [x] Extend the 2.0.7 PR workflow to Python 3.12 with Ruff, migration check, Docker build, `pip-audit`, and CodeQL.
+- [x] Dependabot, release workflow, changelog, and version tagging.
+- [x] Multi-stage Docker image: non-root, healthcheck, no `makemigrations` at boot, PostgreSQL 16, Redis, split web/worker.
+- [x] Production Compose profile.
+- [x] Backup/restore documentation and upgrade guide.
 
 **Documentation**
 
-- [ ] Five-minute quickstart, supported-versions matrix, security policy, architecture overview.
-- [ ] Correct the Python version drift across README, `setup.sh`, and `docs/`.
+- [x] Five-minute quickstart, supported-versions matrix, security policy, architecture overview.
+- [x] Correct the Python version drift across README, `setup.sh`, and `docs/`.
 
 **Mid-phase gate (Week 6)**
 
-- [ ] Django upgrade spike passes the suite, or remaining blockers are enumerated with estimates.
-- [ ] Tenant-isolation pattern proven on at least three endpoints.
+- [x] Django upgrade spike passes the suite, or remaining blockers are enumerated with estimates.
+- [x] Tenant-isolation pattern proven on at least three endpoints.
 - [ ] Data migration estimated within ±30%.
 - [ ] Five design-partner interviews completed.
 - [ ] Go/no-go recommendation written.
@@ -262,47 +264,47 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 **Data model**
 
-- [ ] Introduce `Asset`, `Engagement`, `Scan`, `Finding`, `FindingOccurrence`, `StatusHistory`, `ScannerConfig`, `ImportJob`, and `AuditEvent`.
-- [ ] Add stable, scanner-agnostic fingerprints for deduplication.
-- [ ] Add indexes and unique constraints on public IDs, `scan_id`, and fingerprints.
-- [ ] Fix `created_time = auto_now`; use `auto_now_add` where appropriate.
-- [ ] Migrate and backfill legacy web/network/static/cloud/pentest/compliance data with dry runs and a rollback plan.
+- [x] Introduce `Asset`, `Engagement`, `Scan`, `Finding`, `FindingOccurrence`, `StatusHistory`, `ScannerConfig`, `ImportJob`, and `AuditEvent`.
+- [x] Add stable, scanner-agnostic fingerprints for deduplication.
+- [x] Add indexes and unique constraints on public IDs, `scan_id`, and fingerprints.
+- [x] Fix `created_time = auto_now`; use `auto_now_add` where appropriate.
+- [x] Migrate and backfill legacy web/network/static/cloud/pentest/compliance data with dry runs and a rollback plan.
 - [ ] Keep compatibility views for old URLs during the transition.
 
 **Importer SDK v2**
 
-- [ ] Declarative parser metadata: name, file types, version, supported severities, documentation URL.
-- [ ] Pure `parse(payload, context) -> Iterable[FindingDTO]` functions with no Django globals or `request` objects.
-- [ ] SARIF importer as the reference implementation.
-- [ ] Top 20 tools supported, including ZAP, Trivy, Semgrep, Gitleaks, Bandit, Checkov, dependency-check, Grype, npm audit, and GitLab SAST/SCA.
-- [ ] Golden fixtures checked into the repository; no network-dependent tests.
-- [ ] `archerysec import --dry-run` CLI with a conformance report.
+- [x] Declarative parser metadata: name, file types, version, supported severities, documentation URL.
+- [x] Pure `parse(payload, context) -> Iterable[FindingDTO]` functions with no Django globals or `request` objects.
+- [x] SARIF importer as the reference implementation.
+- [x] Top 20 tools supported, including ZAP, Trivy, Semgrep, Gitleaks, Bandit, Checkov, dependency-check, Grype, npm audit, and GitLab SAST/SCA.
+- [x] Golden fixtures checked into the repository; no network-dependent tests.
+- [x] `archerysec import --dry-run` CLI with a conformance report.
 - [ ] Raw report archive (S3/MinIO) for re-parsing and audit.
-- [ ] Thread-safety tests for concurrent imports.
+- [x] Thread-safety tests for concurrent imports.
 
 **Lifecycle and triage**
 
-- [ ] Reimport and dedupe: repeated scans update the same finding instead of duplicating it.
-- [ ] Status model: open, confirmed, false positive, risk accepted, fixed, duplicate, out of scope.
-- [ ] Bulk triage, notes, assignment, tags, and saved filters.
-- [ ] SLA fields and severity normalization (Critical/High/Medium/Low/Info).
-- [ ] Risk acceptance with owner, justification, and expiry.
+- [x] Reimport and dedupe: repeated scans update the same finding instead of duplicating it.
+- [x] Status model: open, confirmed, false positive, risk accepted, fixed, duplicate, out of scope.
+- [x] Bulk triage, notes, assignment, tags, and saved filters.
+- [x] SLA fields and severity normalization (Critical/High/Medium/Low/Info).
+- [x] Risk acceptance with owner, justification, and expiry.
 
 **API v2**
 
-- [ ] OpenAPI 3 as the source of truth; generated SDKs are possible.
-- [ ] Pagination, filtering, ordering, and consistent error responses.
-- [ ] Scoped API keys and per-organization rate limits.
-- [ ] HMAC-signed webhooks for imports, findings, and status changes.
-- [ ] Audit-log API for organization administrators (on the 2.2 audit-log foundation).
+- [x] OpenAPI 3 as the source of truth; generated SDKs are possible.
+- [x] Pagination, filtering, ordering, and consistent error responses.
+- [x] Scoped API keys and per-organization rate limits.
+- [x] HMAC-signed webhooks for imports, findings, and status changes.
+- [x] Audit-log API for organization administrators (on the 2.2 audit-log foundation).
 
 **Exit criteria**
 
-- [ ] 20 importers achieve >99% success on the golden fixture suite.
-- [ ] Reimporting the same report is idempotent.
+- [x] 20 importers achieve >99% success on the golden fixture suite.
+- [x] Reimporting the same report is idempotent.
 - [ ] Five design partners are using 3.0-beta.
 - [ ] The scanner-runner security design is reviewed and approved (see Phase 3).
-- [ ] No cross-tenant access is possible in the regression suite.
+- [x] No cross-tenant access is possible in the regression suite.
 - [ ] **3.0-beta is released** with a migration guide.
 
 ---
@@ -397,18 +399,18 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 ## 8. Workstreams
 
-| Workstream                     | Phase 0                      | Phase 1 (2.1)                                                       | Phase 2 (3.0-beta)                    | Phase 3 (3.0 GA)                    | Phase 4 (3.x)                       |
-| ------------------------------ | ---------------------------- | ------------------------------------------------------------------- | ------------------------------------- | ----------------------------------- | ----------------------------------- |
-| **Security and trust** | Baseline audit, issue triage; 2.0.7 patch | Tenant isolation, secrets, API keys | Security tests in CI; 2.2 SSRF guard and audit log; audit log API; scanner-runner security design | SSO, MFA, RBAC, tenant-isolation CI | Continuous disclosure and review |
-| **Platform**                   | Runtime inventory            | Django 5.2, DRF 3.16, Python 3.12, PostgreSQL 16, Celery, OpenAPI 3 | New schema, importer SDK              | Scale and performance               | HA and distributed workers          |
-| **Data and findings**          | Schema assessment            | Migration estimate                                                  | Canonical model, backfill, dedupe     | Risk scoring, SLA, lifecycle        | Asset graph, ASPM groundwork        |
-| **Imports and parsers**        | Parser inventory             | Keep legacy stable                                                  | SARIF + top 20 tools, golden fixtures | Marketplace and connector API       | Community parser program            |
-| **Scanning and orchestration** | Scanner inventory            | No new scanners                                                     | Container runner design               | Ephemeral scan jobs, profiles       | Distributed execution               |
-| **API and integrations**       | API inventory                | OpenAPI 3, scoped keys                                              | API v2, webhooks                      | GitHub, GitLab, Jira, Slack/Teams   | Integration marketplace             |
-| **UX and reporting** | UI assessment | Fix critical UX/security issues | Legacy UI on compatibility views | HTMX shell, findings table, client-branded reports, dashboards | Polish and accessibility |
-| **Operations and release** | Docker baseline; CI on PRs | CI, images, healthchecks | Helm skeleton (2.2), migration guide | SLOs, backups, upgrade path | HA guidance |
-| **Community and docs**         | Governance inventory         | Quickstart, security policy                                         | Design-partner beta                   | Migration guide, case studies       | Monthly cadence, contributor ladder |
-| **Commercial and governance**  | Design-partner interviews    | Pricing hypothesis                                                  | Beta agreements                       | Paid pilots                         | Hosted/open-core decision           |
+| Workstream                     | Phase 0                                   | Phase 1 (2.1)                                                       | Phase 2 (3.0-beta)                                                                                | Phase 3 (3.0 GA)                                               | Phase 4 (3.x)                       |
+| ------------------------------ | ----------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------- |
+| **Security and trust**         | Baseline audit, issue triage; 2.0.7 patch | Tenant isolation, secrets, API keys                                 | Security tests in CI; 2.2 SSRF guard and audit log; audit log API; scanner-runner security design | SSO, MFA, RBAC, tenant-isolation CI                            | Continuous disclosure and review    |
+| **Platform**                   | Runtime inventory                         | Django 5.2, DRF 3.16, Python 3.12, PostgreSQL 16, Celery, OpenAPI 3 | New schema, importer SDK                                                                          | Scale and performance                                          | HA and distributed workers          |
+| **Data and findings**          | Schema assessment                         | Migration estimate                                                  | Canonical model, backfill, dedupe                                                                 | Risk scoring, SLA, lifecycle                                   | Asset graph, ASPM groundwork        |
+| **Imports and parsers**        | Parser inventory                          | Keep legacy stable                                                  | SARIF + top 20 tools, golden fixtures                                                             | Marketplace and connector API                                  | Community parser program            |
+| **Scanning and orchestration** | Scanner inventory                         | No new scanners                                                     | Container runner design                                                                           | Ephemeral scan jobs, profiles                                  | Distributed execution               |
+| **API and integrations**       | API inventory                             | OpenAPI 3, scoped keys                                              | API v2, webhooks                                                                                  | GitHub, GitLab, Jira, Slack/Teams                              | Integration marketplace             |
+| **UX and reporting**           | UI assessment                             | Fix critical UX/security issues                                     | Legacy UI on compatibility views                                                                  | HTMX shell, findings table, client-branded reports, dashboards | Polish and accessibility            |
+| **Operations and release**     | Docker baseline; CI on PRs                | CI, images, healthchecks                                            | Helm skeleton (2.2), migration guide                                                              | SLOs, backups, upgrade path                                    | HA guidance                         |
+| **Community and docs**         | Governance inventory                      | Quickstart, security policy                                         | Design-partner beta                                                                               | Migration guide, case studies                                  | Monthly cadence, contributor ladder |
+| **Commercial and governance**  | Design-partner interviews                 | Pricing hypothesis                                                  | Beta agreements                                                                                   | Paid pilots                                                    | Hosted/open-core decision           |
 
 ---
 
@@ -424,13 +426,13 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 ### Services
 
-| Service                | Responsibility                                             |
-| ---------------------- | ---------------------------------------------------------- |
-| `web`                  | UI, API, authentication, import orchestration              |
-| `worker`               | Imports, notifications, report generation, background jobs |
-| `beat`                 | Scheduled scans and maintenance tasks                      |
-| `scanner-runner`       | Ephemeral scanner containers with resource limits          |
-| `ai-worker` (optional, after 3.0) | Opt-in triage assistance, tenant-local |
+| Service                           | Responsibility                                             |
+| --------------------------------- | ---------------------------------------------------------- |
+| `web`                             | UI, API, authentication, import orchestration              |
+| `worker`                          | Imports, notifications, report generation, background jobs |
+| `beat`                            | Scheduled scans and maintenance tasks                      |
+| `scanner-runner`                  | Ephemeral scanner containers with resource limits          |
+| `ai-worker` (optional, after 3.0) | Opt-in triage assistance, tenant-local                     |
 
 ### Data model
 
@@ -482,13 +484,13 @@ Estimates assume senior engineers familiar with Django and a part-time DevOps/se
 
 | Scope                               | Effort                    | Calendar        | Team                                    |
 | ----------------------------------- | ------------------------- | --------------- | --------------------------------------- |
-| Phase 0: baseline and decision | 1–2 weeks | Weeks 1–2 | 1 engineer |
-| 2.0.7 security patch | 1–2 weeks | Weeks 1–3 | 1 engineer |
+| Phase 0: baseline and decision      | 1–2 weeks                 | Weeks 1–2       | 1 engineer                              |
+| 2.0.7 security patch                | 1–2 weeks                 | Weeks 1–3       | 1 engineer                              |
 | Phase 1: Trustworthy 2.1            | 6–8 weeks                 | Weeks 3–10      | 2 engineers + part-time DevOps/security |
 | Phase 2: One findings model         | 10–12 weeks               | Weeks 11–22     | 2 engineers + 1 frontend                |
 | Phase 3: Wedge and 3.0 GA           | 12–14 weeks               | Weeks 23–36     | 2–3 engineers + designer/DevOps         |
 | **Credible 3.0**                    | **~30–36 engineer-weeks** | **8–10 months** | **2–3 FTE**                             |
-| **Committed plan (2.0.7 + 2.1)** | ~9–12 weeks | 2–3 months | 1–2 FTE |
+| **Committed plan (2.0.7 + 2.1)**    | ~9–12 weeks               | 2–3 months      | 1–2 FTE                                 |
 | Full parity with DefectDojo/Faraday | 20+ engineer-years        | —               | Not recommended                         |
 
 ### Staffing plan
@@ -510,23 +512,23 @@ Estimates assume senior engineers familiar with Django and a part-time DevOps/se
 
 ## 11. KPIs
 
-| Metric                                       | Baseline             | Target                           | When              |
-| -------------------------------------------- | -------------------- | -------------------------------- | ----------------- |
-| Clean install to first finding               | Unknown              | < 10 minutes                     | 2.1               |
-| CI duration on a PR                          | Not running          | < 10 minutes                     | 2.1               |
-| Critical/high dependency vulnerabilities     | Unknown              | 0                                | 2.1               |
-| Endpoints with cross-tenant regression tests | ~0 | Scan-result endpoints / 100% of read/write endpoints | 2.0.7 / 2.1 |
-| Release cadence | ~19 months | Every 4 weeks (2.1.x/2.2 maintenance releases during Phase 2) | After 2.1 |
-| Supported importers                          | ~30 legacy, untested | 20 with golden fixtures          | 3.0-beta          |
-| Import success rate on fixtures              | Unknown              | > 99%                            | 3.0-beta          |
-| Idempotent reimport                          | Not supported        | 100%                             | 3.0-beta          |
-| Design partners                              | 0                    | 5 beta / 10 GA                   | 3.0-beta / 3.0 GA |
-| Organizations in production or pilot         | Unknown              | 10                               | 3.0 GA            |
-| Active maintainers                           | 1                    | 2 + 3 regular contributors       | 3.0 GA            |
-| PR turnaround                                | Unknown              | < 7 days                         | 3.0 GA            |
-| Findings with SLA/risk score                 | Not tracked          | 100% of new findings             | 3.0 GA            |
-| p95 page load for core pages                 | Unknown              | < 1 second                       | 3.0 GA            |
-| Security advisories published                | None                 | Within 7 days of a confirmed fix | Continuous        |
+| Metric                                       | Baseline             | Target                                                        | When              |
+| -------------------------------------------- | -------------------- | ------------------------------------------------------------- | ----------------- |
+| Clean install to first finding               | Unknown              | < 10 minutes                                                  | 2.1               |
+| CI duration on a PR                          | Not running          | < 10 minutes                                                  | 2.1               |
+| Critical/high dependency vulnerabilities     | Unknown              | 0                                                             | 2.1               |
+| Endpoints with cross-tenant regression tests | ~0                   | Scan-result endpoints / 100% of read/write endpoints          | 2.0.7 / 2.1       |
+| Release cadence                              | ~19 months           | Every 4 weeks (2.1.x/2.2 maintenance releases during Phase 2) | After 2.1         |
+| Supported importers                          | ~30 legacy, untested | 20 with golden fixtures                                       | 3.0-beta          |
+| Import success rate on fixtures              | Unknown              | > 99%                                                         | 3.0-beta          |
+| Idempotent reimport                          | Not supported        | 100%                                                          | 3.0-beta          |
+| Design partners                              | 0                    | 5 beta / 10 GA                                                | 3.0-beta / 3.0 GA |
+| Organizations in production or pilot         | Unknown              | 10                                                            | 3.0 GA            |
+| Active maintainers                           | 1                    | 2 + 3 regular contributors                                    | 3.0 GA            |
+| PR turnaround                                | Unknown              | < 7 days                                                      | 3.0 GA            |
+| Findings with SLA/risk score                 | Not tracked          | 100% of new findings                                          | 3.0 GA            |
+| p95 page load for core pages                 | Unknown              | < 1 second                                                    | 3.0 GA            |
+| Security advisories published                | None                 | Within 7 days of a confirmed fix                              | Continuous        |
 
 Metrics are reviewed monthly. A metric without a data source is a wish; add the instrumentation before reporting it.
 
@@ -534,22 +536,22 @@ Metrics are reviewed monthly. A metric without a data source is a wish; add the 
 
 ## 12. Risks and mitigations
 
-| Risk                                                 | Likelihood | Impact   | Mitigation                                                                                                              |
-| ---------------------------------------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Maintainer burnout or single point of failure        | High       | Critical | Recruit 2 maintainers + reviewer before Phase 2; publish governance; fund maintenance.                                  |
-| Security relapse after 2.1                           | Medium     | Critical | Tenant-isolation tests in CI; threat model per phase; dependency and image scanning; security review for sensitive PRs. |
-| Scope creep into DefectDojo/Faraday parity           | High       | High     | Enforce non-goals; 20-importer limit; gate criteria; reject features outside the wedge.                                 |
-| Django 5.2 upgrade blocked by abandoned dependencies | Medium     | High     | Six-week spike; replacement matrix; budget buffer; fork/patch only with a maintenance plan.                             |
-| Data migration corrupts legacy findings              | Medium     | High     | Dual-write/backfill, dry runs on anonymized data, row-count reconciliation, backups, rollback plan.                     |
-| Frontend rewrite overruns                            | Medium     | High     | HTMX + Tailwind first; React deferred; no SPA before OpenAPI 3 and the findings model.                                  |
-| Brand, domain, or Docker Hub ownership disputed      | Medium     | High     | Legal review; maintainer agreement; new brand if needed; GPL attribution preserved.                                     |
-| GPL/commercial model conflict                        | Medium     | Medium   | Legal counsel; evaluate AGPL/hosted service/open-core; contributor consent for any relicensing.                         |
-| Scanner abuse, SSRF, or unauthorized targets | Medium | Critical | Authorization attestation, allowlists, rate limits, audit logs, sandboxed scanner containers. |
-| Scanner runner becomes a host-compromise path | Medium | Critical | Approved isolation design before Phase 3 work starts; no Docker socket on web or general workers; scoped service account; egress policy. |
-| Legacy parser regressions                            | High       | Medium   | Golden fixtures, parser SDK, conformance suite, deprecate unsupported tools explicitly.                                 |
-| Design partners do not convert                       | Medium     | High     | Interview 5 before Phase 2; define pricing and support early; do not build custom forks.                                |
-| Release process slips back to ad hoc                 | Medium     | Medium   | Four-week cadence, release checklist, changelog, tagged releases, release manager rotation.                             |
-| Documentation drifts from code again                 | High       | Medium   | Docs-as-code in PRs; versioned quickstart tested in CI; supported-versions matrix.                                      |
+| Risk                                                 | Likelihood | Impact   | Mitigation                                                                                                                               |
+| ---------------------------------------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Maintainer burnout or single point of failure        | High       | Critical | Recruit 2 maintainers + reviewer before Phase 2; publish governance; fund maintenance.                                                   |
+| Security relapse after 2.1                           | Medium     | Critical | Tenant-isolation tests in CI; threat model per phase; dependency and image scanning; security review for sensitive PRs.                  |
+| Scope creep into DefectDojo/Faraday parity           | High       | High     | Enforce non-goals; 20-importer limit; gate criteria; reject features outside the wedge.                                                  |
+| Django 5.2 upgrade blocked by abandoned dependencies | Medium     | High     | Six-week spike; replacement matrix; budget buffer; fork/patch only with a maintenance plan.                                              |
+| Data migration corrupts legacy findings              | Medium     | High     | Dual-write/backfill, dry runs on anonymized data, row-count reconciliation, backups, rollback plan.                                      |
+| Frontend rewrite overruns                            | Medium     | High     | HTMX + Tailwind first; React deferred; no SPA before OpenAPI 3 and the findings model.                                                   |
+| Brand, domain, or Docker Hub ownership disputed      | Medium     | High     | Legal review; maintainer agreement; new brand if needed; GPL attribution preserved.                                                      |
+| GPL/commercial model conflict                        | Medium     | Medium   | Legal counsel; evaluate AGPL/hosted service/open-core; contributor consent for any relicensing.                                          |
+| Scanner abuse, SSRF, or unauthorized targets         | Medium     | Critical | Authorization attestation, allowlists, rate limits, audit logs, sandboxed scanner containers.                                            |
+| Scanner runner becomes a host-compromise path        | Medium     | Critical | Approved isolation design before Phase 3 work starts; no Docker socket on web or general workers; scoped service account; egress policy. |
+| Legacy parser regressions                            | High       | Medium   | Golden fixtures, parser SDK, conformance suite, deprecate unsupported tools explicitly.                                                  |
+| Design partners do not convert                       | Medium     | High     | Interview 5 before Phase 2; define pricing and support early; do not build custom forks.                                                 |
+| Release process slips back to ad hoc                 | Medium     | Medium   | Four-week cadence, release checklist, changelog, tagged releases, release manager rotation.                                              |
+| Documentation drifts from code again                 | High       | Medium   | Docs-as-code in PRs; versioned quickstart tested in CI; supported-versions matrix.                                                       |
 
 ---
 
@@ -574,13 +576,13 @@ These are explicit to protect focus. Proposing them requires a roadmap change an
 
 The roadmap is conditional. Each gate must be passed explicitly; a missed gate triggers a scope reduction or the maintenance-only fallback.
 
-| Gate                   | Timing                   | Criteria                                                                                                                                                  | If not met                                    |
-| ---------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **G0: Baseline** | End of Phase 0 (Week 2) | Suite runs reproducibly; baseline report published; 2 maintainers + 1 reviewer committed; strategy signed off; at least 3 design-partner interviews confirm the wedge. | Ship 2.0.7, then switch to maintenance-only or pause. |
-| **G1: Feasibility**    | Mid Phase 1 (Week 6)     | Django 5.2 spike passes or blockers are estimated; tenant-isolation pattern proven; data migration estimated ±30%; 5 design-partner interviews completed. | Reduce scope to 2.1, extend Phase 1, or stop. |
-| **G2: Trustworthy**    | End of Phase 1 (Week 10) | 2.1 released; clean install < 10 minutes; 0 critical/high dependency vulnerabilities; cross-tenant tests green.                                           | Do not start Phase 2; fix security first.     |
-| **G3: Findings model** | End of Phase 2 (Week 22) | 3.0-beta with 20 importers > 99% success; idempotent reimport; 5 design partners; no cross-tenant findings; scanner-runner security design approved. | Delay GA; keep legacy UI; re-scope. |
-| **G4: Wedge**          | End of Phase 3 (Week 36) | 3.0 GA; 10 organizations in production or pilot; 2 maintainers + 3 contributors; four-week cadence held.                                                  | Stay in beta; revisit commercial model.       |
+| Gate                   | Timing                   | Criteria                                                                                                                                                               | If not met                                            |
+| ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **G0: Baseline**       | End of Phase 0 (Week 2)  | Suite runs reproducibly; baseline report published; 2 maintainers + 1 reviewer committed; strategy signed off; at least 3 design-partner interviews confirm the wedge. | Ship 2.0.7, then switch to maintenance-only or pause. |
+| **G1: Feasibility**    | Mid Phase 1 (Week 6)     | Django 5.2 spike passes or blockers are estimated; tenant-isolation pattern proven; data migration estimated ±30%; 5 design-partner interviews completed.              | Reduce scope to 2.1, extend Phase 1, or stop.         |
+| **G2: Trustworthy**    | End of Phase 1 (Week 10) | 2.1 released; clean install < 10 minutes; 0 critical/high dependency vulnerabilities; cross-tenant tests green.                                                        | Do not start Phase 2; fix security first.             |
+| **G3: Findings model** | End of Phase 2 (Week 22) | 3.0-beta with 20 importers > 99% success; idempotent reimport; 5 design partners; no cross-tenant findings; scanner-runner security design approved.                   | Delay GA; keep legacy UI; re-scope.                   |
+| **G4: Wedge**          | End of Phase 3 (Week 36) | 3.0 GA; 10 organizations in production or pilot; 2 maintainers + 3 contributors; four-week cadence held.                                                               | Stay in beta; revisit commercial model.               |
 
 **Fallback:** If G0 or G1 fails and cannot be fixed within four weeks, publish a maintenance/security release, document the supported versions, and either transfer stewardship or archive with a migration guide. An honest sunset is better than a relaunch that cannot be maintained.
 
@@ -688,7 +690,7 @@ These are the first tickets for act mode. They are ordered by risk, not by featu
 
 ## Document history
 
-| Version | Date       | Change                                                                   |
-| ------- | ---------- | ------------------------------------------------------------------------ |
-| 0.1 | 2026-12-10 | Initial draft based on the repository review and competitive assessment. |
-| 0.2 | 2026-12-10 | Review revisions: 2.0.7 security patch; committed (2.0.7 + 2.1) vs conditional (3.0) plan; phase scope cuts (UI shell to Phase 3, SCIM to 3.1, AI triage after GA, Jira-only two-way sync); scanner-runner security design; Greenbone over GMP; corrected baseline counts. |
+| Version | Date       | Change                                                                                                                                                                                                                                                                     |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.1     | 2026-12-10 | Initial draft based on the repository review and competitive assessment.                                                                                                                                                                                                   |
+| 0.2     | 2026-12-10 | Review revisions: 2.0.7 security patch; committed (2.0.7 + 2.1) vs conditional (3.0) plan; phase scope cuts (UI shell to Phase 3, SCIM to 3.1, AI triage after GA, Jira-only two-way sync); scanner-runner security design; Greenbone over GMP; corrected baseline counts. |

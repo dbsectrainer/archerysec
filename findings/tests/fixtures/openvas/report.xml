@@ -1,0 +1,1 @@
+<report><results><result><name>SSL issue</name><host>10.0.0.2</host><port>443/tcp</port><severity>7.5</severity><threat>High</threat><description>bad</description><nvt oid="1.2.3"><cve>CVE-2020-0004</cve><tags>summary=bad|solution=patch|family=SSL|cwe=CWE-79</tags></nvt></result></results></report>

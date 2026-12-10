@@ -36,3 +36,4 @@ __pycache__/
 .mypy_cache/
 htmlcov/
 coverage.xml
+sbom.cdx.json

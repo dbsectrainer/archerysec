@@ -24,8 +24,13 @@ class CreateUser(serializers.Serializer):
 
 
 class OrgAPIKeySerializer(serializers.Serializer):
-    api_key = serializers.CharField(max_length=255)
-    uu_id = serializers.CharField(max_length=255)
+    uu_id = serializers.UUIDField(read_only=True)
+    prefix = serializers.CharField(read_only=True)
+    name = serializers.CharField(read_only=True)
+    created_time = serializers.DateTimeField(read_only=True)
+    is_active = serializers.BooleanField(read_only=True)
+    scopes = serializers.ListField(child=serializers.CharField(), read_only=True)
+    expires_at = serializers.DateTimeField(read_only=True)
 
 
 class GenericScanResultsDbSerializer(serializers.Serializer):

@@ -32,7 +32,11 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-archerysec} -d ${DB_NAME:-archerysec}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USER:-archerysec} -d ${DB_NAME:-archerysec}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 20

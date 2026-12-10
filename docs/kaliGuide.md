@@ -1,5 +1,14 @@
-# Complete guide <small>for Kali</small>
+# Kali Linux
 
-Archery tool fully supported in Kali linux and you can easily install & Configure. Follow the below video guide.
+Kali Linux is **not a supported deployment platform** for ArcherySec 2.1.
+Supported production deployments are Linux containers (Docker Compose, or
+Helm in Phase 3); macOS is supported for development only.
 
-<iframe width="854" height="480" src="https://www.youtube.com/embed/Gb_6WPqUqGQ" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+If you need ArcherySec on a Kali host, run the Compose stack from the
+[quickstart](quickstart.md). Do not install the application directly into the
+Kali system Python environment: it requires Python 3.12 and pinned
+dependencies that may conflict with distribution packages.
+
+Scanner tools (ZAP, Nmap, Nikto, SSLScan) can still be run from Kali against
+targets you are authorized to test, and their reports imported through
+**Report Upload**.

@@ -16,7 +16,6 @@ import uuid
 
 from django.conf import settings
 from django.db import models
-from rest_framework import permissions
 
 from user_management.models import Organization, UserProfile
 
@@ -31,7 +30,13 @@ class OrgAPIKey(models.Model):
         verbose_name_plural = "Organization API Keys"
 
     uu_id = models.UUIDField(unique=True, default=uuid.uuid4, editable=False)
-    api_key = models.CharField(max_length=255)
+    api_key = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Legacy plaintext key. New keys leave this empty.",
+    )
+    key_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    prefix = models.CharField(max_length=16, blank=True)
     name = models.CharField(max_length=255, null=True)
     created_time = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey(
@@ -39,15 +44,10 @@ class OrgAPIKey(models.Model):
     )
     is_active = models.BooleanField(default=True)
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, default=1)
-
-
-class VerifyAPIKey(permissions.BasePermission):
-    """Allow only if API Key is there"""
-
-    def has_permission(self, request, view):
-        """Check if user with admin access"""
-        api_key = request.META.get("HTTP_X_API_KEY")
-        key_object = OrgAPIKey.objects.filter(api_key=api_key).first()
-        if key_object is None:
-            return False
-        return key_object.is_active
+    scopes = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Optional list of scopes. Empty means legacy full access.",
+    )
+    expires_at = models.DateTimeField(null=True, blank=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)

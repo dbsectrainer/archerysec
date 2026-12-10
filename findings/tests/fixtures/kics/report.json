@@ -1,0 +1,19 @@
+{
+  "queries": [
+    {
+      "query_id": "Q1",
+      "query_name": "S3 Encryption",
+      "severity": "HIGH",
+      "platform": "Terraform",
+      "files": [
+        {
+          "file_name": "main.tf",
+          "line": 3,
+          "issue_type": "Missing encryption",
+          "actual_value": "false",
+          "expected_value": "true"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "vulnerabilities": [
+    {
+      "id": "1",
+      "name": "SQLi",
+      "message": "SQL injection",
+      "description": "bad",
+      "severity": "High",
+      "solution": "Use parameters",
+      "location": {
+        "file": "app.py",
+        "start_line": 9
+      },
+      "identifiers": [
+        {
+          "type": "cwe",
+          "name": "CWE-89",
+          "value": "CWE-89"
+        },
+        {
+          "type": "cve",
+          "name": "CVE-2020-0001",
+          "value": "CVE-2020-0001"
+        }
+      ],
+      "scanner": {
+        "name": "semgrep"
+      },
+      "evidence": "query"
+    }
+  ]
+}

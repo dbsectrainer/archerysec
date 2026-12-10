@@ -1,0 +1,19 @@
+{
+  "results": [
+    {
+      "rule_id": "AWS001",
+      "long_id": "aws-s3-enable-encryption",
+      "rule_description": "S3 encryption",
+      "description": "bad",
+      "severity": "HIGH",
+      "resolution": "enable",
+      "location": {
+        "filename": "main.tf",
+        "start_line": 2,
+        "end_line": 4
+      },
+      "links": ["https://example.test"],
+      "resource": "aws_s3_bucket.x"
+    }
+  ]
+}

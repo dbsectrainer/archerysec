@@ -1,0 +1,20 @@
+{
+  "dependencies": [
+    {
+      "fileName": "lib.jar",
+      "filePath": "/lib/lib.jar",
+      "vulnerabilities": [
+        {
+          "name": "CVE-2021-0001",
+          "severity": "HIGH",
+          "description": "bad",
+          "cvssv3": {
+            "baseScore": 8.1
+          },
+          "cwes": ["79"],
+          "references": ["https://example.test"]
+        }
+      ]
+    }
+  ]
+}

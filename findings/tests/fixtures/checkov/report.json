@@ -1,0 +1,16 @@
+{
+  "results": {
+    "failed_checks": [
+      {
+        "check_id": "CKV_AWS_1",
+        "check_name": "S3 encryption",
+        "file_path": "main.tf",
+        "file_line_range": [1, 5],
+        "severity": "HIGH",
+        "guideline": "Enable encryption",
+        "resource": "aws_s3_bucket.x",
+        "check_type": "terraform"
+      }
+    ]
+  }
+}

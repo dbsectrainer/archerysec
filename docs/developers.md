@@ -1,15 +1,28 @@
-# Archery API <small>for Developers</small>
+# API and developer documentation
 
-## Archery API Documentation
+The REST API uses HTTP methods and a RESTful endpoint structure. The OpenAPI 3
+schema is the source of truth:
 
-[![Archery API](https://raw.githubusercontent.com/anandtiwarics/photoVideos/master/Photos/archery_api_doc.png)](https://archerysec.github.io/archerysecapi/)
+- Schema: `GET /api/schema/` (JSON) and `/api/schema/?format=openapi-json`
+- Swagger UI: `/api/v1/docs/`
+- Authentication: session, HTTP Basic, or JWT
+  (`POST /api/v1/auth/login/`, refresh at `/api/v1/auth/refresh-token/`)
+- API v2 is published under `/api/v2/`: assets, engagements, scans, findings,
+  triage actions, imports, import jobs, saved filters, audit events, and
+  webhooks.
+- Import from the CLI:
+  ```bash
+  uv run python manage.py import_report --list-importers
+  uv run python manage.py import_report --file report.sarif --importer sarif \
+    --organization 1 --asset-identifier app.py --dry-run --json
+  ```
+- Conformance: `uv run python manage.py check_importers --json`.
+- Backfill legacy findings: see
+  [operations/legacy-backfill.md](operations/legacy-backfill.md).
 
-Archery tool API built for designers and developers. It helps developers to use in their integration and automation environment. Archery tool API has the ability to manage scans and vulnerability using API endpoint. We're trying to solve the problem facing by developers in DevOpsSec operations.
-The Archery API uses HTTP methods and a RESTful endpoint structure. For more details please read [Archery API documentation][1]
+The previous CoreAPI/`include_docs_urls` documentation was removed with DRF
+3.16. The `archerysec-cli` project is maintained separately; verify its version
+against the API schema before automating uploads.
 
-[1]: https://archerysec.github.io/archerysecapi/
-[2]: https://github.com/archerysec/archerysec
-
-## Note
-
-**Currently project is in development phase and still lot of work going on. If you facing issue please log into ticket our** [Github repo][2].
+For contribution workflow and local checks, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
