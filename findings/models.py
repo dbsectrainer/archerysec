@@ -11,6 +11,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
+from common.fields import EncryptedTextField
 from findings.managers import OrganizationScopedManager
 
 
@@ -336,7 +337,7 @@ class ScannerConfig(TenantModel):
     scanner = models.CharField(max_length=128)
     display_name = models.CharField(max_length=255, blank=True)
     enabled = models.BooleanField(default=True)
-    credentials = models.TextField(
+    credentials = EncryptedTextField(
         blank=True, help_text="Encrypted scanner credentials (ADR 0006)."
     )
     config = models.JSONField(default=dict, blank=True)

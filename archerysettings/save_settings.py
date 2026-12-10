@@ -19,7 +19,6 @@
 import json
 import uuid
 
-from django.core import signing
 
 from archerysettings.models import (ArachniSettingsDb, BurpSettingDb, EmailDb,
                                     NmapVulnersSettingDb, OpenvasSettingDb,
@@ -117,17 +116,12 @@ class SaveSettings:
         openvas_settings.save()
         try:
             with open(self.setting_file, "r+") as f:
-                sig_ov_user = signing.dumps(openvas_user)
-                sig_ov_pass = signing.dumps(openvas_password)
-                sig_ov_host = signing.dumps(openvas_host)
-                sig_ov_port = signing.dumps(openvas_port)
-                sig_ov_enabled = signing.dumps(openvas_enabled)
                 data = json.load(f)
-                data["open_vas_user"] = sig_ov_user
-                data["open_vas_pass"] = sig_ov_pass
-                data["open_vas_host"] = sig_ov_host
-                data["open_vas_port"] = sig_ov_port
-                data["open_vas_enabled"] = sig_ov_enabled
+                # Never write credentials to this JSON file. They live in the
+                # encrypted OpenvasSettingDb row.
+                data["open_vas_host"] = openvas_host
+                data["open_vas_port"] = openvas_port
+                data["open_vas_enabled"] = openvas_enabled
                 f.seek(0)
                 json.dump(data, f, indent=4)
                 f.truncate()

@@ -17,6 +17,8 @@
 from __future__ import unicode_literals
 
 from django.db import models
+
+from common.fields import EncryptedTextField
 from django.utils import timezone
 
 from user_management.models import Organization, UserProfile
@@ -127,7 +129,7 @@ class WebScanResultsDb(models.Model):
 
 class cookie_db(models.Model):
     url = models.TextField(blank=True)
-    cookie = models.TextField(blank=True)
+    cookie = EncryptedTextField(blank=True)
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, default=1)
 
 

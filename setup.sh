@@ -40,6 +40,13 @@ set +a
 echo "[INSTALL] Syncing locked dependencies"
 uv sync --frozen --extra dev
 
+if [ -z "${ARCHERYSEC_SECRETS_KEY:-}" ]; then
+    echo "[INSTALL] Generating a credential encryption key"
+    SECRETS_KEY="$(uv run python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+    printf '\nARCHERYSEC_SECRETS_KEY=%s\n' "$SECRETS_KEY" >> .env
+    export ARCHERYSEC_SECRETS_KEY="$SECRETS_KEY"
+fi
+
 export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-archerysecurity.settings.base}"
 
 echo "[INSTALL] Applying migrations"

@@ -17,6 +17,8 @@
 from __future__ import unicode_literals
 
 from django.db import models
+
+from common.fields import EncryptedTextField
 from django.utils import timezone
 
 from user_management.models import Organization, UserProfile
@@ -25,9 +27,7 @@ from user_management.models import Organization, UserProfile
 class ZapSettingsDb(models.Model):
     setting_id = models.UUIDField(blank=True, null=True)
     zap_url = models.TextField(blank=False, null=False, default="127.0.0.1")
-    zap_api = models.TextField(
-        blank=False, null=False, default="dwed23wdwedwwefw4rwrfw"
-    )
+    zap_api = EncryptedTextField(blank=True, null=True)
     zap_port = models.IntegerField(blank=False, null=False, default=8090)
     enabled = models.BooleanField(blank=False, null=False)
     created_time = models.DateTimeField(
@@ -55,7 +55,7 @@ class ArachniSettingsDb(models.Model):
     arachni_url = models.TextField(blank=True, null=True)
     arachni_port = models.TextField(blank=True, null=True)
     arachni_user = models.TextField(blank=True, null=True)
-    arachni_pass = models.TextField(blank=True, null=True)
+    arachni_pass = EncryptedTextField(blank=True, null=True)
     created_time = models.DateTimeField(auto_now=True, blank=True)
     created_by = models.ForeignKey(
         UserProfile,
@@ -77,7 +77,7 @@ class BurpSettingDb(models.Model):
     setting_id = models.UUIDField(blank=True, null=True)
     burp_url = models.TextField(blank=True, null=True)
     burp_port = models.TextField(blank=True, null=True)
-    burp_api_key = models.TextField(blank=True, null=True)
+    burp_api_key = EncryptedTextField(blank=True, null=True)
     created_time = models.DateTimeField(
         auto_now=True,
         blank=True,
@@ -104,7 +104,7 @@ class OpenvasSettingDb(models.Model):
     port = models.IntegerField(blank=False, null=False, default=9390)
     enabled = models.BooleanField(blank=False, null=False)
     user = models.TextField(blank=True, null=True)
-    password = models.TextField(blank=True, null=True)
+    password = EncryptedTextField(blank=True, null=True)
     created_time = models.DateTimeField(
         auto_now=True,
         blank=True,

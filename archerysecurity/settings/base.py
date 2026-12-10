@@ -324,6 +324,12 @@ DATA_UPLOAD_MAX_NUMBER_FILES = env_int("DATA_UPLOAD_MAX_NUMBER_FILES", 100)
 ARCHERYSEC_MAX_UPLOAD_SIZE = env_int("ARCHERYSEC_MAX_UPLOAD_SIZE", 52428800)
 ARCHERYSEC_ALLOWED_IMAGE_TYPES = ("image/jpeg", "image/png")
 
+# Fernet key(s) for scanner/Jira credentials at rest. The first key encrypts;
+# all keys are tried for decryption to support rotation. Set
+# ARCHERYSEC_SECRETS_KEYS (comma separated) to rotate.
+ARCHERYSEC_SECRETS_KEY = os.getenv("ARCHERYSEC_SECRETS_KEY", "")
+ARCHERYSEC_SECRETS_KEYS = os.getenv("ARCHERYSEC_SECRETS_KEYS", "")
+
 # Outbound HMAC webhooks for imports and finding status changes.
 FINDINGS_WEBHOOKS_ENABLED = env_bool("FINDINGS_WEBHOOKS_ENABLED", True)
 

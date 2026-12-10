@@ -17,6 +17,8 @@
 from __future__ import unicode_literals
 
 from django.db import models
+
+from common.fields import EncryptedTextField
 from django.utils import timezone
 
 from user_management.models import Organization, UserProfile
@@ -25,8 +27,8 @@ from user_management.models import Organization, UserProfile
 class jirasetting(models.Model):
     setting_id = models.UUIDField(blank=True, null=True)
     jira_server = models.TextField(blank=True, null=True)
-    jira_username = models.TextField(blank=True, null=True)
-    jira_password = models.TextField(blank=True, null=True)
+    jira_username = EncryptedTextField(blank=True, null=True)
+    jira_password = EncryptedTextField(blank=True, null=True)
     created_time = models.DateTimeField(
         auto_now=True,
         blank=True,

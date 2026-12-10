@@ -1,6 +1,6 @@
 # ADR 0006: Secrets and API keys
 
-- **Status:** Proposed (implementation in Phase 1)
+- **Status:** Accepted (implemented)
 - **Date:** 2026-12-10
 
 ## Context
@@ -22,6 +22,22 @@ require encryption at rest, hashed keys, scopes, expiry, and rotation.
 - Migrate existing plaintext credentials in a reversible data migration:
   encrypt in place, record a migration marker, and provide a dry-run command.
 - Do not log raw keys or credentials; redact query parameters in request logs.
+
+## Implementation notes (2026-12-10)
+
+- `common/encryption.py` implements Fernet encryption with a `fernet:` marker,
+  backward-compatible plaintext reads, and comma-separated key rotation.
+- `common/fields.EncryptedTextField` transparently encrypts/decrypts
+  `ZapSettingsDb.zap_api`, `ArachniSettingsDb.arachni_pass`,
+  `BurpSettingDb.burp_api_key`, `OpenvasSettingDb.password`,
+  `jirasetting.jira_username/jira_password`, `cookie_db.cookie`, and
+  `ScannerConfig.credentials`.
+- Migration `common/0001_encrypt_existing_credentials` decrypts legacy Django
+  `signing.dumps` Jira values before encrypting them and is reversible.
+- OpenVAS no longer writes credentials to `apidata.json`.
+- API keys are SHA-256 hashed with a display prefix, scopes, expiry, and
+  rotation (`archeryapi/keys.py`); the legacy plaintext column is migrated and
+  blanked.
 
 ## Consequences
 

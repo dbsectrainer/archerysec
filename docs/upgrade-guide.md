@@ -16,6 +16,9 @@ without a database backup.
    the new organization columns default to organization 1 for historical data.
 4. Confirm you have a working `DJANGO_SECRET_KEY`; the old `"SET ME"` default is
    rejected at startup.
+5. Generate and back up `ARCHERYSEC_SECRETS_KEY` (Fernet). The migration
+   encrypts existing scanner, cookie, and Jira credentials with it. Losing the
+   key makes those credentials unrecoverable; plan a rotation window.
 
 ## Required environment changes
 

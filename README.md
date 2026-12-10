@@ -198,6 +198,14 @@ Required outside debug. Generate a long random value and keep it out of Git.
 
 Comma-separated hostnames; wildcards are rejected. Required outside debug.
 
+#### `ARCHERYSEC_SECRETS_KEY`
+
+Fernet key used to encrypt scanner, cookie, and Jira credentials at rest.
+Required when saving credentials. Generate with
+`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
+For rotation, set `ARCHERYSEC_SECRETS_KEYS` with the new key first, then the old
+keys. Back the key up separately from the database.
+
 #### `DJANGO_CORS_ALLOWED_ORIGINS`
 
 Comma-separated origins for browser clients. There is no allow-all mode.

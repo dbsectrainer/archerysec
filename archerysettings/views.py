@@ -197,15 +197,8 @@ class Settings(APIView):
             j_username = jira.jira_username
             password = jira.jira_password
         jira_server = jira_url
-        if j_username is None:
-            jira_username = None
-        else:
-            jira_username = signing.loads(j_username)
-
-        if password is None:
-            jira_password = None
-        else:
-            jira_password = signing.loads(password)
+        jira_username = j_username
+        jira_password = password
 
         zap_enabled = False
         random_port = "8091"
@@ -350,8 +343,6 @@ class Settings(APIView):
 
             try:
                 jira_server = jira_url
-                jira_username = signing.loads(username)
-                jira_password = signing.loads(password)
             except Exception:
                 jira_info = False
 

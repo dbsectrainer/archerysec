@@ -191,12 +191,6 @@ class CloudScanDetails(APIView):
             jira_username = jira.jira_username
             jira_password = jira.jira_password
 
-        if jira_username is not None:
-            jira_username = signing.loads(jira_username)
-
-        if jira_password is not None:
-            jira_password = signing.loads(jira_password)
-
         options = {"server": jira_server}
         try:
             if jira_username is not None and jira_username != "":

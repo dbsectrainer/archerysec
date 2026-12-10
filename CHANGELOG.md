@@ -50,6 +50,10 @@ key with a one-time reveal. See [docs/operations/legacy-backfill.md](docs/operat
 
 ### Security
 
+- Encrypt scanner, ZAP, Burp, OpenVAS, Arachni, cookie, and Jira credentials at
+  rest with Fernet; migrate legacy signed/plaintext values and support key
+  rotation through `ARCHERYSEC_SECRETS_KEY(S)`.
+- Hash API keys at rest with a display prefix, scopes, expiry, and rotation.
 - Fix cross-organization IDOR in `WebScanVulnList` (#676); the scan must now
   belong to the caller's organization and a missing or foreign scan returns 404.
 - Remove the debug toolbar from base settings and middleware; it is available

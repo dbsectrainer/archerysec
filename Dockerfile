@@ -36,6 +36,7 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DJANGO_SETTINGS_MODULE=archerysecurity.settings.production \
+    HOME=/tmp \
     PATH="/app/.venv/bin:$PATH"
 
 RUN apt-get update \
@@ -52,6 +53,11 @@ RUN groupadd --system --gid 9901 archerysec \
 WORKDIR /app
 
 COPY --from=builder --chown=archerysec:archerysec /app /app
+
+# The copied tree sits on a root-owned WORKDIR; make the writable runtime
+# locations (media, collected static, gunicorn temp home) owned by the app user.
+RUN mkdir -p /app/media /app/static /app/nikto_result \
+    && chown -R archerysec:archerysec /app
 
 USER archerysec
 

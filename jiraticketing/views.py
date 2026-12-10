@@ -54,8 +54,8 @@ class JiraSetting(APIView):
         )
         for jira in all_jira_settings:
             jira_server = jira.jira_server
-            jira_username = signing.loads(jira.jira_username)
-            jira_password = signing.loads(jira.jira_password)
+            jira_username = jira.jira_username
+            jira_password = jira.jira_password
 
         return render(
             request,
@@ -80,8 +80,8 @@ class JiraSetting(APIView):
         jira_username = request.POST.get("jira_username")
         jira_password = request.POST.get("jira_password")
 
-        j_username = signing.dumps(jira_username)
-        password = signing.dumps(jira_password)
+        j_username = jira_username
+        password = jira_password
 
         setting_dat = SettingsDb(
             setting_id=setting_id,
@@ -149,12 +149,6 @@ class CreateJiraTicket(APIView):
             jira_username = jira.jira_username
             jira_password = jira.jira_password
 
-        if jira_username is not None:
-            jira_username = signing.loads(jira_username)
-
-        if jira_password is not None:
-            jira_password = signing.loads(jira_password)
-
         options = {"server": jira_server}
         try:
             if jira_username is not None and jira_username != "":
@@ -207,12 +201,6 @@ class CreateJiraTicket(APIView):
             jira_server = jira.jira_server
             jira_username = jira.jira_username
             jira_password = jira.jira_password
-
-        if jira_username is not None:
-            jira_username = signing.loads(jira_username)
-
-        if jira_password is not None:
-            jira_password = signing.loads(jira_password)
 
         options = {"server": jira_server}
         try:
@@ -312,12 +300,6 @@ class LinkJiraTicket(APIView):
             jira_username = jira.jira_username
             jira_password = jira.jira_password
 
-        if jira_username is not None:
-            jira_username = signing.loads(jira_username)
-
-        if jira_password is not None:
-            jira_password = signing.loads(jira_password)
-
         options = {"server": jira_server}
         try:
             if jira_username is not None and jira_username != "":
@@ -370,12 +352,6 @@ class LinkJiraTicket(APIView):
             jira_server = jira.jira_server
             jira_username = jira.jira_username
             jira_password = jira.jira_password
-
-        if jira_username is not None:
-            jira_username = signing.loads(jira_username)
-
-        if jira_password is not None:
-            jira_password = signing.loads(jira_password)
 
         options = {"server": jira_server}
         try:

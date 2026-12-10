@@ -17,9 +17,19 @@ DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
 DB_PASSWORD=<a strong database password>
 DJANGO_ADMIN_EMAIL=you@example.com
 DJANGO_ADMIN_PASSWORD=<at least 12 characters>
+ARCHERYSEC_SECRETS_KEY=<Fernet key>
 ```
 
-Generate a secret with:
+Generate the credential encryption key with:
+
+```bash
+python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+Back up this key separately: without it, stored scanner/Jira credentials cannot
+be decrypted.
+
+Generate the Django secret with:
 
 ```bash
 python3 -c "import secrets; print(secrets.token_urlsafe(64))"
