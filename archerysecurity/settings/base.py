@@ -263,6 +263,7 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_RATES": {
         "v2": os.getenv("V2_RATE_LIMIT", "1000/hour"),
+        "auth": os.getenv("AUTH_RATE_LIMIT", "20/min"),
     },
 }
 

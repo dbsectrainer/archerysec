@@ -77,6 +77,8 @@ key with a one-time reveal. See [docs/operations/legacy-backfill.md](docs/operat
   URLs, pentest, Nikto, compliance, and cloud findings by organization.
 - Validate profile images by decoding content with Pillow and enforce an
   upload size limit instead of trusting file extensions/magic bytes.
+- Rate-limit authentication/recovery endpoints and stop disclosing account
+  existence or password-reset/activation links when e-mail delivery fails.
 - Add two-organization regression tests for scan-result reads and writes.
 
 ### Added

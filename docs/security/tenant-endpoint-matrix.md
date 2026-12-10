@@ -23,6 +23,7 @@ read/delete is asserted not to leak; "gap" is tracked for a later pass.
 | API v2 assets/scans/findings/import jobs | ✅ | ✅ | Foreign detail returns 404; bulk/update scoped |
 | API v2 audit events/webhooks | ✅ | ✅ | Foreign objects invisible |
 | Notifications | ✅ | — | Recipient-scoped, not organization-scoped |
+| Self-service auth/recovery | ✅ | ✅ | User-scoped by design; enumeration, reset-link leakage, and invite email failures are tested; auth endpoints are rate-limited |
 | Settings writes (ZAP/Burp/Jira/OpenVAS) | — | ✅ | Jira write tested; ZAP/Burp/OpenVAS writes are organization-filtered and covered by the settings-read isolation test |
 | User edit/delete | — | ✅ | Foreign user name/password unchanged; delete no-op |
 | Project edit | — | ✅ | Foreign project name unchanged |
@@ -40,5 +41,5 @@ DJANGO_SETTINGS_MODULE=archerysecurity.settings.test \
   uv run python manage.py test tests.test_tenant_isolation
 ```
 
-The suite is part of the full run (202 tests) and executes in CI on SQLite and
+The suite is part of the full run (205 tests) and executes in CI on SQLite and
 PostgreSQL 16.

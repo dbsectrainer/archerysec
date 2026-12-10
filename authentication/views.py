@@ -45,6 +45,7 @@ from stronghold.decorators import public
 from authentication.models import *
 from authentication.serializers import *
 from common.functions import current_epoch, epoch_to_date
+from common.throttles import AuthRateThrottle
 from user_management import permissions
 from user_management.models import *
 
@@ -142,6 +143,7 @@ def loggedin(request):
 
 class ForgotPassword(APIView):
     permission_classes = (AllowAny,)
+    throttle_classes = (AuthRateThrottle,)
 
     def post(self, request):
         serializer = ForgotPassReqSerializer(data=request.data)
@@ -161,16 +163,16 @@ class ForgotPassword(APIView):
             pass_token=tokenInLink, token_time=epoch_to_date(int(time.time()))
         )
 
-        if user_detail != 0:
-            content = {"message": "Password Recovery steps sent to registered email"}
-            return Response(content, status=status.HTTP_200_OK)
-        else:
-            content = {"message": "User details not found"}
-            return Response(content, status=status.HTTP_404_NOT_FOUND)
+        # Never disclose whether an account exists.
+        content = {
+            "message": "If the account exists, password recovery steps will be sent."
+        }
+        return Response(content, status=status.HTTP_200_OK)
 
 
 class ResetPassword(APIView):
     permission_classes = (AllowAny,)
+    throttle_classes = (AuthRateThrottle,)
 
     def post(self, request):
         serializer = ResetPassReqSerializer(data=request.data)
@@ -345,6 +347,7 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
+    throttle_classes = (AuthRateThrottle,)
 
 
 class Logout(APIView):

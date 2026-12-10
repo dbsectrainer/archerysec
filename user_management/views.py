@@ -25,6 +25,7 @@ from django.core.mail import send_mail
 from django.http import HttpResponseRedirect
 from django.shortcuts import HttpResponse, get_object_or_404, render
 from django.urls import reverse
+from django.utils.crypto import get_random_string
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
@@ -33,6 +34,7 @@ from rest_framework.renderers import TemplateHTMLRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from common.throttles import AuthRateThrottle
 from user_management import permissions
 from user_management.models import *
 from user_management.serializers import *
@@ -136,6 +138,7 @@ class InviteUserAPIView(APIView):
         IsAuthenticated,
         permissions.IsAdmin,
     )
+    throttle_classes = (AuthRateThrottle,)
 
     def post(self, request):
         email = request.data.get("email")
@@ -143,7 +146,7 @@ class InviteUserAPIView(APIView):
         name = request.data.get("name")
 
         # Create a new user object with a random password
-        password = UserProfile.objects.make_random_password()
+        password = get_random_string(32)
         user = UserProfile.objects.create_user(
             email=email,
             password=password,
@@ -169,9 +172,12 @@ class InviteUserAPIView(APIView):
         except:
             return Response(
                 {
-                    "message": "Email Configuration not found",
-                    "activation_link": activation_link,
-                }
+                    "message": (
+                        "User invited, but the invitation email could not be sent. "
+                        "Check the e-mail configuration."
+                    )
+                },
+                status=status.HTTP_201_CREATED,
             )
 
     def generate_activation_link(self, request, user):
@@ -183,16 +189,20 @@ class InviteUserAPIView(APIView):
 
 
 class ResetUserPasswordAPIView(APIView):
-    permission_classes = (
-
-    )
+    permission_classes = ()
+    throttle_classes = (AuthRateThrottle,)
 
     def post(self, request):
         email = request.data.get("email")
+        generic = {
+            "message": (
+                "If the account exists, reset instructions will be sent."
+            )
+        }
 
-        user = UserProfile.objects.get(
-            email=email
-        )
+        user = UserProfile.objects.filter(email=email).first()
+        if user is None:
+            return Response(generic, status=status.HTTP_200_OK)
         token = default_token_generator.make_token(user)
         user.pass_token = token
         user.token_time = datetime.now() + timedelta(hours=24)
@@ -200,19 +210,9 @@ class ResetUserPasswordAPIView(APIView):
         activation_link = self.generate_activation_link(request, user)
         try:
             send_invitation_email(user.email, activation_link)
-            return Response(
-                {
-                    "message": "Reset Link will be sent if user exist. Please check your email for reset instructions."
-                },
-                status=status.HTTP_201_CREATED,
-            )
-        except:
-            return Response(
-                {
-                    "message": "Email Configuration not found",
-                    "activation_link": activation_link,
-                }
-            )
+        except Exception:
+            pass
+        return Response(generic, status=status.HTTP_200_OK)
 
     def generate_activation_link(self, request, user):
         uid = urlsafe_base64_encode(force_bytes(user.uu_id))
@@ -224,6 +224,7 @@ class ResetUserPasswordAPIView(APIView):
 
 class UserActivateAPIView(APIView):
     permission_classes = ()
+    throttle_classes = (AuthRateThrottle,)
 
     def post(self, request, uid, token):
         # Decode user ID from the URL
@@ -264,6 +265,7 @@ class UserActivateAPIView(APIView):
 
 class UserPasswordResetAPIView(APIView):
     permission_classes = ()
+    throttle_classes = (AuthRateThrottle,)
 
     def post(self, request, uid, token):
         # Decode user ID from the URL
