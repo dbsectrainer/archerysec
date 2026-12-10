@@ -272,19 +272,21 @@ class DockleVulnDelete(APIView):
         )
 
         total_vul = len(all_dockle_data)
-        total_high = len(all_dockle_data.filter(Severity="High"))
-        total_medium = len(all_dockle_data.filter(Severity="Medium"))
-        total_low = len(all_dockle_data.filter(Severity="Low"))
         total_duplicate = len(all_dockle_data.filter(vuln_duplicate="Yes"))
+        total_fatal = len(all_dockle_data.filter(level="FATAL"))
+        total_warn = len(all_dockle_data.filter(level="WARN"))
+        total_info = len(all_dockle_data.filter(level="INFO"))
+        total_pass = len(all_dockle_data.filter(level="PASS"))
 
         DockleScanDb.objects.filter(
             scan_id=scan_id, organization=request.user.organization
         ).update(
             total_vuln=total_vul,
-            high_vul=total_high,
-            medium_vul=total_medium,
-            low_vul=total_low,
             total_dup=total_duplicate,
+            dockle_fatal=total_fatal,
+            dockle_warn=total_warn,
+            dockle_info=total_info,
+            dockle_pass=total_pass,
         )
 
         return HttpResponseRedirect(

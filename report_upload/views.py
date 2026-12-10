@@ -65,13 +65,17 @@ class Upload(APIView):
     def post(self, request):
         all_project = ProjectDb.objects.filter(organization=request.user.organization)
         project_uu_id = request.POST.get("project_id")
-        project_id = (
+        project = (
             ProjectDb.objects.filter(
                 uu_id=project_uu_id, organization=request.user.organization
             )
             .values("id")
-            .get()["id"]
+            .first()
         )
+        if project is None:
+            messages.error(request, "Project not found in your organization")
+            return HttpResponseRedirect(reverse("report_upload:upload"))
+        project_id = project["id"]
         scanner = request.POST.get("scanner")
         file = request.FILES["file"]
         target = request.POST.get("target")

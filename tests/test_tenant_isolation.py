@@ -17,6 +17,7 @@ from notifications.signals import notify
 
 from archerysettings.models import (BurpSettingDb, OpenvasSettingDb,
                                     ZapSettingsDb)
+from archeryapi.models import OrgAPIKey
 from cloudscanners.models import CloudScansDb, CloudScansResultsDb
 from compliance.models import (DockleScanDb, DockleScanResultsDb, InspecScanDb,
                                InspecScanResultsDb)
@@ -231,6 +232,11 @@ class TenantIsolationTest(TestCase):
             organization=cls.org_a,
         )
 
+        cls.api_key = OrgAPIKey.objects.create(
+            api_key="tenant-a-plaintext-key",
+            name="tenant-a-key",
+            organization=cls.org_a,
+        )
         cls.jira_settings = jirasetting.objects.create(
             organization=cls.org_a,
             jira_server="https://tenant-a.atlassian.net",
@@ -604,6 +610,140 @@ class TenantIsolationTest(TestCase):
         )
 
     # -- own data remains visible ---------------------------------------
+    def test_cannot_mark_foreign_web_or_static_or_cloud_vulnerability(self):
+        cases = [
+            ("/webscanners/vuln_mark/", self.web_vuln_id, self.web_scan_id),
+            ("/staticscanners/vuln_mark/", self.sast_vuln_id, self.sast_scan_id),
+            ("/cloudscanners/vuln_mark/", self.cloud_vuln_id, self.cloud_scan_id),
+        ]
+        for url, vuln_id, scan_id in cases:
+            self.client_b.post(
+                url,
+                {
+                    "vuln_id": str(vuln_id),
+                    "scan_id": str(scan_id),
+                    "false": "Yes",
+                    "status": "Closed",
+                    "vuln_name": SECRET,
+                    "note": "foreign",
+                },
+            )
+            if url.startswith("/webscanners"):
+                row = WebScanResultsDb.objects.get(vuln_id=vuln_id)
+            elif url.startswith("/staticscanners"):
+                row = StaticScanResultsDb.objects.get(vuln_id=vuln_id)
+            else:
+                row = CloudScansResultsDb.objects.get(vuln_id=vuln_id)
+            self.assertNotEqual(row.vuln_status, "Closed")
+
+    def test_cannot_delete_foreign_vulnerability_rows(self):
+        self.client_b.post(
+            "/staticscanners/vuln_delete/",
+            {"vuln_id": str(self.sast_vuln_id), "scan_id": str(self.sast_scan_id)},
+        )
+        self.client_b.post(
+            "/cloudscanners/vuln_delete/",
+            {"vuln_id": str(self.cloud_vuln_id), "scan_id": str(self.cloud_scan_id)},
+        )
+        self.client_b.post(
+            "/inspec/inspec_del_vuln/",
+            {"del_vuln": str(self.inspec_vuln_id), "scan_id": str(self.inspec_scan_id)},
+        )
+        self.client_b.post(
+            "/dockle/dockle_del_vuln/",
+            {"del_vuln": str(self.dockle_vuln_id), "scan_id": str(self.dockle_scan_id)},
+        )
+        self.client_b.post(
+            "/pentest/del_vuln/",
+            {
+                "vuln_id": str(self.pentest_vuln_id),
+                "scan_id": str(self.pentest_scan_id),
+                "project_id": str(self.project_a.uu_id),
+            },
+        )
+        self.assertTrue(
+            StaticScanResultsDb.objects.filter(vuln_id=self.sast_vuln_id).exists()
+        )
+        self.assertTrue(
+            CloudScansResultsDb.objects.filter(vuln_id=self.cloud_vuln_id).exists()
+        )
+        self.assertTrue(
+            InspecScanResultsDb.objects.filter(vuln_id=self.inspec_vuln_id).exists()
+        )
+        self.assertTrue(
+            DockleScanResultsDb.objects.filter(vuln_id=self.dockle_vuln_id).exists()
+        )
+        self.assertTrue(
+            PentestScanResultsDb.objects.filter(vuln_id=self.pentest_vuln_id).exists()
+        )
+
+    def test_cannot_delete_foreign_tool_scans(self):
+        self.client_b.post("/tools/nikto_scan_del/", {"scan_id": str(self.nikto_scan_id)})
+        self.client_b.post("/tools/nmap_scan_del/", {"ip_address": "10.0.0.1"})
+        self.assertTrue(NiktoResultDb.objects.filter(scan_id=self.nikto_scan_id).exists())
+        self.assertTrue(NmapResultDb.objects.filter(scan_id=self.nmap_scan_id).exists())
+
+    def test_api_v1_network_detail_is_scoped(self):
+        response = self.client_b.get(f"/api/v1/network-scans/{self.net_scan_id}/")
+        self.assert_tenant_a_not_exposed(response)
+
+    def test_cannot_delete_foreign_api_key(self):
+        self.client_b.post(
+            "/api/access-key-delete/", {"uu_id": str(self.api_key.uu_id)}
+        )
+        self.assertTrue(OrgAPIKey.objects.filter(pk=self.api_key.pk).exists())
+
+    def test_cannot_upload_a_report_to_a_foreign_project(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        upload = SimpleUploadedFile(
+            "report.json", b'{"results": []}', content_type="application/json"
+        )
+        response = self.client_b.post(
+            "/report-upload/upload/",
+            {
+                "project_id": str(self.project_a.uu_id),
+                "scanner": "banditscan",
+                "target": "http://b.example",
+                "file": upload,
+            },
+        )
+        self.assertNotEqual(response.status_code, 500)
+        self.assertFalse(StaticScansDb.objects.filter(organization=self.org_b).exists())
+
+    def test_cannot_edit_or_delete_foreign_user(self):
+        target = UserProfile.objects.get(email="admin-a@example.com")
+        self.client_b.post(
+            f"/users/edit_user/{target.uu_id}/",
+            {
+                "email": target.email,
+                "password": "Hijacked!2345",
+                "name": "HIJACKED",
+                "image": "",
+                "role": target.role_id,
+            },
+        )
+        target.refresh_from_db()
+        self.assertEqual(target.name, "Admin A")
+        self.client_b.post("/users/list_user/", {"user_id": str(target.uu_id)})
+        self.assertTrue(UserProfile.objects.filter(pk=target.pk).exists())
+
+    def test_cannot_edit_foreign_project(self):
+        response = self.client_b.post(
+            "/projects/project_edit/",
+            {
+                "project_id": str(self.project_a.uu_id),
+                "projectname": "HIJACKED",
+                "projectstart": "",
+                "projectend": "",
+                "projectowner": "",
+                "project_disc": "",
+            },
+        )
+        self.assertNotEqual(response.status_code, 500)
+        self.project_a.refresh_from_db()
+        self.assertEqual(self.project_a.project_name, "project-a")
+
     def test_own_web_vulnerability_is_visible(self):
         client_a = Client()
         assert client_a.login(username="admin-a@example.com", password=PASSWORD)

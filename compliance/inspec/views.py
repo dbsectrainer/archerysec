@@ -282,19 +282,25 @@ class InspecVulnDelete(APIView):
         )
 
         total_vul = len(all_inspec_data)
-        total_high = len(all_inspec_data.filter(Severity="High"))
-        total_medium = len(all_inspec_data.filter(Severity="Medium"))
-        total_low = len(all_inspec_data.filter(Severity="Low"))
         total_duplicate = len(all_inspec_data.filter(vuln_duplicate="Yes"))
+        total_failed = len(
+            all_inspec_data.filter(controls_results_status="failed")
+        )
+        total_passed = len(
+            all_inspec_data.filter(controls_results_status="passed")
+        )
+        total_skipped = len(
+            all_inspec_data.filter(controls_results_status="skipped")
+        )
 
         InspecScanDb.objects.filter(
             scan_id=scan_id, organization=request.user.organization
         ).update(
             total_vuln=total_vul,
-            high_vul=total_high,
-            medium_vul=total_medium,
-            SEVERITY_LOW=total_low,
             total_dup=total_duplicate,
+            inspec_failed=total_failed,
+            inspec_passed=total_passed,
+            inspec_skipped=total_skipped,
         )
 
         return HttpResponseRedirect(

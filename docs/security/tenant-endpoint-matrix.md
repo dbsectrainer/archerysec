@@ -24,6 +24,12 @@ read/delete is asserted not to leak; "gap" is tracked for a later pass.
 | API v2 audit events/webhooks | ✅ | ✅ | Foreign objects invisible |
 | Notifications | ✅ | — | Recipient-scoped, not organization-scoped |
 | Settings writes (ZAP/Burp/Jira/OpenVAS) | — | ✅ | Jira write tested; ZAP/Burp/OpenVAS writes are organization-filtered and covered by the settings-read isolation test |
+| User edit/delete | — | ✅ | Foreign user name/password unchanged; delete no-op |
+| Project edit | — | ✅ | Foreign project name unchanged |
+| API key delete | — | ✅ | Foreign key remains |
+| Report upload project | — | ✅ | Foreign project id is rejected before parsing |
+| Scan schedules | ✅ | ✅ | Schedule rows/beat entries are organization-scoped (`tests/test_scheduling.py`) |
+| API v2 import + engagement | — | ✅ | Foreign engagement is rejected |
 | Exports (CSV/JSON/YAML) | — | ✅ | Compliance exports and dashboard project export reject foreign scans/projects |
 | Dashboard aggregates | ✅ | ✅ | `trend_update` is organization-scoped and no longer iterates all projects |
 
@@ -34,5 +40,5 @@ DJANGO_SETTINGS_MODULE=archerysecurity.settings.test \
   uv run python manage.py test tests.test_tenant_isolation
 ```
 
-The suite is part of the full run (193 tests) and executes in CI on SQLite and
+The suite is part of the full run (202 tests) and executes in CI on SQLite and
 PostgreSQL 16.

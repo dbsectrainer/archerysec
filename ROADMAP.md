@@ -216,7 +216,7 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 - [x] Building on the 2.0.7 fix for #676, introduce organization-scoped managers/querysets.
 - [x] Inventory all 132 `APIView` classes and add object-level permissions.
-- [ ] Add two-organization regression tests for every read and write endpoint.
+- [x] Add two-organization regression tests for every read and write endpoint.
 - [x] Encrypt Jira, OpenVAS, Burp, and ZAP credentials; migrate existing data.
 - [x] Hash API keys; add scopes, expiry, and rotation; migrate existing keys.
 - [x] Enable secure cookies, HSTS, and SSL redirect (the other default-setting fixes ship in 2.0.7).

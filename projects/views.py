@@ -49,7 +49,7 @@ def project_edit(request):
         project_id = request.GET["project_id"]
 
         project_dat = ProjectDb.objects.filter(
-            project_id=project_id,
+            uu_id=project_id,
             organization=request.user.organization,
         )
 
@@ -62,7 +62,7 @@ def project_edit(request):
         project_disc = request.POST.get("project_disc")
 
         ProjectDb.objects.filter(
-            project_id=project_id, organization=request.user.organization
+            uu_id=project_id, organization=request.user.organization
         ).update(
             project_name=project_name,
             project_start=project_date,
@@ -71,7 +71,7 @@ def project_edit(request):
             project_disc=project_disc,
         )
         return HttpResponseRedirect(
-            reverse("projects:projects") + "?proj_id=%s" % project_id
+            reverse("dashboard:project_dashboard") + "?proj_id=%s" % project_id
         )
     return render(request, "projects/project_edit.html", {"project_dat": project_dat})
 
