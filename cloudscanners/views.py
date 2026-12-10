@@ -42,7 +42,7 @@ class CloudScanList(APIView):
 
     def get(self, request):
         scan_list = CloudScansDb.objects.filter(organization=request.user.organization)
-        all_notify = Notification.objects.unread()
+        all_notify = request.user.notifications.unread()
 
         if request.path[:4] == "/api":
             serialized_data = CloudScanDbSerializer(scan_list, many=True)
@@ -65,7 +65,6 @@ class CloudScanVulnInfo(APIView):
             jira_url = d.jira_server
 
         # all_notify =
-        Notification.objects.unread()
         if uu_id is None:
             scan_id = request.GET["scan_id"]
             scan_name = request.GET["scan_name"]
@@ -182,7 +181,9 @@ class CloudScanDetails(APIView):
         jira_password = None
         jira_projects = None
         vuln_id = request.GET["vuln_id"]
-        jira_setting = jirasetting.objects.filter()
+        jira_setting = jirasetting.objects.filter(
+            organization=request.user.organization
+        )
         # user = request.user
 
         for jira in jira_setting:

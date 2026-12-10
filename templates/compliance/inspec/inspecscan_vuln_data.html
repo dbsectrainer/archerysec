@@ -1,4 +1,4 @@
-{% extends 'base/tablehead.html' %}
+{% extends 'base/site_base.html' %}
 {% block body %}
 
 {#<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>#}
@@ -18,7 +18,7 @@
             $.ajax({
                 type:'POST',
                 <!--contentType: 'application/json; charset=utf-8',-->
-                url:'{% url 'inspec:inspec_del_vul' %}',
+                url:'{% url 'inspec:inspec_del_vuln' %}',
                 data:{
                    del_vuln: json_scanid,
                    scan_id: $('input[name=scan_id]').val(),
@@ -98,7 +98,7 @@
                                 <td>{{data.vuln_status}}</td>
                                 <td>
                                     <div>
-                                        <form action="{% url 'inspec:inspec_del_vul' %}" method="POST"
+                                        <form action="{% url 'inspec:inspec_del_vuln' %}" method="POST"
                                               class="form-horizontal">
                                             {% csrf_token %}
                                             <input type="hidden" name="del_vuln" value="{{data.vuln_id}}">

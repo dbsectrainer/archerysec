@@ -33,16 +33,10 @@
                         <input
                           name="nv_enabled"
                           id="nv_enabled"
-                          {%
-                          if
-                          nv_enabled=""
-                          ="True"
-                          %}
+                          {% if nv_enabled == "True" %}
                           value="on"
                           checked="checked"
-                          {%
-                          endif
-                          %}
+                          {% endif %}
                           type="checkbox"
                         /><span></span>
                       </label>
@@ -61,16 +55,10 @@
                             <input
                               name="nv_version"
                               id="nv_version"
-                              {%
-                              if
-                              nv_version=""
-                              ="True"
-                              %}
+                              {% if nv_version == "True" %}
                               value="on"
                               checked="checked"
-                              {%
-                              endif
-                              %}
+                              {% endif %}
                               type="checkbox"
                             /><span></span>
                           </label>
@@ -91,16 +79,10 @@
                             <input
                               name="nv_online"
                               id="nv_online"
-                              {%
-                              if
-                              nv_online=""
-                              ="True"
-                              %}
+                              {% if nv_online == "True" %}
                               value="on"
                               checked="checked"
-                              {%
-                              endif
-                              %}
+                              {% endif %}
                               type="checkbox"
                             /><span></span>
                           </label>
@@ -122,85 +104,49 @@
                         >
                           <option
                             value="0"
-                            {%
-                            if
-                            nv_timing=""
-                            ="0"
-                            %}
+                            {% if nv_timing == "0" %}
                             selected="selected"
-                            {%
-                            endif
-                            %}
+                            {% endif %}
                           >
                             0
                           </option>
                           <option
                             value="1"
-                            {%
-                            if
-                            nv_timing=""
-                            ="1"
-                            %}
+                            {% if nv_timing == "1" %}
                             selected="selected"
-                            {%
-                            endif
-                            %}
+                            {% endif %}
                           >
                             1
                           </option>
                           <option
                             value="2"
-                            {%
-                            if
-                            nv_timing=""
-                            ="2"
-                            %}
+                            {% if nv_timing == "2" %}
                             selected="selected"
-                            {%
-                            endif
-                            %}
+                            {% endif %}
                           >
                             2
                           </option>
                           <option
                             value="3"
-                            {%
-                            if
-                            nv_timing=""
-                            ="3"
-                            %}
+                            {% if nv_timing == "3" %}
                             selected="selected"
-                            {%
-                            endif
-                            %}
+                            {% endif %}
                           >
                             3
                           </option>
                           <option
                             value="4"
-                            {%
-                            if
-                            nv_timing=""
-                            ="4"
-                            %}
+                            {% if nv_timing == "4" %}
                             selected="selected"
-                            {%
-                            endif
-                            %}
+                            {% endif %}
                           >
                             4
                           </option>
                           <option
                             value="5"
-                            {%
-                            if
-                            nv_timing=""
-                            ="5"
-                            %}
+                            {% if nv_timing == "5" %}
                             selected="selected"
-                            {%
-                            endif
-                            %}
+                            {% endif %}
                           >
                             5
                           </option>

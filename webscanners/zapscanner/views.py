@@ -52,7 +52,7 @@ scan_name = None
 
 def email_notify(user, subject, message):
     global to_mail
-    all_email = EmailDb.objects.all()
+    all_email = EmailDb.objects.filter(organization=user.organization)
     for email in all_email:
         to_mail = email.recipient_list
 
@@ -65,9 +65,14 @@ def email_notify(user, subject, message):
         notify.send(user, recipient=user, verb="Email Settings Not Configured")
 
 
-def email_sch_notify(subject, message):
+def email_sch_notify(subject, message, request=None):
     global to_mail
     all_email = EmailDb.objects.all()
+    if request is not None and getattr(request, "user", None) is not None:
+        try:
+            all_email = all_email.filter(organization=request.user.organization)
+        except Exception:
+            pass
     for email in all_email:
         to_mail = email.recipient_list
 
@@ -195,7 +200,7 @@ def launch_zap_scan(target_url, project_id, rescan_id, rescan, scan_id, user, re
         "Medium: %s <br>Low %s"
         % (target_url, total_vuln, total_high, total_medium, total_low)
     )
-    email_sch_notify(subject=subject, message=message)
+    email_sch_notify(subject=subject, message=message, request=request)
 
 
 def launch_schudle_zap_scan(
@@ -219,7 +224,7 @@ def launch_schudle_zap_scan(
         subject = "ZAP Connection Not Found"
         message = "ZAP Scanner failed due to setting not found "
 
-        email_sch_notify(subject=subject, message=message)
+        email_sch_notify(subject=subject, message=message, request=request)
         print("ZAP Connection Not Found")
         return HttpResponseRedirect(reverse("webscanners:index"))
 
@@ -294,7 +299,7 @@ def launch_schudle_zap_scan(
         % (target_url, total_vuln, total_high, total_medium, total_low)
     )
 
-    email_sch_notify(subject=subject, message=message)
+    email_sch_notify(subject=subject, message=message, request=request)
 
 
 class ZapScan(APIView):
@@ -368,7 +373,9 @@ class ZapSetting(APIView):
         zap_ports = None
         zap_enabled = False
 
-        all_zap = ZapSettingsDb.objects.filter()
+        all_zap = ZapSettingsDb.objects.filter(
+            organization=request.user.organization
+        )
         for zap in all_zap:
             zap_api_key = zap.zap_api
             zap_hosts = zap.zap_url
@@ -413,10 +420,14 @@ class ZapSettingUpdate(APIView):
         port = "NA"
         apikey = "NA"
 
-        all_zap = ZapSettingsDb.objects.filter()
+        all_zap = ZapSettingsDb.objects.filter(
+            organization=request.user.organization
+        )
         all_zap.delete()
 
-        all_zap_data = SettingsDb.objects.filter(setting_scanner="Zap")
+        all_zap_data = SettingsDb.objects.filter(
+            setting_scanner="Zap", organization=request.user.organization
+        )
         all_zap_data.delete()
 
         if request.POST.get("zap_enabled") == "on":
@@ -455,6 +466,7 @@ class ZapSettingUpdate(APIView):
         save_zap_data = SettingsDb(
             setting_id=setting_id,
             setting_scanner="Zap",
+            organization=request.user.organization,
         )
         save_zap_data.save()
 
@@ -464,6 +476,7 @@ class ZapSettingUpdate(APIView):
             zap_port=port,
             zap_api=apikey,
             enabled=zap_enabled,
+            organization=request.user.organization,
         )
         save_data.save()
 
@@ -476,7 +489,9 @@ class ZapSettingUpdate(APIView):
         target_url = "https://archerysec.com"
         zap_info = ""
 
-        all_zap = ZapSettingsDb.objects.filter()
+        all_zap = ZapSettingsDb.objects.filter(
+            organization=request.user.organization
+        )
         for zap in all_zap:
             zap_enabled = zap.enabled
 
@@ -509,16 +524,18 @@ class ZapSettingUpdate(APIView):
                 )
                 zap_connect.spider.scan(url=target_url)
                 zap_info = True
-                SettingsDb.objects.filter(setting_id=setting_id).update(
-                    setting_status=zap_info
-                )
+                SettingsDb.objects.filter(
+                    setting_id=setting_id,
+                    organization=request.user.organization,
+                ).update(setting_status=zap_info)
                 if request.path[:4] == "/api":
                     return Response({"message": "OWASP ZAP scanner updated!!!"})
             except:
                 zap_info = False
-                SettingsDb.objects.filter(setting_id=setting_id).update(
-                    setting_status=zap_info
-                )
+                SettingsDb.objects.filter(
+                    setting_id=setting_id,
+                    organization=request.user.organization,
+                ).update(setting_status=zap_info)
                 if request.path[:4] == "/api":
                     return Response({"message": "Not updated, Something Wrong !!!"})
 

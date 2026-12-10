@@ -121,7 +121,7 @@ class Settings(APIView):
     permission_classes = (IsAuthenticated, permissions.IsAdmin)
 
     def get(self, request):
-        all_notify = Notification.objects.unread()
+        all_notify = request.user.notifications.unread()
 
         all_settings_data = SettingsDb.objects.filter(
             organization=request.user.organization
@@ -134,7 +134,7 @@ class Settings(APIView):
         )
 
     def post(self, request):
-        all_notify = Notification.objects.unread()
+        all_notify = request.user.notifications.unread()
 
         jira_url = None
         j_username = None

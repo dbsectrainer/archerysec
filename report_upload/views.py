@@ -249,7 +249,9 @@ class Upload(APIView):
             return HttpResponseRedirect(reverse(returnpage))
 
         except Exception as e:
-            print(e)
+            import traceback
+
+            traceback.print_exc()
             messages.error(request, "File Not Supported")
             return render(
                 request, "report_upload/upload.html", {"all_project": all_project}

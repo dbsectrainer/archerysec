@@ -65,7 +65,9 @@ class BurpSetting(APIView):
         burp_port = ""
         burp_api_key = ""
 
-        all_burp_setting = BurpSettingDb.objects.all()
+        all_burp_setting = BurpSettingDb.objects.filter(
+            organization=request.user.organization
+        )
 
         for data in all_burp_setting:
             burp_url = data.burp_url
@@ -129,12 +131,14 @@ class BurpSetting(APIView):
             burp_url=burphost,
             burp_port=burport,
             burp_api_key=burpapikey,
+            organization=request.user.organization,
         )
         save_burp_settings.save()
 
         setting_dat = SettingsDb(
             setting_id=setting_id,
             setting_scanner="Burp",
+            organization=request.user.organization,
         )
         setting_dat.save()
 
@@ -175,13 +179,15 @@ class BurpSetting(APIView):
             )
             data_dump.save()
 
-            SettingsDb.objects.filter(setting_id=setting_id).update(setting_status=True)
+            SettingsDb.objects.filter(
+                setting_id=setting_id, organization=request.user.organization
+            ).update(setting_status=True)
 
         except Exception as e:
             print(e)
-            SettingsDb.objects.filter(setting_id=setting_id).update(
-                setting_status=False
-            )
+            SettingsDb.objects.filter(
+                setting_id=setting_id, organization=request.user.organization
+            ).update(setting_status=False)
             notify.send(user, recipient=user, verb="Burp Connection Not Found")
 
             if request.path[:4] == "/api":
@@ -214,7 +220,11 @@ class BurpScanLaunch(APIView):
             target_url = request.POST.get("url")
             project_uu_id = request.POST.get("project_id")
         project_id = (
-            ProjectDb.objects.filter(uu_id=project_uu_id).values("id").get()["id"]
+            ProjectDb.objects.filter(
+                uu_id=project_uu_id, organization=request.user.organization
+            )
+            .values("id")
+            .get()["id"]
         )
         target__split = target_url.split(",")
         split_length = target__split.__len__()

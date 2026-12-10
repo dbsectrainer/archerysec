@@ -23,3 +23,16 @@ htmlcov
 .coverage
 openvas_lib-master
 server.log.1
+
+# Local development environments and generated artifacts
+.venv/
+.venv-*/
+.env
+.test-media/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+coverage.xml

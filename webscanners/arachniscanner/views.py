@@ -55,7 +55,9 @@ def launch_arachni_scan(target, project_id, rescan_id, rescan, scan_id, user):
     arachni_ports = None
     arachni_user = ""
     arachni_pass = ""
-    all_arachni = ArachniSettingsDb.objects.filter()
+    all_arachni = ArachniSettingsDb.objects.filter(
+        organization=user.organization
+    )
     for arachni in all_arachni:
         arachni_hosts = arachni.arachni_url
         arachni_ports = arachni.arachni_port
@@ -159,6 +161,7 @@ def launch_arachni_scan(target, project_id, rescan_id, rescan, scan_id, user):
             scan_id=scan_id,
             date_time=date_time,
             scanner="Arachni",
+            organization=request.user.organization,
         )
 
         save_all_scan.save()
@@ -188,9 +191,11 @@ def launch_arachni_scan(target, project_id, rescan_id, rescan, scan_id, user):
                 * 100
                 / scan_sum["statistics"]["browser_cluster"]["total_job_time"]
             )
-        WebScansDb.objects.filter(scan_id=scan_id, scanner="Arachni").update(
-            scan_status=int(status)
-        )
+        WebScansDb.objects.filter(
+            scan_id=scan_id,
+            scanner="Arachni",
+            organization=user.organization,
+        ).update(scan_status=int(status))
         scan_sum = arachni.scan_summary(id=scan_run_id).data
         for key, value in scan_sum.items():
             if key == "status":
@@ -205,9 +210,11 @@ def launch_arachni_scan(target, project_id, rescan_id, rescan, scan_id, user):
             root=root_xml,
             target_url=target,
         )
-        WebScansDb.objects.filter(scan_id=scan_id, scanner="Arachni").update(
-            scan_status="100"
-        )
+        WebScansDb.objects.filter(
+            scan_id=scan_id,
+            scanner="Arachni",
+            organization=user.organization,
+        ).update(scan_status="100")
         print("Data uploaded !!!!")
 
     notify.send(user, recipient=user, verb="Arachni Scan Completed on URL %s" % target)
@@ -238,7 +245,11 @@ class ArachniScan(APIView):
             target_url = request.POST.get("scan_url")
             project_uu_id = request.POST.get("project_id")
         project_id = (
-            ProjectDb.objects.filter(uu_id=project_uu_id).values("id").get()["id"]
+            ProjectDb.objects.filter(
+                uu_id=project_uu_id, organization=request.user.organization
+            )
+            .values("id")
+            .get()["id"]
         )
         rescan_id = None
         rescan = "No"
@@ -274,7 +285,9 @@ class ArachniSetting(APIView):
         arachni_user = None
         arachni_pass = None
 
-        all_arachni = ArachniSettingsDb.objects.filter()
+        all_arachni = ArachniSettingsDb.objects.filter(
+            organization=request.user.organization
+        )
         for arachni in all_arachni:
             # global arachni_api_key, arachni_hosts, arachni_ports
             arachni_hosts = arachni.arachni_url
@@ -352,6 +365,7 @@ class ArachniSettingUpdate(APIView):
         setting_dat = SettingsDb(
             setting_id=setting_id,
             setting_scanner="Arachni",
+            organization=request.user.organization,
         )
         setting_dat.save()
 
@@ -361,6 +375,7 @@ class ArachniSettingUpdate(APIView):
             arachni_user=user,
             arachni_pass=password,
             setting_id=setting_id,
+            organization=request.user.organization,
         )
         save_data.save()
 
@@ -380,14 +395,14 @@ class ArachniSettingUpdate(APIView):
                 if key == "id":
                     scan_run_id = value
             arachni_info = True
-            SettingsDb.objects.filter(setting_id=setting_id).update(
-                setting_status=arachni_info
-            )
+            SettingsDb.objects.filter(
+                setting_id=setting_id, organization=request.user.organization
+            ).update(setting_status=arachni_info)
         except Exception:
             arachni_info = False
-            SettingsDb.objects.filter(setting_id=setting_id).update(
-                setting_status=arachni_info
-            )
+            SettingsDb.objects.filter(
+                setting_id=setting_id, organization=request.user.organization
+            ).update(setting_status=arachni_info)
 
         if request.path[:4] == "/api":
             return Response({"message": "Arachani scanner updated!!!"})

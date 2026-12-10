@@ -78,7 +78,7 @@ banner = ""
 
 def email_notify(user, subject, message):
     to_mail = ""
-    all_email = EmailDb.objects.all()
+    all_email = EmailDb.objects.filter(organization=user.organization)
     for email in all_email:
         to_mail = email.recipient_list
 
@@ -124,6 +124,7 @@ def openvas_scanner(scan_ip, project_id, sel_profile, user, request):
         date_time=date_time,
         scan_status=0.0,
         scanner="Openvas",
+        organization=request.user.organization,
     )
     save_all.save()
     openvas.scan_status(scanner=scanner, scan_id=scan_id)
@@ -132,7 +133,9 @@ def openvas_scanner(scan_ip, project_id, sel_profile, user, request):
 
     notify.send(user, recipient=user, verb="OpenVAS Scan Completed")
 
-    all_openvas = NetworkScanDb.objects.filter()
+    all_openvas = NetworkScanDb.objects.filter(
+        organization=request.user.organization
+    )
     all_vuln = ""
     total_high = ""
     total_medium = ""
@@ -221,7 +224,7 @@ class NetworkScan(APIView):
         all_scans = NetworkScanDb.objects.filter(organization=request.user.organization)
         all_proj = ProjectDb.objects.filter(organization=request.user.organization)
 
-        all_notify = Notification.objects.unread()
+        all_notify = request.user.notifications.unread()
 
         return render(
             request,
@@ -549,7 +552,7 @@ class NetworkScanList(APIView):
 
     def get(self, request):
         scan_list = NetworkScanDb.objects.filter(organization=request.user.organization)
-        all_notify = Notification.objects.unread()
+        all_notify = request.user.notifications.unread()
         if request.path[:4] == "/api":
             serialized_data = NetworkScanDbSerializer(scan_list, many=True)
             return Response(serialized_data.data)
@@ -800,13 +803,14 @@ class NetworkScanVulnDelete(APIView):
         total_low = len(all_vuln.filter(severity="Low"))
         # total_info = len(all_vuln.filter(severity="Information"))
 
-        NetworkScanDb.objects.filter(scan_id=scan_id).update(
+        NetworkScanDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        ).update(
             total_vul=total_vul,
             critical_vul=total_critical,
             high_vul=total_high,
             medium_vul=total_medium,
             low_vul=total_low,
-            organization=request.user.organization
             # info_vul=total_info,
         )
         return HttpResponseRedirect(reverse("networkscanners:list_scans"))

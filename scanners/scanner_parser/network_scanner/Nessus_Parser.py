@@ -83,6 +83,7 @@ def updated_nessus_parser(root, project_id, scan_id, request):
                         project_id=project_id,
                         scan_status=scan_status,
                         scanner="Nessus",
+                        organization=request.user.organization,
                     )
                     scan_dump.save()
                     for ReportItem in reportHost.iter("ReportItem"):

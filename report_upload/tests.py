@@ -343,7 +343,7 @@ class UploadTest(TestCase):
     def test_upload_bandit_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "bandit_scan"
+        scanner = "banditscan"
         error_message = "Bandit Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -354,7 +354,7 @@ class UploadTest(TestCase):
     def test_upload_clair_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Clair/clair_output.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "clair_scan"
+        scanner = "clair"
         error_message = "Clair Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -365,7 +365,7 @@ class UploadTest(TestCase):
     def test_upload_trivy_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Trivy/trivy-all.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "trivy_scan"
+        scanner = "trivy"
         error_message = "Trivy Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -376,7 +376,7 @@ class UploadTest(TestCase):
     def test_upload_npmaudit_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Npmaudit/npm_audit_report.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "npmaudit_scan"
+        scanner = "npmaudit"
         error_message = "npm-audit Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -387,7 +387,7 @@ class UploadTest(TestCase):
     def test_upload_nodejsscan_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Nodejsscan/nodejsscan_report.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "nodejsscan_scan"
+        scanner = "nodejsscan"
         error_message = "Nodejs Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -398,7 +398,7 @@ class UploadTest(TestCase):
     def test_upload_semgrepscan_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Semgrep/semgrep-WebGoat.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "semgrepscan_scan"
+        scanner = "semgrepscan"
         error_message = "Semgrep Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -409,7 +409,7 @@ class UploadTest(TestCase):
     def test_upload_tfsec_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/tfsec/tfsec_report.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "tfsec_scan"
+        scanner = "tfsec"
         error_message = "tfsec Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -420,7 +420,7 @@ class UploadTest(TestCase):
     def test_upload_whitesource_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Whitesource/whitesource-report.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "whitesource_scan"
+        scanner = "whitesource"
         error_message = "Whitesource Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -453,7 +453,7 @@ class UploadTest(TestCase):
     def test_upload_gitlabsast_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Gitlab/gl-sast-report.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "gitlabsast_scan"
+        scanner = "gitlabsast"
         error_message = "Gitlab SAST Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -464,7 +464,7 @@ class UploadTest(TestCase):
     def test_upload_gitlabcontainerscan_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Gitlab/gl-container-scanning-report.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "gitlabcontainerscan_scan"
+        scanner = "gitlabcontainerscan"
         error_message = "Gitlab Container Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -475,7 +475,7 @@ class UploadTest(TestCase):
     def test_upload_gitlabsca_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Gitlab/gl-dependency-scanning-report.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "gitlabsca_scan"
+        scanner = "gitlabsca"
         error_message = "Gitlab Dependancy Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -486,7 +486,7 @@ class UploadTest(TestCase):
     def test_upload_twistlock_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Twistlock/twistlock.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "twistlock_scan"
+        scanner = "twistlock"
         error_message = "twistlock Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"
@@ -497,7 +497,7 @@ class UploadTest(TestCase):
     def test_upload_brakeman_scan_report_files(self):
         file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Brakeman/brakeman_output.json"
         test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        scanner = "brakeman_scan"
+        scanner = "brakeman"
         error_message = "brakeman Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
         file_type = "json"

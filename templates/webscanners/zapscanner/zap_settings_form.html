@@ -27,16 +27,10 @@
                         <label>
                           <input
                             name="zap_enabled"
-                            {%
-                            if
-                            zap_enabled=""
-                            ="True"
-                            %}
+                            {% if zap_enabled == "True" %}
                             value="on"
                             checked="checked"
-                            {%
-                            endif
-                            %}
+                            {% endif %}
                             type="checkbox"
                           /><span></span>
                         </label>

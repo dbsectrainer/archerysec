@@ -40,7 +40,9 @@ def export(request):
         report_type = request.POST.get("type")
 
         dockle_resource = dockleResource()
-        queryset = DockleScanResultsDb.objects.filter(scan_id=scan_id)
+        queryset = DockleScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        )
         dataset = dockle_resource.export(queryset)
         if report_type == "csv":
             response = HttpResponse(dataset.csv, content_type="text/csv")
@@ -63,7 +65,9 @@ class DockleScanList(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request):
-        all_dockle_scan = DockleScanDb.objects.filter()
+        all_dockle_scan = DockleScanDb.objects.filter(
+            organization=request.user.organization
+        )
 
         return render(
             request,
@@ -81,10 +85,16 @@ class DockleVulnList(APIView):
     def get(self, request):
         scan_id = request.GET["scan_id"]
 
-        dockle_all_vuln = DockleScanResultsDb.objects.filter(scan_id=scan_id)
-        dockle_all_audit = DockleScanResultsDb.objects.filter(scan_id=scan_id)
+        dockle_all_vuln = DockleScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        )
+        dockle_all_audit = DockleScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        )
 
-        all_compliance = DockleScanDb.objects.filter(scan_id=scan_id)
+        all_compliance = DockleScanDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        )
 
         return render(
             request,
@@ -111,6 +121,7 @@ class DockleVulnData(APIView):
             vuln_id=vuln_id,
             vuln_status="Open",
             false_positive="No",
+            organization=request.user.organization,
         )
 
         vuln_data_closed = DockleScanResultsDb.objects.filter(
@@ -118,9 +129,13 @@ class DockleVulnData(APIView):
             vuln_id=vuln_id,
             vuln_status="Closed",
             false_positive="No",
+            organization=request.user.organization,
         )
         false_data = DockleScanResultsDb.objects.filter(
-            scan_id=scan_id, vuln_id=vuln_id, false_positive="Yes"
+            scan_id=scan_id,
+            vuln_id=vuln_id,
+            false_positive="Yes",
+            organization=request.user.organization,
         )
 
         return render(
@@ -138,13 +153,17 @@ class DockleVulnData(APIView):
         status = request.POST.get("status")
         vuln_id = request.POST.get("vuln_id")
         scan_id = request.POST.get("scan_id")
-        DockleScanResultsDb.objects.filter(vuln_id=vuln_id, scan_id=scan_id).update(
-            false_positive=false_positive, vuln_status=status
-        )
+        DockleScanResultsDb.objects.filter(
+            vuln_id=vuln_id,
+            scan_id=scan_id,
+            organization=request.user.organization,
+        ).update(false_positive=false_positive, vuln_status=status)
 
         if false_positive == "Yes":
             vuln_info = DockleScanResultsDb.objects.filter(
-                scan_id=scan_id, vuln_id=vuln_id
+                scan_id=scan_id,
+                vuln_id=vuln_id,
+                organization=request.user.organization,
             )
             for vi in vuln_info:
                 Name = vi.Name
@@ -155,7 +174,9 @@ class DockleVulnData(APIView):
                     dup_data.encode("utf-8")
                 ).hexdigest()
                 DockleScanResultsDb.objects.filter(
-                    vuln_id=vuln_id, scan_id=scan_id
+                    vuln_id=vuln_id,
+                    scan_id=scan_id,
+                    organization=request.user.organization,
                 ).update(
                     false_positive=false_positive,
                     vuln_status=status,
@@ -169,7 +190,7 @@ class DockleVulnData(APIView):
 
 
 class DockleDetails(APIView):
-    enderer_classes = [TemplateHTMLRenderer]
+    renderer_classes = [TemplateHTMLRenderer]
     template_name = "compliance/dockle/dockle_vuln_details.html"
 
     permission_classes = (IsAuthenticated,)
@@ -179,7 +200,9 @@ class DockleDetails(APIView):
         vuln_id = request.GET["vuln_id"]
 
         dockle_vuln_details = DockleScanResultsDb.objects.filter(
-            scan_id=scan_id, vuln_id=vuln_id
+            scan_id=scan_id,
+            vuln_id=vuln_id,
+            organization=request.user.organization,
         )
         return render(
             request,
@@ -208,9 +231,13 @@ class DockleDelete(APIView):
         # print "split_length", split_length
         for i in range(0, split_length):
             scan_id = value_split.__getitem__(i)
-            item = DockleScanDb.objects.filter(scan_id=scan_id)
+            item = DockleScanDb.objects.filter(
+                scan_id=scan_id, organization=request.user.organization
+            )
             item.delete()
-            item_results = DockleScanResultsDb.objects.filter(scan_id=scan_id)
+            item_results = DockleScanResultsDb.objects.filter(
+                scan_id=scan_id, organization=request.user.organization
+            )
             item_results.delete()
         # messages.add_message(request, messages.SUCCESS, 'Deleted Scan')
         return HttpResponseRedirect(reverse("dockle:dockle_list"))
@@ -236,9 +263,13 @@ class DockleVulnDelete(APIView):
         print("split_length"), split_length
         for i in range(0, split_length):
             vuln_id = value_split.__getitem__(i)
-            delete_vuln = DockleScanResultsDb.objects.filter(vuln_id=vuln_id)
+            delete_vuln = DockleScanResultsDb.objects.filter(
+                vuln_id=vuln_id, organization=request.user.organization
+            )
             delete_vuln.delete()
-        all_dockle_data = DockleScanResultsDb.objects.filter(scan_id=scan_id)
+        all_dockle_data = DockleScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        )
 
         total_vul = len(all_dockle_data)
         total_high = len(all_dockle_data.filter(Severity="High"))
@@ -246,7 +277,9 @@ class DockleVulnDelete(APIView):
         total_low = len(all_dockle_data.filter(Severity="Low"))
         total_duplicate = len(all_dockle_data.filter(vuln_duplicate="Yes"))
 
-        DockleScanDb.objects.filter(scan_id=scan_id).update(
+        DockleScanDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        ).update(
             total_vuln=total_vul,
             high_vul=total_high,
             medium_vul=total_medium,
@@ -255,5 +288,5 @@ class DockleVulnDelete(APIView):
         )
 
         return HttpResponseRedirect(
-            reverse("dockle:dockle_all_vuln" + "?scan_id=%s" % scan_id)
+            reverse("dockle:dockle_all_vuln") + "?scan_id=%s" % scan_id
         )

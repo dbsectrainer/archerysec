@@ -15,8 +15,8 @@
 # This file is part of ArcherySec Project.
 
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework import routers
-from rest_framework.documentation import include_docs_urls
 from rest_framework.urlpatterns import format_suffix_patterns
 from rest_framework_simplejwt import views as jwt_views
 
@@ -60,13 +60,12 @@ app_name = "archeryapi"
 
 urlpatterns = [
     # path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
+    # OpenAPI 3 schema and interactive documentation (drf-spectacular).
+    path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "v1/docs/",
-        include_docs_urls(
-            title=API_TITLE,
-            description=API_DESCRIPTION,
-            public=True,
-        ),
+        SpectacularSwaggerView.as_view(url_name="archeryapi:schema"),
+        name="swagger-ui",
     ),
     # Authentication API
     path("v1/", views.ApiTest.as_view(), name="api_test"),

@@ -214,9 +214,9 @@ class NiktoScanLaunch(APIView):
                         scan_id,
                     )
                     notify.send(user, recipient=user, verb="Nikto Scan Completed")
-                    NiktoResultDb.objects.filter(scan_id=scan_id).update(
-                        nikto_status="Scan Completed"
-                    )
+                    NiktoResultDb.objects.filter(
+                        scan_id=scan_id, organization=request.user.organization
+                    ).update(nikto_status="Scan Completed")
                 except Exception as e:
                     print(e)
 
@@ -293,6 +293,7 @@ class NiktoResultVuln(APIView):
         vuln_data = NiktoVulnDb.objects.filter(
             scan_id=scan_id,
             false_positive="No",
+            organization=request.user.organization,
         )
 
         vuln_data_close = NiktoVulnDb.objects.filter(
@@ -324,10 +325,13 @@ class NiktoResultVuln(APIView):
         status = request.POST.get("status")
         vuln_id = request.POST.get("vuln_id")
         scan_id = request.POST.get("scan_id")
-        NiktoVulnDb.objects.filter(vuln_id=vuln_id, scan_id=scan_id).update(
+        NiktoVulnDb.objects.filter(
+            vuln_id=vuln_id,
+            scan_id=scan_id,
+            organization=request.user.organization,
+        ).update(
             false_positive=false_positive,
             vuln_status=status,
-            organization=request.user.organization,
         )
 
         if false_positive == "Yes":
@@ -351,6 +355,10 @@ class NiktoResultVuln(APIView):
                     false_positive_hash=false_positive_hash,
                 )
 
+        return HttpResponseRedirect(
+            "/tools/nikto_result_vul/?scan_id=%s" % scan_id
+        )
+
 
 class NiktoVulnDelete(APIView):
     renderer_classes = [TemplateHTMLRenderer]
@@ -369,7 +377,9 @@ class NiktoVulnDelete(APIView):
         print("split_length"), split_length
         for i in range(0, split_length):
             _vuln_id = value_split.__getitem__(i)
-            delete_vuln = NiktoVulnDb.objects.filter(vuln_id=_vuln_id)
+            delete_vuln = NiktoVulnDb.objects.filter(
+                vuln_id=_vuln_id, organization=request.user.organization
+            )
             delete_vuln.delete()
 
         return HttpResponseRedirect("/tools/nikto_result_vul/?scan_id=%s" % scan_id)

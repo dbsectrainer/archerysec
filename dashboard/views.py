@@ -215,7 +215,7 @@ def dashboard(request):
 
     current_year = datetime.datetime.now().year
 
-    all_notify = Notification.objects.unread()
+    all_notify = request.user.notifications.unread()
 
     all_month_data_display = (
         MonthDb.objects.all()
@@ -332,7 +332,7 @@ def project_dashboard(request):
 
     all_project = ProjectDb.objects.filter(organization=request.user.organization)
 
-    all_notify = Notification.objects.unread()
+    all_notify = request.user.notifications.unread()
 
     return render(
         request,
@@ -389,7 +389,7 @@ def proj_data(request):
         project__uu_id=uu_id, organization=request.user.organization
     )
 
-    all_notify = Notification.objects.unread()
+    all_notify = request.user.notifications.unread()
 
     all_critical = scans_query.all_vuln(project_id=uu_id, query="critical")
     all_high = scans_query.all_vuln(project_id=uu_id, query="high")
@@ -477,7 +477,7 @@ def all_high_vuln(request):
     net_all_high = ""
     pentest_all_high = ""
 
-    all_notify = Notification.objects.unread()
+    all_notify = request.user.notifications.unread()
     if request.GET["project_id"]:
         project_uu_id = request.GET["project_id"]
         severity = request.GET["severity"]

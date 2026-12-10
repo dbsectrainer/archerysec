@@ -19,6 +19,17 @@ from rest_framework import permissions
 from archeryapi.models import OrgAPIKey
 
 
+class IsSuperAdmin(permissions.BasePermission):
+    """Allow only platform superusers (organization administration)."""
+
+    def has_permission(self, request, view):
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and request.user.is_superuser
+        )
+
+
 class IsAdmin(permissions.BasePermission):
     """Allow for Admin only"""
 
@@ -81,12 +92,36 @@ class IsOwnerOrAdminOnly(permissions.BasePermission):
 
 
 class VerifyAPIKey(permissions.BasePermission):
-    """Allow only if API Key is there"""
+    """Authenticate a request with an organization-scoped API key.
+
+    The key owner becomes ``request.user`` for the rest of the request. An
+    already-authenticated session user may only use a key that belongs to
+    their own organization; this prevents a user from borrowing another
+    tenant's key.
+    """
 
     def has_permission(self, request, view):
-        """Check if user with admin access"""
         api_key = request.META.get("HTTP_X_API_KEY")
-        key_object = OrgAPIKey.objects.filter(api_key=api_key).first()
-        if key_object is None:
+        if not api_key:
             return False
-        return key_object.is_active
+        key_object = OrgAPIKey.objects.filter(
+            api_key=api_key, is_active=True
+        ).select_related("created_by", "organization").first()
+        if key_object is None or key_object.organization_id is None:
+            return False
+
+        owner = key_object.created_by
+        if owner is None or not owner.is_active:
+            return False
+
+        if request.user and request.user.is_authenticated:
+            if request.user.organization_id != key_object.organization_id:
+                return False
+            return True
+
+        # API-key-only request: act as the (active) key owner.
+        if owner.organization_id != key_object.organization_id:
+            return False
+        request.user = owner
+        request.auth = key_object
+        return True

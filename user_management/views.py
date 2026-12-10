@@ -46,11 +46,15 @@ class Users(APIView):
 
     def get(self, request, uu_id=None):
         if uu_id == None:
-            user_profile = UserProfile.objects.all()
+            user_profile = UserProfile.objects.filter(
+                organization=request.user.organization
+            )
             serialized_data = UserProfileSerializers(user_profile, many=True)
         else:
             try:
-                user_profile = UserProfile.objects.get(uu_id=uu_id)
+                user_profile = UserProfile.objects.get(
+                    uu_id=uu_id, organization=request.user.organization
+                )
                 serialized_data = UserProfileSerializers(user_profile, many=False)
             except UserProfile.uu_id.DoesNotExist:
                 return Response(
@@ -60,7 +64,9 @@ class Users(APIView):
 
     def delete(self, request, uu_id):
         try:
-            user_profile = UserProfile.objects.filter(uu_id=uu_id)
+            user_profile = UserProfile.objects.filter(
+                uu_id=uu_id, organization=request.user.organization
+            )
             content = {"message": user_profile.uu_id}
             user_profile.delete()
             return Response(content, status=status.HTTP_200_OK)
@@ -74,10 +80,12 @@ class Users(APIView):
         serializer.is_valid(raise_exception=True)
 
         email = request.data.get("email")
-        organization = request.data.get("organization")
         password = request.data.get("password")
         role = request.data.get("role")
         name = request.data.get("name")
+
+        # Administrators may only create users inside their own organization.
+        organization = request.user.organization.id
 
         user_exist = UserProfile.objects.filter(email=email).exists()
         if user_exist:
@@ -102,7 +110,9 @@ class Users(APIView):
         is_active = request.data.get("is_active")
         is_staff = request.data.get("is_staff")
 
-        user_profile = UserProfile.objects.filter(uu_id=uu_id).update(
+        user_profile = UserProfile.objects.filter(
+            uu_id=uu_id, organization=request.user.organization
+        ).update(
             email=email,
             password=password,
             role=role,
@@ -110,7 +120,6 @@ class Users(APIView):
             image=image,
             is_active=is_active,
             is_staff=is_staff,
-            organization=request.user.organization,
         )
         if user_profile > 0:
             return Response(
@@ -342,14 +351,18 @@ class UsersEdit(APIView):
     )
 
     def get(self, request, uu_id=None):
-        org = Organization.objects.filter()
+        org = Organization.objects.filter(id=request.user.organization_id)
         if uu_id == None:
-            user_details = UserProfile.objects.filter()
+            user_details = UserProfile.objects.filter(
+                organization=request.user.organization
+            )
             serialized_data = UserPutReqSerializers(user_details, many=True)
         else:
             try:
                 print(uu_id)
-                user_details = UserProfile.objects.filter(uu_id=uu_id)
+                user_details = UserProfile.objects.filter(
+                    uu_id=uu_id, organization=request.user.organization
+                )
                 serialized_data = UserPutReqSerializers(user_details, many=False)
             except UserProfile.uu_id.DoesNotExist:
                 return Response(
@@ -369,21 +382,22 @@ class UsersEdit(APIView):
         serializer.is_valid(raise_exception=True)
 
         email = request.data.get("email")
-        password = make_password(request.data.get("password"))
+        password = request.data.get("password")
         role = request.data.get("role")
         name = request.data.get("name")
         image = request.data.get("image")
-        organization = request.data.get("organization")
-        pass_token = request.data.get("pass_token")
-        user_profile = UserProfile.objects.filter(uu_id=uu_id).update(
-            email=email,
-            password=password,
-            role=role,
-            name=name,
-            image=image,
-            pass_token=pass_token,
-            organization=organization,
-        )
+
+        updates = {
+            "email": email,
+            "role": role,
+            "name": name,
+            "image": image,
+        }
+        if password:
+            updates["password"] = make_password(password)
+        user_profile = UserProfile.objects.filter(
+            uu_id=uu_id, organization=request.user.organization
+        ).update(**updates)
         if user_profile > 0:
             return HttpResponseRedirect("/users/list_user/")
         else:
@@ -402,7 +416,7 @@ class UsersAdd(APIView):
     )
 
     def get(self, request):
-        org = Organization.objects.all()
+        org = Organization.objects.filter(id=request.user.organization_id)
 
         return Response({"org": org})
 
@@ -411,7 +425,7 @@ class UsersAdd(APIView):
         serializer.is_valid()
 
         email = request.data.get("email")
-        organization = request.data.get("organization")
+        organization = request.user.organization.id
         password = request.data.get("password")
         role = request.data.get("role")
         name = request.data.get("name")

@@ -81,7 +81,9 @@ class CreateProject(APIView):
                 "project_disc",
             )
 
-            all_project = ProjectDb.objects.filter(project_name=project_name)
+            all_project = ProjectDb.objects.filter(
+                project_name=project_name, organization=request.user.organization
+            )
 
             for project in all_project:
                 _project_name = project.project_name
@@ -116,6 +118,7 @@ class CreateProject(APIView):
                     low_net=0,
                     low_web=0,
                     low_static=0,
+                    organization=request.user.organization,
                 )
                 project.save()
 
@@ -149,7 +152,9 @@ class UploadScanResult(APIView):
         return file_extension
 
     def web_result_data(self, scan_id, project_uu_id, scanner):
-        all_web_data = WebScanResultsDb.objects.filter(scan_id=scan_id)
+        all_web_data = WebScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=self.request.user.organization
+        )
         total_vul = len(all_web_data)
         total_critical = len(all_web_data.filter(severity="Critical"))
         total_high = len(all_web_data.filter(severity="High"))
@@ -172,7 +177,9 @@ class UploadScanResult(APIView):
         )
 
     def sast_result_data(self, scan_id, project_uu_id, scanner):
-        all_sast_data = StaticScanResultsDb.objects.filter(scan_id=scan_id)
+        all_sast_data = StaticScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=self.request.user.organization
+        )
         total_vul = len(
             all_sast_data.filter(severity__in=["Critical", "High", "Medium", "Low"])
         )
@@ -197,7 +204,9 @@ class UploadScanResult(APIView):
         )
 
     def cloud_result_data(self, scan_id, project_uu_id, scanner):
-        all_cloud_data = CloudScansResultsDb.objects.filter(scan_id=scan_id)
+        all_cloud_data = CloudScansResultsDb.objects.filter(
+            scan_id=scan_id, organization=self.request.user.organization
+        )
         total_vul = len(all_cloud_data)
         total_critical = len(all_cloud_data.filter(severity="Critical"))
         total_high = len(all_cloud_data.filter(severity="High"))
@@ -220,7 +229,9 @@ class UploadScanResult(APIView):
         )
 
     def network_result_data(self, scan_id, project_uu_id, scanner):
-        all_net_data = NetworkScanResultsDb.objects.filter(scan_id=scan_id)
+        all_net_data = NetworkScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=self.request.user.organization
+        )
         total_vul = len(all_net_data)
         total_critical = len(all_net_data.filter(severity="Critical"))
         total_high = len(all_net_data.filter(severity="High"))
@@ -246,7 +257,11 @@ class UploadScanResult(APIView):
         date_time = datetime.datetime.now()
         project_uu_id = request.data.get("project_id")
         project_id = (
-            ProjectDb.objects.filter(uu_id=project_uu_id).values("id").get()["id"]
+            ProjectDb.objects.filter(
+                uu_id=project_uu_id, organization=request.user.organization
+            )
+            .values("id")
+            .get()["id"]
         )
         scanner = request.data.get("scanner")
         if isinstance(request.data.get("filename"), UploadedFile):
@@ -328,6 +343,7 @@ class UploadScanResult(APIView):
                     project_id=project_id,
                     scan_status=scan_status,
                     scanner=db_name,
+                    organization=request.user.organization,
                 )
             elif db_type == "StaticScans":
                 return_func = self.sast_result_data
@@ -337,6 +353,7 @@ class UploadScanResult(APIView):
                     project_id=project_id,
                     scan_status=scan_status,
                     scanner=db_name,
+                    organization=request.user.organization,
                 )
             elif db_type == "NetworkScan":
                 return_func = self.network_result_data
@@ -351,6 +368,7 @@ class UploadScanResult(APIView):
                             project_id=project_id,
                             scan_status=scan_status,
                             scanner=db_name,
+                            organization=request.user.organization,
                         )
                         scan_dump.save()
                 # Regular network scan case
@@ -362,6 +380,7 @@ class UploadScanResult(APIView):
                         project_id=project_id,
                         scan_status=scan_status,
                         scanner=db_name,
+                        organization=request.user.organization,
                     )
             elif db_type == "CloudScans":
                 return_func = self.cloud_result_data
@@ -372,6 +391,7 @@ class UploadScanResult(APIView):
                     scan_status=scan_status,
                     rescan="No",
                     scanner=db_name,
+                    organization=request.user.organization,
                 )
         # Store to database - custom types
         elif db_type == "NiktoResult":

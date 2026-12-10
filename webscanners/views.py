@@ -20,7 +20,7 @@ import hashlib
 
 from django.contrib import messages
 from django.core import signing
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import HttpResponse, render
 from django.urls import reverse
 from jira import JIRA
@@ -44,7 +44,7 @@ class WebScanList(APIView):
 
     def get(self, request):
         all_scans = WebScansDb.objects.filter(organization=request.user.organization)
-        all_notify = Notification.objects.unread()
+        all_notify = request.user.notifications.unread()
         if request.path[:4] == "/api":
             serialized_data = WebScansDbSerializer(all_scans, many=True)
             return Response(serialized_data.data, status=status.HTTP_200_OK)
@@ -280,14 +280,15 @@ class WebScanVulnDelete(APIView):
         total_low = len(all_vuln.filter(severity="Low"))
         total_info = len(all_vuln.filter(severity="Information"))
 
-        WebScansDb.objects.filter(scan_id=scan_id).update(
+        WebScansDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        ).update(
             total_vul=total_vul,
             critical_vul=total_critical,
             high_vul=total_high,
             medium_vul=total_medium,
             low_vul=total_low,
             info_vul=total_info,
-            organization=request.user.organization,
         )
         return HttpResponseRedirect(
             reverse("webscanners:list_vuln") + "?scan_id=%s" % (scan_id)
@@ -301,8 +302,21 @@ class WebScanVulnList(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request):
-        scan_id = request.GET["scan_id"]
-        all_vuln = WebScanResultsDb.objects.filter(scan_id=scan_id)
+        scan_id = request.GET.get("scan_id")
+        if not scan_id:
+            raise Http404
+        # Issue #676: the scan must belong to the caller's organization before
+        # any of its results are read. Checking the scan row (not just the
+        # result rows) also gives us a proper 404 for scans in another tenant
+        # that happen to have no findings.
+        owned_scan = WebScansDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        ).exists()
+        if not owned_scan:
+            raise Http404
+        all_vuln = WebScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        )
         return render(
             request,
             "webscanners/scans/list_vuln.html",

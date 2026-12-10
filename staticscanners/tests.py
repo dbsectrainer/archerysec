@@ -129,7 +129,7 @@ class StaticScanTest(TestCase):
         )
 
         data = {
-            "scanner": "bandit_scan",
+            "scanner": "banditscan",
             "file": file_n,
             "target": "http://test.com",
             "project_id": str(project_id),
@@ -189,7 +189,7 @@ class StaticScanTest(TestCase):
         )
 
         data = {
-            "scanner": "bandit_scan",
+            "scanner": "banditscan",
             "file": file_n,
             "target": "http://test.com",
             "project_id": str(project_id),
@@ -327,7 +327,7 @@ class StaticScanTest(TestCase):
         )
 
         data = {
-            "scanner": "bandit_scan",
+            "scanner": "banditscan",
             "file": file_n,
             "target": "http://test.com",
             "project_id": str(project_id),
@@ -395,7 +395,7 @@ class StaticScanTest(TestCase):
         )
 
         data = {
-            "scanner": "bandit_scan",
+            "scanner": "banditscan",
             "file": file_n,
             "target": "http://test.com",
             "project_id": str(project_id),
@@ -439,7 +439,7 @@ class StaticScanTest(TestCase):
         )
 
         data = {
-            "scanner": "bandit_scan",
+            "scanner": "banditscan",
             "file": file_n,
             "target": "http://test.com",
             "project_id": str(project_id),
@@ -496,7 +496,7 @@ class StaticScanTest(TestCase):
         )
 
         data = {
-            "scanner": "bandit_scan",
+            "scanner": "banditscan",
             "file": file_n,
             "target": "http://test.com",
             "project_id": str(project_id),
@@ -596,7 +596,7 @@ class StaticScanTest(TestCase):
         )
 
         data = {
-            "scanner": "bandit_scan",
+            "scanner": "banditscan",
             "file": file_n,
             "target": "http://test.com",
             "project_id": str(project_id),

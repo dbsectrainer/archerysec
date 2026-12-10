@@ -26,8 +26,7 @@
                     <td><a href="#">Total Nodes</a></td>
                     <td>
                       <span class="badge badge-pill badge-dark"
-                        >{% for data in all_compliance %}{{data.total_vuln}}{%
-                        endfor %}</span
+                        >{% for data in all_compliance %}{{data.total_vuln}}{% endfor %}</span
                       >
                     </td>
                   </tr>
@@ -35,8 +34,7 @@
                     <td><a href="#">Failed Nodes</a></td>
                     <td>
                       <span class="badge badge-pill badge-danger"
-                        >{% for data in all_compliance
-                        %}{{data.inspec_failed}}{% endfor %}</span
+                        >{% for data in all_compliance %}{{data.inspec_failed}}{% endfor %}</span
                       >
                     </td>
                   </tr>
@@ -44,8 +42,7 @@
                     <td><a href="#">Passed Nodes</a></td>
                     <td>
                       <span class="badge badge-pill badge-success"
-                        >{% for data in all_compliance
-                        %}{{data.inspec_passed}}{% endfor %}</span
+                        >{% for data in all_compliance %}{{data.inspec_passed}}{% endfor %}</span
                       >
                     </td>
                   </tr>
@@ -53,8 +50,7 @@
                     <td><a href="#">Skipped Nodes</a></td>
                     <td>
                       <span class="badge badge-pill badge-info"
-                        >{% for data in all_compliance
-                        %}{{data.inspec_skipped}}{% endfor %}</span
+                        >{% for data in all_compliance %}{{data.inspec_skipped}}{% endfor %}</span
                       >
                     </td>
                   </tr>

@@ -15,12 +15,12 @@
 # This file is part of ArcherySec Project.
 
 import base64
+import os
 import re
 import time
 from datetime import datetime
 
 import jwt
-import magic
 from django.conf import settings
 from django.contrib import auth, messages
 from django.core.files.storage import FileSystemStorage
@@ -29,6 +29,7 @@ from django.shortcuts import HttpResponse, render
 from django.urls import reverse
 from django.utils.crypto import get_random_string
 from django.views.decorators.csrf import csrf_protect
+from PIL import Image, UnidentifiedImageError
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -253,18 +254,33 @@ class ProfilePictureUploadAPIView(APIView):
         profile_picture = request.data.get("profile_picture")
 
         if profile_picture:
-            mime_type = magic.from_buffer(profile_picture.read(), mime=True)
-            allowed_types = ["image/jpeg", "image/png"]
-            if mime_type not in allowed_types:
+            max_size = getattr(
+                settings, "ARCHERYSEC_MAX_UPLOAD_SIZE", 10 * 1024 * 1024
+            )
+            if profile_picture.size and profile_picture.size > max_size:
                 raise ValidationError(
-                    f"File type not allowed. Allowed types: {allowed_types}"
+                    "Profile picture exceeds the maximum allowed size."
                 )
 
-            filename = profile_picture.name
+            # Validate content, not the client-supplied extension or content
+            # type. Pillow decodes the header and verify() rejects corrupt or
+            # non-image payloads before anything touches the filesystem.
+            try:
+                image = Image.open(profile_picture)
+                image.verify()
+                image_format = image.format
+            except (UnidentifiedImageError, OSError, ValueError):
+                raise ValidationError("File type not allowed. Allowed types: JPEG, PNG")
+            finally:
+                profile_picture.seek(0)
+
+            if image_format not in {"JPEG", "PNG"}:
+                raise ValidationError("File type not allowed. Allowed types: JPEG, PNG")
+
+            # Strip any path components from the client-provided name.
+            filename = os.path.basename(profile_picture.name or "profile.jpg")
             fs = FileSystemStorage(location=settings.MEDIA_ROOT)
-            uploaded_file = fs.save(
-                f"user_{user_profile.uu_id}/{filename}", profile_picture
-            )
+            uploaded_file = fs.save(f"user_{user_profile.uu_id}/{filename}", profile_picture)
             user_profile.image = uploaded_file
             user_profile.save()
             # Build the image URL

@@ -54,7 +54,7 @@ class DeleteNotify(APIView):
         notify_id = request.GET["notify_id"]
 
         notify_del = Notification.objects.filter(
-            id=notify_id, organization=request.user.organization
+            id=notify_id, recipient=request.user
         )
         notify_del.delete()
 
@@ -67,7 +67,7 @@ class DeleteAllNotify(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request):
-        notify_del = Notification.objects.filter()
+        notify_del = Notification.objects.filter(recipient=request.user)
         notify_del.delete()
 
         return HttpResponseRedirect(reverse("dashboard:dashboard"))
@@ -86,7 +86,7 @@ class Index(APIView):
 
         all_scans_db = ProjectDb.objects.filter(organization=request.user.organization)
 
-        all_notify = Notification.objects.unread()
+        all_notify = request.user.notifications.unread()
 
         return render(
             request,

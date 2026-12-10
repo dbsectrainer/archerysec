@@ -29,6 +29,48 @@ https://docs.djangoproject.com/en/1.11/ref/settings/
 import os
 
 from django.contrib.messages import constants as messages
+from django.core.exceptions import ImproperlyConfigured
+
+
+def env_bool(name, default=False):
+    """Read a boolean environment variable.
+
+    Accepts 1/true/yes/on (case-insensitive) as true and 0/false/no/off as
+    false. Unset variables return ``default``.
+    """
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    normalized = value.strip().lower()
+    if normalized in {"1", "true", "yes", "on"}:
+        return True
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    raise ImproperlyConfigured(
+        "%s must be a boolean (1/0, true/false, yes/no, on/off), got %r"
+        % (name, value)
+    )
+
+
+def env_list(name, default=None):
+    """Read a comma-separated environment variable into a trimmed list."""
+    value = os.environ.get(name)
+    if value is None:
+        return list(default or [])
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
+def env_int(name, default):
+    value = os.environ.get(name)
+    if value is None or value.strip() == "":
+        return default
+    try:
+        return int(value)
+    except ValueError as exc:
+        raise ImproperlyConfigured(
+            "%s must be an integer, got %r" % (name, value)
+        ) from exc
+
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.join(
@@ -36,13 +78,33 @@ BASE_DIR = os.path.join(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
-# DEBUG = True
+DEBUG = env_bool("DJANGO_DEBUG", False)
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "SET ME")
+# Applications must refuse to start with the historical "SET ME" placeholder.
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if DEBUG:
+        # Debug-only convenience key. Never accepted when DEBUG is off.
+        SECRET_KEY = "insecure-development-key-change-me"
+    else:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set to a strong, unique value. "
+            "See .env.example for the required environment variables."
+        )
 
-ALLOWED_HOSTS = ["*"]
+# Hosts are never wildcarded. The default is safe for local development;
+# production deployments must set DJANGO_ALLOWED_HOSTS explicitly.
+ALLOWED_HOSTS = env_list(
+    "DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1", "[::1]"] if DEBUG else []
+)
+if not ALLOWED_HOSTS and not DEBUG:
+    raise ImproperlyConfigured(
+        "DJANGO_ALLOWED_HOSTS must list the hostnames this instance serves."
+    )
+
+# Trusted origins for unsafe cross-site requests (Django 4+).
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 # Application definition
 
@@ -69,7 +131,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework.authtoken",
-    "debug_toolbar",
+    "drf_spectacular",
     "dashboard",
     "sitetree",
     "import_export",
@@ -81,17 +143,16 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "stronghold.middleware.LoginRequiredMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
-    # 'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 ROOT_URLCONF = "archerysecurity.urls"
@@ -102,6 +163,9 @@ TEMPLATES = [
         "DIRS": [os.path.join(BASE_DIR, "templates")],
         "APP_DIRS": True,
         "OPTIONS": {
+            # Filters registered by the scanner parser registry are used by
+            # the legacy report templates without an explicit {% load %}.
+            "builtins": ["scanners.scanner_parser.scanner_parser"],
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
@@ -156,8 +220,6 @@ TIME_ZONE = os.getenv("TIME_ZONE", DEF_TIME_ZONE)
 
 USE_I18N = True
 
-USE_L10N = True
-
 STATIC_URL = "/static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
@@ -192,7 +254,20 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
     "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning",
-    "DEFAULT_SCHEMA_CLASS": "rest_framework.schemas.coreapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "ArcherySec API",
+    "DESCRIPTION": (
+        "ArcherySec is a self-hosted vulnerability assessment and management "
+        "platform. This schema documents the v1 API. API v2 is published under "
+        "/api/v2/ as it becomes available."
+    ),
+    "VERSION": "2.1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
 }
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
@@ -205,7 +280,19 @@ SETTINGS_EXPORT = [
     "REFRESH_TIMER",
 ]
 
-DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800
+DATA_UPLOAD_MAX_MEMORY_SIZE = env_int(
+    "DATA_UPLOAD_MAX_MEMORY_SIZE", 52428800
+)  # 50 MiB
+FILE_UPLOAD_MAX_MEMORY_SIZE = env_int(
+    "FILE_UPLOAD_MAX_MEMORY_SIZE", 5242880
+)  # 5 MiB in memory, larger files stream to disk
+DATA_UPLOAD_MAX_NUMBER_FIELDS = env_int("DATA_UPLOAD_MAX_NUMBER_FIELDS", 10000)
+DATA_UPLOAD_MAX_NUMBER_FILES = env_int("DATA_UPLOAD_MAX_NUMBER_FILES", 100)
+
+# Application-level limit used by report upload and import validation.
+# Kept as a setting so deployments can tune it without a code change.
+ARCHERYSEC_MAX_UPLOAD_SIZE = env_int("ARCHERYSEC_MAX_UPLOAD_SIZE", 52428800)
+ARCHERYSEC_ALLOWED_IMAGE_TYPES = ("image/jpeg", "image/png")
 
 try:
     from archerysecurity.local_settings import *
@@ -222,25 +309,52 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 MEDIA_URL = "/media/"
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = os.getenv("EMAIL_HOST")
-EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS")
-EMAIL_PORT = os.getenv("EMAIL_PORT")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", False)
+EMAIL_PORT = env_int("EMAIL_PORT", 25)
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
-CORS_ALLOW_ALL_ORIGINS = True  # Allow requests from all origins (not recommended for production)
-CORS_ALLOW_CREDENTIALS = True  # Allow credentials (e.g., cookies) to be sent with CORS requests
-
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:4200',  # Add your Angular application's URL
-    # Other allowed origins...
+# Cross-origin access is an explicit allowlist. Wildcards are never used.
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOWED_ORIGINS = env_list(
+    "DJANGO_CORS_ALLOWED_ORIGINS", ["http://localhost:4200"] if DEBUG else []
+)
+CORS_ALLOW_CREDENTIALS = bool(CORS_ALLOWED_ORIGINS)
+CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "authorization",
+    "content-type",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
 ]
+CORS_EXPOSE_HEADERS = ["Content-Disposition"]
 
-CORS_ALLOW_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']  # Allowed HTTP methods
-CORS_ALLOW_HEADERS = ['Authorization', 'Content-Type']  # Allowed request headers
-CORS_EXPOSE_HEADERS = ['Content-Disposition']  # Headers exposed to the client
+# Transport and cookie hardening. Enabled by default outside debug; the
+# production settings module turns the HTTP-to-HTTPS redirect on explicitly.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = False  # the frontend reads the CSRF cookie
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+if not DEBUG:
+    SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", True)
+    CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", True)
+    SECURE_HSTS_SECONDS = env_int("DJANGO_SECURE_HSTS_SECONDS", 31536000)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool(
+        "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", True
+    )
+    SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", False)
+    SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", False)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 LOGGING = {
     "version": 1,

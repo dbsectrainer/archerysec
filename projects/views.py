@@ -61,13 +61,14 @@ def project_edit(request):
         project_owner = request.POST.get("projectowner")
         project_disc = request.POST.get("project_disc")
 
-        ProjectDb.objects.filter(project_id=project_id).update(
+        ProjectDb.objects.filter(
+            project_id=project_id, organization=request.user.organization
+        ).update(
             project_name=project_name,
             project_start=project_date,
             project_end=project_end,
             project_owner=project_owner,
             project_disc=project_disc,
-            organization=request.user.organization,
         )
         return HttpResponseRedirect(
             reverse("projects:projects") + "?proj_id=%s" % project_id
@@ -126,7 +127,7 @@ class ProjectCreate(APIView):
     permission_classes = (IsAuthenticated, permissions.IsAdmin)
 
     def get(self, request):
-        org = Organization.objects.all()
+        org = Organization.objects.filter(id=request.user.organization_id)
         projects = ProjectDb.objects.filter(organization=request.user.organization)
         serialized_data = ProjectDataSerializers(projects, many=True)
 
@@ -183,6 +184,7 @@ class ProjectCreate(APIView):
                 high=0,
                 medium=0,
                 low=0,
+                organization=request.user.organization,
             )
             save_months_data.save()
         messages.success(request, "Project Created")

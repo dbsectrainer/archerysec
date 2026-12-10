@@ -42,7 +42,9 @@ def export(request):
 
         inspec_resource = InspecResource()
         queryset = InspecScanResultsDb.objects.filter(
-            username=username, scan_id=scan_id
+            username=username,
+            scan_id=scan_id,
+            organization=request.user.organization,
         )
         dataset = inspec_resource.export(queryset)
         if report_type == "csv":
@@ -66,7 +68,9 @@ class InspecScanList(APIView):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request):
-        all_inspec_scan = InspecScanDb.objects.filter()
+        all_inspec_scan = InspecScanDb.objects.filter(
+            organization=request.user.organization
+        )
 
         return render(
             request,
@@ -84,7 +88,9 @@ class InspecVulnList(APIView):
     def get(self, request):
         scan_id = request.GET["scan_id"]
         inspec_all_vuln = (
-            InspecScanResultsDb.objects.filter(scan_id=scan_id)
+            InspecScanResultsDb.objects.filter(
+                scan_id=scan_id, organization=request.user.organization
+            )
             .values(
                 "controls_id",
                 "controls_title",
@@ -94,9 +100,13 @@ class InspecVulnList(APIView):
             )
             .distinct()
         )
-        inspec_all_audit = InspecScanResultsDb.objects.filter(scan_id=scan_id)
+        inspec_all_audit = InspecScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        )
 
-        all_compliance = InspecScanDb.objects.filter(scan_id=scan_id)
+        all_compliance = InspecScanDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        )
 
         return render(
             request,
@@ -124,6 +134,7 @@ class InspecVulnData(APIView):
             vuln_id=vuln_id,
             vuln_status="Open",
             false_positive="No",
+            organization=request.user.organization,
         )
 
         vuln_data_closed = InspecScanResultsDb.objects.filter(
@@ -131,9 +142,13 @@ class InspecVulnData(APIView):
             vuln_id=vuln_id,
             vuln_status="Closed",
             false_positive="No",
+            organization=request.user.organization,
         )
         false_data = InspecScanResultsDb.objects.filter(
-            scan_id=scan_id, vuln_id=vuln_id, false_positive="Yes"
+            scan_id=scan_id,
+            vuln_id=vuln_id,
+            false_positive="Yes",
+            organization=request.user.organization,
         )
 
         return render(
@@ -151,13 +166,17 @@ class InspecVulnData(APIView):
         status = request.POST.get("status")
         vuln_id = request.POST.get("vuln_id")
         scan_id = request.POST.get("scan_id")
-        InspecScanResultsDb.objects.filter(vuln_id=vuln_id, scan_id=scan_id).update(
-            false_positive=false_positive, vuln_status=status
-        )
+        InspecScanResultsDb.objects.filter(
+            vuln_id=vuln_id,
+            scan_id=scan_id,
+            organization=request.user.organization,
+        ).update(false_positive=false_positive, vuln_status=status)
 
         if false_positive == "Yes":
             vuln_info = InspecScanResultsDb.objects.filter(
-                scan_id=scan_id, vuln_id=vuln_id
+                scan_id=scan_id,
+                vuln_id=vuln_id,
+                organization=request.user.organization,
             )
             for vi in vuln_info:
                 Name = vi.Name
@@ -168,7 +187,9 @@ class InspecVulnData(APIView):
                     dup_data.encode("utf-8")
                 ).hexdigest()
                 InspecScanResultsDb.objects.filter(
-                    vuln_id=vuln_id, scan_id=scan_id
+                    vuln_id=vuln_id,
+                    scan_id=scan_id,
+                    organization=request.user.organization,
                 ).update(
                     false_positive=false_positive,
                     vuln_status=status,
@@ -191,7 +212,9 @@ class InspecDetails(APIView):
         scan_id = request.GET["scan_id"]
         vuln_id = request.GET["vuln_id"]
         inspec_vuln_details = InspecScanResultsDb.objects.filter(
-            scan_id=scan_id, vuln_id=vuln_id
+            scan_id=scan_id,
+            vuln_id=vuln_id,
+            organization=request.user.organization,
         )
 
         return render(
@@ -221,9 +244,13 @@ class InspecDelete(APIView):
         # print "split_length", split_length
         for i in range(0, split_length):
             scan_id = value_split.__getitem__(i)
-            item = InspecScanDb.objects.filter(scan_id=scan_id)
+            item = InspecScanDb.objects.filter(
+                scan_id=scan_id, organization=request.user.organization
+            )
             item.delete()
-            item_results = InspecScanResultsDb.objects.filter(scan_id=scan_id)
+            item_results = InspecScanResultsDb.objects.filter(
+                scan_id=scan_id, organization=request.user.organization
+            )
             item_results.delete()
         # messages.add_message(request, messages.SUCCESS, 'Deleted Scan')
         return HttpResponseRedirect(reverse("inspec:inspec_list"))
@@ -249,9 +276,13 @@ class InspecVulnDelete(APIView):
         print("split_length"), split_length
         for i in range(0, split_length):
             vuln_id = value_split.__getitem__(i)
-            delete_vuln = InspecScanResultsDb.objects.filter(vuln_id=vuln_id)
+            delete_vuln = InspecScanResultsDb.objects.filter(
+                vuln_id=vuln_id, organization=request.user.organization
+            )
             delete_vuln.delete()
-        all_inspec_data = InspecScanResultsDb.objects.filter(scan_id=scan_id)
+        all_inspec_data = InspecScanResultsDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        )
 
         total_vul = len(all_inspec_data)
         total_high = len(all_inspec_data.filter(Severity="High"))
@@ -259,7 +290,9 @@ class InspecVulnDelete(APIView):
         total_low = len(all_inspec_data.filter(Severity="Low"))
         total_duplicate = len(all_inspec_data.filter(vuln_duplicate="Yes"))
 
-        InspecScanDb.objects.filter(scan_id=scan_id).update(
+        InspecScanDb.objects.filter(
+            scan_id=scan_id, organization=request.user.organization
+        ).update(
             total_vuln=total_vul,
             high_vul=total_high,
             medium_vul=total_medium,
@@ -268,5 +301,5 @@ class InspecVulnDelete(APIView):
         )
 
         return HttpResponseRedirect(
-            reverse("inspec:inspec_all_vuln" + "?scan_id=%s" % scan_id)
+            reverse("inspec:inspec_all_vuln") + "?scan_id=%s" % scan_id
         )

@@ -43,7 +43,7 @@ class CicdScanList(APIView):
 
     def get(self, request):
         all_scans = CicdDb.objects.filter(organization=request.user.organization)
-        all_notify = Notification.objects.unread()
+        all_notify = request.user.notifications.unread()
 
         all_projects = ProjectDb.objects.filter(organization=request.user.organization)
         return Response({"all_scans": all_scans, "all_projects": all_projects})
@@ -74,7 +74,12 @@ class ScannerCommand(APIView):
         if access_key == 0:
             user = request.user
             api_key = APIKey().generate_api_key(user)
-            OrgAPIKey.objects.create(api_key=api_key, created_by=user, name="cicd")
+            OrgAPIKey.objects.create(
+                api_key=api_key,
+                created_by=user,
+                name="cicd",
+                organization=user.organization,
+            )
         else:
             access_key = OrgAPIKey.objects.filter(
                 organization=request.user.organization
@@ -203,7 +208,7 @@ class ScannerCommand(APIView):
 
 
 class CreatePolicies(APIView):
-    enderer_classes = [TemplateHTMLRenderer]
+    renderer_classes = [TemplateHTMLRenderer]
     template_name = "cicd/cicd_list.html"
 
     permission_classes = (IsAuthenticated, permissions.IsAnalyst)
@@ -283,13 +288,14 @@ class PoliciesEdit(APIView):
         build_server = request.data.get("build_server")
         target_name = request.data.get("target_name")
 
-        CicdDb.objects.filter(cicd_id=uu_id).update(
+        CicdDb.objects.filter(
+            cicd_id=uu_id, organization=request.user.organization
+        ).update(
             name=name,
             threshold=threshold,
             threshold_count=threshold_count,
             build_server=build_server,
             target_name=target_name,
-            organization=request.user.organization,
         )
         return HttpResponseRedirect("/cicd/")
 

@@ -42,7 +42,7 @@ class SastScanList(APIView):
 
     def get(self, request):
         scan_list = StaticScansDb.objects.filter(organization=request.user.organization)
-        all_notify = Notification.objects.unread()
+        all_notify = request.user.notifications.unread()
 
         if request.path[:4] == "/api":
             serialized_data = StaticScanDbSerializer(scan_list, many=True)
@@ -65,7 +65,6 @@ class SastScanVulnInfo(APIView):
             jira_url = d.jira_server
 
         # all_notify =
-        Notification.objects.unread()
         if uu_id is None:
             scan_id = request.GET["scan_id"]
             scan_name = request.GET["scan_name"]
