@@ -48,6 +48,7 @@ dependencies = [
   "pyburprestapi>=0.4,<1",
   "pillow>=11,<14",
   "cryptography>=44,<47",
+  "django-storages[s3]>=1.14,<2",
   "openvas-lib @ git+https://github.com/archerysec/openvas_lib.git@e056f8522cf230c5e2e5b8cfffd33b0805e41894",
 ]
 

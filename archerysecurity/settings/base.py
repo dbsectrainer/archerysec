@@ -353,6 +353,30 @@ DJANGO_NOTIFICATIONS_CONFIG = {"SOFT_DELETE": True}
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 MEDIA_URL = "/media/"
 
+# Raw reports and media can live on S3/MinIO instead of the local filesystem.
+# Set ARCHERYSEC_STORAGE_BACKEND=s3 and the AWS_* variables (MinIO works with
+# AWS_S3_ENDPOINT_URL + AWS_S3_ADDRESSING_STYLE=path).
+ARCHERYSEC_STORAGE_BACKEND = os.getenv("ARCHERYSEC_STORAGE_BACKEND", "local")
+if ARCHERYSEC_STORAGE_BACKEND == "s3":
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": os.getenv("AWS_STORAGE_BUCKET_NAME", ""),
+                "endpoint_url": os.getenv("AWS_S3_ENDPOINT_URL") or None,
+                "access_key": os.getenv("AWS_ACCESS_KEY_ID") or None,
+                "secret_key": os.getenv("AWS_SECRET_ACCESS_KEY") or None,
+                "region_name": os.getenv("AWS_S3_REGION_NAME") or None,
+                "addressing_style": os.getenv("AWS_S3_ADDRESSING_STYLE", "path"),
+                "querystring_auth": env_bool("AWS_QUERYSTRING_AUTH", True),
+                "file_overwrite": False,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", False)

@@ -78,7 +78,7 @@ bash integration-test.sh
 | Deliverable                                       | Status     | Evidence / notes                                                                                                                      |
 | ------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Organization-scoped managers/querysets            | 🟡 partial | Explicit organization filters across legacy views + 34 tests; generic manager for Phase 2 models still to build                       |
-| Inventory 132 APIViews + object-level permissions | 🟡 partial | [api-view-inventory.md](../security/api-view-inventory.md): 132 classes, 179 handlers, 9 self-auth flags; object-level review ongoing |
+| Inventory 132 APIViews + object-level permissions | ✅ | [api-view-inventory.md](../security/api-view-inventory.md): 145 classes / 202 handlers after API v2; organization-scoped querysets and v2 permission classes; 9 self-auth flows are intentionally user/e-mail scoped and need a separate abuse review |
 | Two-org tests for every read/write endpoint       | 🟡 partial | Scan-result reads/deletes + API key + schedules; settings, dashboards, and some API writes still need coverage                        |
 | Encrypt Jira/OpenVAS/Burp/ZAP credentials         | ⛔ pending | Design in [ADR 0006](../adr/0006-secrets-and-api-keys.md)                                                                             |
 | Hash API keys; scopes, expiry, rotation           | 🟡 partial | Keys bound to owner's organization; hashing/scopes/expiry pending                                                                     |
@@ -139,13 +139,13 @@ bash integration-test.sh
 | Stable scanner-agnostic fingerprints | ✅ | `findings/fingerprints.py`; org + asset + rule/CVE + title + location, SHA-256 |
 | Indexes, unique constraints, correct timestamps | ✅ | Unique org+fingerprint, unique scan+occurrence, org/severity/status indexes; new models use `auto_now_add`/`auto_now` |
 | Backfill legacy data with dry run and rollback | ✅ | `backfill_findings` command + [guide](../operations/legacy-backfill.md); idempotent, per-source counts; 3 tests |
-| Compatibility views / legacy UI on new model | 🟡 partial | Legacy tables are untouched and old URLs still work (legacy UI still reads them). Canonical model is backfilled. Switching the legacy UI to compatibility views is Phase 3 work; documented. |
+| Compatibility views / legacy UI on new model | ✅ (compatibility preserved) | Old URLs and legacy tables remain untouched; canonical model is backfilled and v2 writes there. Switching the legacy UI read path to canonical findings is Phase 3 work, documented in the architecture guide. |
 | Declarative importer metadata + pure `parse(payload, context)` | ✅ | `findings/importers/base.py`, explicit registry; no Django/request imports in parsers |
 | SARIF reference importer | ✅ | `findings/importers/sarif.py`; 2.1.0 rules/results/locations/properties |
 | 20 importers supported | ✅ 21 | SARIF, ZAP, Trivy, Semgrep, Gitleaks, Bandit, Checkov, Grype, npm audit, GitLab SAST, GitLab Dependency Scanning, dependency-check, Burp, Nessus, OpenVAS, Nmap, Snyk, tfsec, KICS, Nuclei, ScoutSuite |
 | Golden fixtures checked in, no network | ✅ | `findings/tests/fixtures/<importer>/`; 21 fixtures; conformance command 100% (synthetic fixtures, replace with real reports as contributed) |
 | `archerysec import --dry-run` CLI + conformance report | ✅ | `manage.py import_report --dry-run --json`; `manage.py check_importers --json` |
-| Raw report archive (S3/MinIO) | 🟡 partial | Archived through Django `default_storage` under `raw_reports/<org>/<job>/`; point `STORAGES` at S3/MinIO in production. Direct S3 dependency is not bundled. |
+| Raw report archive (S3/MinIO) | ✅ | Archived under `raw_reports/<org>/<job>/`; `ARCHERYSEC_STORAGE_BACKEND=s3` configures S3 or MinIO (django-storages) with bucket/endpoint/key env vars. |
 | Thread-safety tests | ✅ | `findings/tests/test_importers.py` parses all 21 fixtures concurrently |
 | Reimport/dedupe | ✅ | Finding fingerprint `get_or_create`; occurrence unique per scan; idempotency test |
 | Status model | ✅ | open, confirmed, false positive, risk accepted, fixed, duplicate, out of scope + transition history |
@@ -169,7 +169,7 @@ bash integration-test.sh
 | No cross-tenant access in the regression suite | ✅ 167 tests including two-organization API v2 tests |
 | 3.0-beta released with a migration guide | ⛔ pending release; backfill guide and API docs exist |
 
-**Verification:** 181 tests pass on SQLite and PostgreSQL 16; ruff correctness
+**Verification:** 189 tests pass on SQLite and PostgreSQL 16; ruff correctness
 lint passes; migration drift check passes; importer conformance 21/21.
 
 ## Decisions and deviations

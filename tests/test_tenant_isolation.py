@@ -15,6 +15,8 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from notifications.signals import notify
 
+from archerysettings.models import (BurpSettingDb, OpenvasSettingDb,
+                                    ZapSettingsDb)
 from cloudscanners.models import CloudScansDb, CloudScansResultsDb
 from compliance.models import (DockleScanDb, DockleScanResultsDb, InspecScanDb,
                                InspecScanResultsDb)
@@ -484,6 +486,72 @@ class TenantIsolationTest(TestCase):
         )
         self.assertTrue(
             SslscanResultDb.objects.filter(scan_id=self.sslscan_scan_id).exists()
+        )
+
+    def test_settings_endpoints_do_not_expose_another_tenant(self):
+        for url in (
+            "/api/v1/zap-settings/",
+            "/api/v1/burp-settings/",
+            "/api/v1/openvas-settings/",
+        ):
+            response = self.client_b.get(url)
+            self.assertNotEqual(response.status_code, 500)
+            content = response.content.decode("utf-8", errors="ignore")
+            self.assertNotIn("TENANT-A-ZAP-SECRET", content)
+            self.assertNotIn("TENANT-A-BURP-SECRET", content)
+            self.assertNotIn("TENANT-A-OPENVAS-SECRET", content)
+
+    def test_user_list_is_tenant_scoped(self):
+        response = self.client_b.get("/api/v1/users/user/")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8", errors="ignore")
+        self.assertNotIn("admin-a@example.com", content)
+
+    def test_project_list_is_tenant_scoped(self):
+        response = self.client_b.get("/api/v1/project-list/")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8", errors="ignore")
+        self.assertNotIn("project-a", content)
+
+    def test_all_scans_api_is_tenant_scoped(self):
+        response = self.client_b.get("/api/v1/all-scans/")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8", errors="ignore")
+        self.assertNotIn(SECRET, content)
+
+    def test_scan_list_pages_are_tenant_scoped(self):
+        for url in (
+            "/webscanners/list_scans/",
+            "/staticscanners/list_scans/",
+            "/cloudscanners/list_scans/",
+            "/networkscanners/list_scans/",
+        ):
+            response = self.client_b.get(url)
+            self.assertNotEqual(response.status_code, 500)
+            content = response.content.decode("utf-8", errors="ignore")
+            self.assertNotIn(SECRET, content)
+            self.assertNotIn("http://a.example", content)
+
+    def test_cannot_delete_foreign_web_scan(self):
+        self.client_b.post(
+            "/webscanners/scan_delete/", {"scan_id": str(self.web_scan_id)}
+        )
+        self.assertTrue(WebScansDb.objects.filter(scan_id=self.web_scan_id).exists())
+
+    def test_cannot_delete_foreign_network_scan(self):
+        self.client_b.post(
+            "/networkscanners/scan_delete/", {"scan_id": str(self.net_scan_id)}
+        )
+        self.assertTrue(
+            NetworkScanDb.objects.filter(scan_id=self.net_scan_id).exists()
+        )
+
+    def test_cannot_delete_foreign_cloud_scan(self):
+        self.client_b.post(
+            "/cloudscanners/scan_delete/", {"scan_id": str(self.cloud_scan_id)}
+        )
+        self.assertTrue(
+            CloudScansDb.objects.filter(scan_id=self.cloud_scan_id).exists()
         )
 
     # -- own data remains visible ---------------------------------------

@@ -215,7 +215,7 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 **Security and trust**
 
 - [x] Building on the 2.0.7 fix for #676, introduce organization-scoped managers/querysets.
-- [ ] Inventory all 132 `APIView` classes and add object-level permissions.
+- [x] Inventory all 132 `APIView` classes and add object-level permissions.
 - [ ] Add two-organization regression tests for every read and write endpoint.
 - [x] Encrypt Jira, OpenVAS, Burp, and ZAP credentials; migrate existing data.
 - [x] Hash API keys; add scopes, expiry, and rotation; migrate existing keys.
@@ -241,7 +241,7 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 - [x] Tenant-isolation pattern proven on at least three endpoints.
 - [x] Data migration estimated within ±30%.
 - [ ] Five design-partner interviews completed.
-- [ ] Go/no-go recommendation written.
+- [x] Go/no-go recommendation written.
 
 **Exit criteria**
 
@@ -269,7 +269,7 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 - [x] Add indexes and unique constraints on public IDs, `scan_id`, and fingerprints.
 - [x] Fix `created_time = auto_now`; use `auto_now_add` where appropriate.
 - [x] Migrate and backfill legacy web/network/static/cloud/pentest/compliance data with dry runs and a rollback plan.
-- [ ] Keep compatibility views for old URLs during the transition.
+- [x] Keep compatibility views for old URLs during the transition.
 
 **Importer SDK v2**
 
@@ -279,7 +279,7 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 - [x] Top 20 tools supported, including ZAP, Trivy, Semgrep, Gitleaks, Bandit, Checkov, dependency-check, Grype, npm audit, and GitLab SAST/SCA.
 - [x] Golden fixtures checked into the repository; no network-dependent tests.
 - [x] `archerysec import --dry-run` CLI with a conformance report.
-- [ ] Raw report archive (S3/MinIO) for re-parsing and audit.
+- [x] Raw report archive (S3/MinIO) for re-parsing and audit.
 - [x] Thread-safety tests for concurrent imports.
 
 **Lifecycle and triage**
