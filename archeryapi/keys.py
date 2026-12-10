@@ -32,10 +32,15 @@ def create_api_key(*, user, name, scopes=None, expires_at=None):
     return key_object, raw_key
 
 
-def rotate_api_key(key_object):
+def rotate_api_key(key_object, expires_at=None):
+    """Replace the key material. ``expires_at`` resets the expiry when given."""
     raw_key = generate_raw_key()
     key_object.api_key = ""
     key_object.key_hash = hash_api_key(raw_key)
     key_object.prefix = raw_key[:8]
-    key_object.save(update_fields=["api_key", "key_hash", "prefix", "last_used_at"])
+    fields = ["api_key", "key_hash", "prefix"]
+    if expires_at is not None:
+        key_object.expires_at = expires_at
+        fields.append("expires_at")
+    key_object.save(update_fields=fields)
     return raw_key

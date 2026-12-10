@@ -157,3 +157,92 @@ class ImportCommandTest(TestCase):
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["status"], "succeeded")
         self.assertEqual(Finding.objects.count(), 2)
+
+
+class BackfillRollbackTest(LegacyBackfillTest):
+    """Rollback removes only what the backfill created."""
+
+    def _backfill(self):
+        call_command("backfill_findings", "--organization", str(self.org.pk), stdout=io.StringIO())
+
+    def _rollback(self, *extra):
+        out = io.StringIO()
+        call_command(
+            "backfill_findings", "--organization", str(self.org.pk),
+            "--rollback", "--json", *extra, stdout=out,
+        )
+        return json.loads(out.getvalue())
+
+    def test_rollback_removes_everything_the_backfill_created(self):
+        self._backfill()
+        self.assertTrue(Finding.objects.filter(organization=self.org).exists())
+        report = self._rollback()
+        self.assertGreater(report["findings_deleted"], 0)
+        self.assertEqual(Finding.objects.filter(organization=self.org).count(), 0)
+        self.assertEqual(FindingOccurrence.objects.filter(organization=self.org).count(), 0)
+        self.assertEqual(Scan.objects.filter(organization=self.org).count(), 0)
+        self.assertEqual(Asset.objects.filter(organization=self.org).count(), 0)
+
+    def test_rollback_dry_run_changes_nothing(self):
+        self._backfill()
+        before = Finding.objects.filter(organization=self.org).count()
+        report = self._rollback("--dry-run")
+        self.assertTrue(report["dry_run"])
+        self.assertGreater(report["findings_deleted"], 0)
+        self.assertEqual(Finding.objects.filter(organization=self.org).count(), before)
+
+    def test_rollback_keeps_triaged_findings(self):
+        from findings.services import add_note
+
+        self._backfill()
+        finding = Finding.objects.filter(organization=self.org).first()
+        add_note(finding, "analyst looked at this", author=self.user)
+        report = self._rollback()
+        self.assertEqual(report["findings_kept_triaged"], 1)
+        self.assertTrue(Finding.objects.filter(pk=finding.pk).exists())
+        # The asset the kept finding points at must survive too.
+        self.assertTrue(Asset.objects.filter(pk=finding.asset_id).exists())
+
+    def test_rollback_keeps_preexisting_assets_and_foreign_org_data(self):
+        other = Organization.objects.create(
+            name="other-org", description="", logo="", contact="", address=""
+        )
+        preexisting = Asset.objects.create(
+            organization=self.org, name="pre", asset_type="web",
+            identifier="http://legacy.example",
+        )
+        self._backfill()
+        other_scan = Scan.objects.create(
+            organization=other, importer_name="legacy-backfill", external_id="web:x",
+            scanner="web", scan_type="legacy",
+        )
+        # The backfill reused (did not create) the pre-existing asset.
+        self.assertEqual(
+            Finding.objects.filter(organization=self.org, asset=preexisting).exists(),
+            True,
+        )
+        self._rollback()
+        self.assertTrue(Asset.objects.filter(pk=preexisting.pk).exists())
+        self.assertTrue(Scan.objects.filter(pk=other_scan.pk).exists())
+
+    def test_rollback_is_idempotent(self):
+        self._backfill()
+        self._rollback()
+        report = self._rollback()
+        self.assertEqual(report["scans"], 0)
+        self.assertEqual(report["findings_deleted"], 0)
+
+
+class ScanUniquenessTest(LegacyBackfillTest):
+    def test_duplicate_external_scan_id_is_rejected_but_blank_ids_are_not(self):
+        from django.db import IntegrityError, transaction
+
+        make = lambda ext: Scan.objects.create(  # noqa: E731
+            organization=self.org, importer_name="legacy-backfill",
+            external_id=ext, scanner="web", scan_type="legacy",
+        )
+        make("web:1")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            make("web:1")
+        make("")
+        make("")  # normal imports have no external id and may repeat

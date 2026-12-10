@@ -14,7 +14,8 @@
 #
 # This file is part of ArcherySec Project.
 
-from django.db.models import Q
+from django.conf import settings
+from django.core.cache import cache
 from django.utils import timezone
 from rest_framework import permissions
 
@@ -119,12 +120,35 @@ class VerifyAPIKey(permissions.BasePermission):
     tenant's key.
     """
 
+    failure_window_seconds = 300
+
+    @staticmethod
+    def _failure_cache_key(request):
+        return f"apikey_failures_{request.META.get('REMOTE_ADDR', 'unknown')}"
+
+    def _record_failure(self, request):
+        key = self._failure_cache_key(request)
+        cache.add(key, 0, self.failure_window_seconds)
+        try:
+            cache.incr(key)
+        except ValueError:
+            cache.set(key, 1, self.failure_window_seconds)
+
     def has_permission(self, request, view):
         api_key = request.META.get("HTTP_X_API_KEY")
         if not api_key:
             return False
+        limit = int(getattr(settings, "API_KEY_FAILURE_LIMIT", 20))
+        if cache.get(self._failure_cache_key(request), 0) >= limit:
+            return False
+        if not self._valid_key(request, view, api_key):
+            self._record_failure(request)
+            return False
+        return True
+
+    def _valid_key(self, request, view, api_key):
         key_object = OrgAPIKey.objects.filter(
-            Q(key_hash=hash_api_key(api_key)) | Q(api_key=api_key),
+            key_hash=hash_api_key(api_key),
             is_active=True,
         ).select_related("created_by", "organization").first()
         if key_object is None or key_object.organization_id is None:
@@ -144,6 +168,18 @@ class VerifyAPIKey(permissions.BasePermission):
         # API-key-only request: act as the (active) key owner.
         if owner.organization_id != key_object.organization_id:
             return False
+        scopes = key_object.scopes or []
+        # v2 views enforce their scopes through HasScope.
+        if scopes and not request.path.startswith("/api/v2/"):
+            required = getattr(view, "required_scope", None)
+            if required is None:
+                required = (
+                    "v1:read"
+                    if request.method in permissions.SAFE_METHODS
+                    else "v1:write"
+                )
+            if required not in scopes:
+                return False
         request.user = owner
         request.auth = key_object
         OrgAPIKey.objects.filter(pk=key_object.pk).update(last_used_at=timezone.now())

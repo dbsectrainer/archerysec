@@ -31,7 +31,7 @@ class SslscanResultDb(models.Model):
     scan_url = models.TextField(blank=True, null=True)
     sslscan_output = models.TextField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -61,7 +61,7 @@ class NiktoResultDb(models.Model):
     date_time = models.TextField(null=True, blank=True)
     nikto_status = models.TextField(null=True, blank=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -103,7 +103,7 @@ class NiktoVulnDb(models.Model):
     false_positive_hash = models.TextField(null=True, blank=True)
     date_time = models.TextField(null=True, blank=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -133,7 +133,7 @@ class NmapScanDb(models.Model):
     total_open_ports = models.TextField(blank=True, null=True)
     total_close_ports = models.TextField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -178,7 +178,7 @@ class NmapResultDb(models.Model):
     used_portid = models.TextField(blank=True, null=True)
     used_proto = models.TextField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(

@@ -16,7 +16,7 @@
 
 import logging
 
-import requests
+from tests.sample_reports import sample_report
 from django.contrib import messages
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
@@ -125,7 +125,7 @@ class UploadTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_name = ""
 
@@ -153,7 +153,7 @@ class UploadTest(TestCase):
 
         # test from analyst users
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_name = ""
 
@@ -185,7 +185,7 @@ class UploadTest(TestCase):
 
         # test from viewers users
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name=file_name,
@@ -214,7 +214,7 @@ class UploadTest(TestCase):
             password=self.auth_test.analyst.get("password"),
         )
 
-        response = requests.get(test_file_path)
+        response = sample_report(test_file_path)
 
         if file_type == "xml":
             file_name = "test.json"
@@ -242,8 +242,8 @@ class UploadTest(TestCase):
         self.assertTrue(error_message in message.message)
 
     def test_upload_zap_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/OWASP-ZAP/OWASP-ZAP-v2.11.1.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "OWASP-ZAP/OWASP-ZAP-v2.11.1.xml"
+        test_file_path = "Bandit/bandit_report.json"
         scanner = "zap_scan"
         error_message = "ZAP Scanner Only XML file support"
         redirect_to = "/webscanners/list_scans/"
@@ -253,8 +253,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_burp_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Burp/Burp_Report.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Burp/Burp_Report.xml"
+        test_file_path = "Bandit/bandit_report.json"
         scanner = "burp_scan"
         error_message = "Burp Scanner Only XML file support"
         redirect_to = "/webscanners/list_scans/"
@@ -264,8 +264,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_arachni_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Arachni/Arachni_v1.3.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Arachni/Arachni_v1.3.xml"
+        test_file_path = "Bandit/bandit_report.json"
         scanner = "arachni"
         error_message = "Arachni Scanner Only XML file support"
         redirect_to = "/webscanners/list_scans/"
@@ -275,8 +275,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_netsparker_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Netsparker/Netsparker_report.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Netsparker/Netsparker_report.xml"
+        test_file_path = "Bandit/bandit_report.json"
         scanner = "netsparker"
         error_message = "Netsparker Scanner Only XML file support"
         redirect_to = "/webscanners/list_scans/"
@@ -286,8 +286,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_webinspect_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Webinspect/Webinspect_v18.20.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Webinspect/Webinspect_v18.20.xml"
+        test_file_path = "Bandit/bandit_report.json"
         scanner = "webinspect"
         error_message = "Webinspect Scanner Only XML file support"
         redirect_to = "/webscanners/list_scans/"
@@ -297,8 +297,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_acunetix_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Acunetix/Acunetix_report_sample.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Acunetix/Acunetix_report_sample.xml"
+        test_file_path = "Bandit/bandit_report.json"
         scanner = "acunetix"
         error_message = "Acutenix Scanner Only XML file support"
         redirect_to = "/webscanners/list_scans/"
@@ -308,8 +308,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_dependencycheck_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Dependency-check/dependency-check-report_v5.2.1.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Dependency-check/dependency-check-report_v5.2.1.xml"
+        test_file_path = "Bandit/bandit_report.json"
         scanner = "dependencycheck"
         error_message = "Dependency Check Only LXML file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -319,8 +319,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_checkmarx_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Checkmarx/Checkmarx_v8.9.0.210.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Checkmarx/Checkmarx_v8.9.0.210.xml"
+        test_file_path = "Bandit/bandit_report.json"
         scanner = "checkmarx"
         error_message = "Checkmarx Only XML file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -330,8 +330,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_findbugs_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Findbugs/findbugs_report_v3.1.5.xml"
+        test_file_path = "Bandit/bandit_report.json"
         scanner = "findbugs"
         error_message = "FindBug Only XML file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -341,8 +341,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_bandit_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Bandit/bandit_report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "banditscan"
         error_message = "Bandit Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -352,8 +352,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_clair_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Clair/clair_output.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Clair/clair_output.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "clair"
         error_message = "Clair Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -363,8 +363,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_trivy_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Trivy/trivy-all.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Trivy/trivy-all.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "trivy"
         error_message = "Trivy Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -374,8 +374,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_npmaudit_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Npmaudit/npm_audit_report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Npmaudit/npm_audit_report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "npmaudit"
         error_message = "npm-audit Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -385,8 +385,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_nodejsscan_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Nodejsscan/nodejsscan_report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Nodejsscan/nodejsscan_report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "nodejsscan"
         error_message = "Nodejs Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -396,8 +396,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_semgrepscan_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Semgrep/semgrep-WebGoat.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Semgrep/semgrep-WebGoat.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "semgrepscan"
         error_message = "Semgrep Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -407,8 +407,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_tfsec_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/tfsec/tfsec_report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "tfsec/tfsec_report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "tfsec"
         error_message = "tfsec Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -418,8 +418,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_whitesource_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Whitesource/whitesource-report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Whitesource/whitesource-report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "whitesource"
         error_message = "Whitesource Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -429,8 +429,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_inspec_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Inspec/inspec_report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Inspec/inspec_report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "inspec_scan"
         error_message = "Inspec Scanner Only JSON file support"
         redirect_to = "/inspec/inspec_list/"
@@ -440,8 +440,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_dockle_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Dockle/dockle_report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Dockle/dockle_report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "dockle_scan"
         error_message = "Dockle Scanner Only JSON file support"
         redirect_to = "/dockle/dockle_list/"
@@ -451,8 +451,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_gitlabsast_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Gitlab/gl-sast-report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Gitlab/gl-sast-report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "gitlabsast"
         error_message = "Gitlab SAST Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -462,8 +462,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_gitlabcontainerscan_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Gitlab/gl-container-scanning-report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Gitlab/gl-container-scanning-report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "gitlabcontainerscan"
         error_message = "Gitlab Container Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -473,8 +473,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_gitlabsca_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Gitlab/gl-dependency-scanning-report.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Gitlab/gl-dependency-scanning-report.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "gitlabsca"
         error_message = "Gitlab Dependancy Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -484,8 +484,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_twistlock_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Twistlock/twistlock.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Twistlock/twistlock.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "twistlock"
         error_message = "twistlock Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -495,8 +495,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_brakeman_scan_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Brakeman/brakeman_output.json"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Findbugs/findbugs_report_v3.1.5.xml"
+        file_path = "Brakeman/brakeman_output.json"
+        test_file_path = "Findbugs/findbugs_report_v3.1.5.xml"
         scanner = "brakeman"
         error_message = "brakeman Scanner Only JSON file support"
         redirect_to = "/staticscanners/list_scans/"
@@ -506,8 +506,8 @@ class UploadTest(TestCase):
         )
 
     def test_upload_openvas_report_files(self):
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Openvas/openvas.xml"
-        test_file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Brakeman/brakeman_output.json"
+        file_path = "Openvas/openvas.xml"
+        test_file_path = "Brakeman/brakeman_output.json"
         scanner = "openvas"
         error_message = "OpenVAS Only XML file support"
         redirect_to = "/networkscanners/list_scans/"

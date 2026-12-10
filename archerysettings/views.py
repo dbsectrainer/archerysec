@@ -23,6 +23,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import HttpResponse, render
 from django.urls import reverse
 from jira import JIRA
+from common.audit import audit_request
 from notifications.models import Notification
 from PyBurprestapi import burpscanner
 from rest_framework.permissions import IsAuthenticated
@@ -99,6 +100,13 @@ class EmailSetting(APIView):
             organization=request.user.organization,
         )
         save_setting_info.save()
+        audit_request(
+            request,
+            "settings.updated",
+            object_type="settings",
+            object_id=setting_id,
+            metadata={"scanner": "Email"},
+        )
         return HttpResponseRedirect(reverse("archerysettings:settings"))
 
 
@@ -115,6 +123,9 @@ class DeleteSettings(APIView):
             setting_id=setting_id, organization=request.user.organization
         )
         delete_dat.delete()
+        audit_request(
+            request, "settings.deleted", object_type="settings", object_id=setting_id
+        )
         return HttpResponseRedirect(reverse("archerysettings:settings"))
 
 

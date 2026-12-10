@@ -37,6 +37,7 @@ from rest_framework.views import APIView
 
 from archerysettings.models import BurpSettingDb, SettingsDb
 from jiraticketing.models import jirasetting
+from common.audit import audit_request
 from common.scan_targets import validate_targets
 from common.validation import UnsafeTarget
 from projects.models import ProjectDb
@@ -143,6 +144,13 @@ class BurpSetting(APIView):
             organization=request.user.organization,
         )
         setting_dat.save()
+        audit_request(
+            request,
+            "settings.updated",
+            object_type="settings",
+            object_id=setting_id,
+            metadata={"scanner": "Burp"},
+        )
 
         host = "http://" + burphost + ":" + burport + "/"
 

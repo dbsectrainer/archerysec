@@ -21,6 +21,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.http import HttpResponseRedirect
 from django.shortcuts import HttpResponse, get_object_or_404, render
@@ -34,11 +35,36 @@ from rest_framework.renderers import TemplateHTMLRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from common.audit import audit_request
 from common.throttles import AuthRateThrottle
+from common.tokens import hash_token, token_matches
 from user_management import permissions
 from user_management.models import *
 from user_management.serializers import *
 
+
+
+def _user_from_uid(uid):
+    """Resolve a base64 user id from a link, or None if it is malformed."""
+    try:
+        user_id = force_str(urlsafe_base64_decode(uid))
+        return UserProfile.objects.get(uu_id=user_id)
+    except (
+        ValueError,
+        TypeError,
+        OverflowError,
+        ValidationError,
+        UserProfile.DoesNotExist,
+    ):
+        return None
+
+
+def _token_is_valid(user, token):
+    return (
+        token_matches(user.pass_token, token)
+        and user.token_time is not None
+        and user.token_time >= datetime.now()
+    )
 
 class Users(APIView):
     permission_classes = (
@@ -155,12 +181,15 @@ class InviteUserAPIView(APIView):
             role=role,
         )
         token = default_token_generator.make_token(user)
-        user.pass_token = token
+        user.pass_token = hash_token(token)
         user.token_time = datetime.now() + timedelta(hours=24)
-        user.save()
         user.is_active = False
         user.save()
-        activation_link = self.generate_activation_link(request, user)
+        audit_request(
+            request, "user.invited", object_type="user",
+            object_id=user.uu_id, metadata={"role": str(role)},
+        )
+        activation_link = self.generate_activation_link(request, user, token)
         try:
             send_invitation_email(user.email, activation_link)
             return Response(
@@ -180,9 +209,8 @@ class InviteUserAPIView(APIView):
                 status=status.HTTP_201_CREATED,
             )
 
-    def generate_activation_link(self, request, user):
+    def generate_activation_link(self, request, user, token):
         uid = urlsafe_base64_encode(force_bytes(user.uu_id))
-        token = user.pass_token
         return request.build_absolute_uri(
             reverse("archeryapi:activate-user", kwargs={"uid": uid, "token": token})
         )
@@ -204,19 +232,18 @@ class ResetUserPasswordAPIView(APIView):
         if user is None:
             return Response(generic, status=status.HTTP_200_OK)
         token = default_token_generator.make_token(user)
-        user.pass_token = token
+        user.pass_token = hash_token(token)
         user.token_time = datetime.now() + timedelta(hours=24)
         user.save()
-        activation_link = self.generate_activation_link(request, user)
+        activation_link = self.generate_activation_link(request, user, token)
         try:
             send_invitation_email(user.email, activation_link)
         except Exception:
             pass
         return Response(generic, status=status.HTTP_200_OK)
 
-    def generate_activation_link(self, request, user):
+    def generate_activation_link(self, request, user, token):
         uid = urlsafe_base64_encode(force_bytes(user.uu_id))
-        token = user.pass_token
         return request.build_absolute_uri(
             reverse("archeryapi:reset-password", kwargs={"uid": uid, "token": token})
         )
@@ -227,26 +254,21 @@ class UserActivateAPIView(APIView):
     throttle_classes = (AuthRateThrottle,)
 
     def post(self, request, uid, token):
-        # Decode user ID from the URL
-        user_id = force_str(urlsafe_base64_decode(uid))
-
-        try:
-            # Find the user by user_id
-            user = UserProfile.objects.get(uu_id=user_id)
-
-        except UserProfile.uu_id.DoesNotExist:
+        user = _user_from_uid(uid)
+        if user is None:
             return Response(
                 {"message": "Invalid activation link."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         # Verify the token and check if it has expired
-        if user.pass_token == token and user.token_time >= datetime.now():
+        if _token_is_valid(user, token):
             # Get user data from request body
             password = request.data.get("password")
 
             # Activate the user and set the new password
             user.is_active = True
-            user.pass_token = default_token_generator.make_token(user)
+            user.pass_token = None
+            user.token_time = None
             user.set_password(password)
             user.save()
 
@@ -268,26 +290,20 @@ class UserPasswordResetAPIView(APIView):
     throttle_classes = (AuthRateThrottle,)
 
     def post(self, request, uid, token):
-        # Decode user ID from the URL
-        user_id = force_str(urlsafe_base64_decode(uid))
-
-        try:
-            # Find the user by user_id
-            user = UserProfile.objects.get(uu_id=user_id)
-
-        except UserProfile.uu_id.DoesNotExist:
+        user = _user_from_uid(uid)
+        if user is None:
             return Response(
                 {"message": "Invalid activation link."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         # Verify the token and check if it has expired
-        if user.pass_token == token and user.token_time >= datetime.now():
+        if _token_is_valid(user, token):
             # Get user data from request body
             password = request.data.get("password")
 
             # Activate the user and set the new password
-            user.is_active = True
-            user.pass_token = default_token_generator.make_token(user)
+            user.pass_token = None
+            user.token_time = None
             user.set_password(password)
             user.save()
 
@@ -570,6 +586,10 @@ class OrgAdd(APIView):
 
         save_org = Organization(name=name, description=description)
         save_org.save()
+        audit_request(
+            request, "org.created", object_type="organization",
+            object_id=save_org.uu_id, metadata={"name": name},
+        )
         return HttpResponseRedirect("/users/list_org/")
 
 
@@ -605,6 +625,10 @@ class OrgEdit(APIView):
             description=description,
         )
         if org_add > 0:
+            audit_request(
+                request, "org.updated", object_type="organization",
+                object_id=uu_id, metadata={"name": name},
+            )
             return HttpResponseRedirect("/users/list_org/")
         else:
             return Response(

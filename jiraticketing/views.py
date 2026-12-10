@@ -29,6 +29,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import TemplateHTMLRenderer
 from rest_framework.views import APIView
 
+from common.audit import audit_request
 from archerysettings.models import SettingsDb
 from cloudscanners.models import CloudScansResultsDb
 from jiraticketing.models import jirasetting
@@ -89,6 +90,13 @@ class JiraSetting(APIView):
             organization=request.user.organization,
         )
         setting_dat.save()
+        audit_request(
+            request,
+            "settings.updated",
+            object_type="settings",
+            object_id=setting_id,
+            metadata={"scanner": "Jira"},
+        )
 
         save_data = jirasetting(
             setting_id=setting_id,

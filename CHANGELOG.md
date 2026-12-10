@@ -6,6 +6,70 @@ All notable changes to ArcherySec are documented here. The format follows
 
 ## [Unreleased] — 3.0-beta
 
+### Security (review follow-up)
+
+- **Cross-tenant fixes.** Burp and Arachni result exports are organization-scoped;
+  saving or loading ZAP/Burp/Arachni/Nmap-Vulners/OpenVAS settings no longer
+  deletes, reads or writes other tenants' rows (OpenVAS rows were filed under
+  organization 1); the settings-page email test and all 36 report parsers use
+  the caller's organization for notifications (`email_sch_notify` now requires
+  an organization).
+- **Organization management** (list/add/edit) requires a platform superuser.
+  Previously any tenant Admin could list, create and rename every organization.
+- **Webhooks:** receiver URLs are validated (http/https only; no metadata,
+  loopback, private or rebinding addresses) when saved and again at delivery;
+  redirects are not followed; signing secrets are encrypted at rest.
+- **Scheduled scans** pass the same target policy (and emit the same audit
+  events) as interactive launches.
+- **API keys:** the plaintext-key lookup is removed; v1 enforces `v1:read` /
+  `v1:write` for keys that declare scopes (keys with no scopes keep full
+  access); repeated failed key lookups lock the client address out
+  (`API_KEY_FAILURE_LIMIT`, default 20 per 5 minutes); rotation can reset expiry.
+- **Uploads:** `ARCHERYSEC_MAX_UPLOAD_SIZE` is enforced on report upload and the
+  v1 upload API (HTTP 413); an unknown project returns 404 instead of 500.
+- **Rate limits:** a default per-user/IP throttle (`V1_RATE_LIMIT`, default
+  `5000/hour`) now covers v1 and legacy API views.
+- **Invite and password-reset tokens** are stored as SHA-256 digests, are
+  single-use and expire. A password reset no longer reactivates a disabled
+  account, and malformed links return 400 instead of 500.
+- **Audit events** for organization create/update, API key create/rotate/delete,
+  scanner/integration settings changes, and user invites.
+
+### Fixed
+
+- `risk-accept` with a timezone-aware `until` returned HTTP 500.
+- `PATCH /api/v2/findings/{id}/` with an unknown or foreign `assignee` returned
+  HTTP 500; it now returns 400.
+- Reimport upgrades the SLA due date when severity increases (manually set SLAs
+  are preserved).
+- Legacy `created_time` columns now record creation time (`auto_now_add`)
+  instead of the last save.
+- `DisableAPIKey` filtered on a non-existent field.
+
+### Added
+
+- `manage.py backfill_findings --rollback [--dry-run]`.
+- `expire_risk_acceptances` Celery beat task (hourly) that reopens findings whose
+  risk acceptance has expired.
+- `bin/archerysec` command (`import`, `importers`, `check-importers`, `backfill`).
+- Unique constraint on scans with an external id.
+
+### Changed
+
+- Legacy parser tests use vendored sample reports; the suite no longer needs
+  network access.
+- Removed unused legacy files (`poetry.lock`, `Dockerfile-alpine`, `setup.bat`,
+  the Python 2 init scripts and the dead `integration-test.yml` workflow).
+
+### Upgrade notes
+
+- Run `migrate`: new migrations encrypt webhook secrets, widen audit actions,
+  add the scan constraint and switch legacy `created_time` fields.
+- Invite/reset links issued before the upgrade stop working; request new ones.
+- Organization management now needs a superuser account.
+- API keys created with scopes but no `v1:*` scope can no longer call v1
+  endpoints. Add `v1:read`/`v1:write` or leave scopes empty.
+
 ### Added
 
 - SSRF-aware scanner target policy: metadata/loopback/private targets are

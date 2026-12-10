@@ -12,6 +12,7 @@ import hashlib
 from dataclasses import dataclass, field
 
 from django.db import transaction
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from findings.fingerprints import (compute_finding_fingerprint,
@@ -223,7 +224,12 @@ def run_backfill(organization, *, sources=None, dry_run=False, limit=None, creat
                         organization=organization,
                         asset_type=source.asset_type,
                         identifier=asset_identifier,
-                        defaults={"name": asset_identifier},
+                        # Marks backfill-created assets so rollback can tell
+                        # them apart from pre-existing ones.
+                        defaults={
+                            "name": asset_identifier,
+                            "metadata": {"legacy_source": source.name},
+                        },
                     )
                     external_id = f"{source.name}:{row.scan_id}"
                     scan, _ = Scan.objects.for_organization(organization).get_or_create(
@@ -297,4 +303,112 @@ def run_backfill(organization, *, sources=None, dry_run=False, limit=None, creat
                 except Exception as exc:  # one bad legacy row must not stop the run
                     report.add(source.name, error=exc)
                     report.skipped += 1
+    return report
+
+
+@dataclass
+class RollbackReport:
+    dry_run: bool = False
+    scans: int = 0
+    occurrences: int = 0
+    findings_deleted: int = 0
+    findings_kept_triaged: int = 0
+    findings_kept_shared: int = 0
+    assets_deleted: int = 0
+
+    def as_dict(self):
+        return {
+            "dry_run": self.dry_run,
+            "scans": self.scans,
+            "occurrences": self.occurrences,
+            "findings_deleted": self.findings_deleted,
+            "findings_kept_triaged": self.findings_kept_triaged,
+            "findings_kept_shared": self.findings_kept_shared,
+            "assets_deleted": self.assets_deleted,
+        }
+
+
+def _is_triaged(finding):
+    return bool(
+        finding.status_history.exists()
+        or finding.notes.exists()
+        or finding.assignee_id
+        or finding.risk_accepted_by_id
+    )
+
+
+def rollback_backfill(organization, *, sources=None, dry_run=False):
+    """Undo ``run_backfill`` for one organization.
+
+    Removes the backfill scans and their occurrences, then removes findings
+    that exist only because of the backfill. Findings that have since been
+    triaged (status history, notes, assignee, risk acceptance) or that are also
+    observed by a non-backfill scan are kept, as are assets that were not
+    created by the backfill. Legacy tables are never touched.
+    """
+    report = RollbackReport(dry_run=dry_run)
+    scans = Scan.objects.for_organization(organization).filter(
+        importer_name="legacy-backfill"
+    )
+    if sources:
+        scans = scans.filter(scanner__in=sources)
+    scan_ids = list(scans.values_list("pk", flat=True))
+    report.scans = len(scan_ids)
+    if not scan_ids:
+        return report
+
+    occurrences = FindingOccurrence.objects.for_organization(organization).filter(
+        scan_id__in=scan_ids
+    )
+    report.occurrences = occurrences.count()
+    finding_ids = set(occurrences.values_list("finding_id", flat=True))
+    asset_ids = set(scans.values_list("asset_id", flat=True))
+
+    candidates = list(
+        Finding.objects.for_organization(organization)
+        .filter(pk__in=finding_ids)
+        .annotate(
+            remaining=Count("occurrences", filter=~Q(occurrences__scan_id__in=scan_ids))
+        )
+    )
+    deletable = []
+    for finding in candidates:
+        asset_ids.add(finding.asset_id)
+        if finding.remaining > 0 or not (finding.metadata or {}).get("legacy_source"):
+            report.findings_kept_shared += 1
+        elif _is_triaged(finding):
+            report.findings_kept_triaged += 1
+        else:
+            deletable.append(finding.pk)
+    report.findings_deleted = len(deletable)
+
+    def _orphan_backfill_assets(pending_finding_ids):
+        orphans = []
+        for asset in Asset.objects.for_organization(organization).filter(
+            pk__in=asset_ids
+        ):
+            if not (asset.metadata or {}).get("legacy_source"):
+                continue
+            has_findings = (
+                Finding.objects.filter(asset=asset)
+                .exclude(pk__in=pending_finding_ids)
+                .exists()
+            )
+            has_other_scans = Scan.objects.filter(asset=asset).exclude(
+                pk__in=scan_ids
+            ).exists()
+            if not has_findings and not has_other_scans:
+                orphans.append(asset.pk)
+        return orphans
+
+    if dry_run:
+        report.assets_deleted = len(_orphan_backfill_assets(deletable))
+        return report
+
+    with transaction.atomic():
+        scans.delete()  # cascades to the backfill occurrences
+        Finding.objects.for_organization(organization).filter(pk__in=deletable).delete()
+        orphan_assets = _orphan_backfill_assets([])
+        Asset.objects.for_organization(organization).filter(pk__in=orphan_assets).delete()
+        report.assets_deleted = len(orphan_assets)
     return report

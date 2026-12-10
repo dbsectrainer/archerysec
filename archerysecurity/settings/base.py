@@ -261,7 +261,9 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_CLASSES": ("common.throttles.V1RateThrottle",),
     "DEFAULT_THROTTLE_RATES": {
+        "v1": os.getenv("V1_RATE_LIMIT", "5000/hour"),
         "v2": os.getenv("V2_RATE_LIMIT", "1000/hour"),
         "auth": os.getenv("AUTH_RATE_LIMIT", "20/min"),
     },
@@ -299,6 +301,13 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+# Maintenance jobs synced into the database scheduler at beat start-up.
+CELERY_BEAT_SCHEDULE = {
+    "expire-risk-acceptances": {
+        "task": "findings.tasks.expire_risk_acceptances",
+        "schedule": 3600.0,
+    },
+}
 CELERY_TIMEZONE = TIME_ZONE
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
@@ -323,6 +332,8 @@ DATA_UPLOAD_MAX_NUMBER_FILES = env_int("DATA_UPLOAD_MAX_NUMBER_FILES", 100)
 # Application-level limit used by report upload and import validation.
 # Kept as a setting so deployments can tune it without a code change.
 ARCHERYSEC_MAX_UPLOAD_SIZE = env_int("ARCHERYSEC_MAX_UPLOAD_SIZE", 52428800)
+# Failed X-API-Key lookups allowed per client address per 5 minutes.
+API_KEY_FAILURE_LIMIT = env_int("API_KEY_FAILURE_LIMIT", 20)
 ARCHERYSEC_ALLOWED_IMAGE_TYPES = ("image/jpeg", "image/png")
 
 # Fernet key(s) for scanner/Jira credentials at rest. The first key encrypts;

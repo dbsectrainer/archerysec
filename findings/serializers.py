@@ -112,6 +112,19 @@ class FindingTriageSerializer(serializers.Serializer):
     tags = serializers.ListField(child=serializers.CharField(), required=False)
     sla_due = serializers.DateTimeField(required=False, allow_null=True)
 
+    def validate_assignee(self, value):
+        if value is None or self.instance is None:
+            return value
+        from user_management.models import UserProfile
+
+        if not UserProfile.objects.filter(
+            uu_id=value, organization=self.instance.organization
+        ).exists():
+            raise serializers.ValidationError(
+                "Assignee not found in this organization."
+            )
+        return value
+
     def update(self, instance, validated_data):
         assignee_id = validated_data.pop("assignee", "__unset__")
         if assignee_id != "__unset__":

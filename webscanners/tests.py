@@ -16,7 +16,7 @@
 
 import logging
 
-import requests
+from tests.sample_reports import sample_report
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 
@@ -118,9 +118,9 @@ class WebScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
+        file_path = "OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="zap.xml",
@@ -180,9 +180,9 @@ class WebScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
+        file_path = "OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="zap.xml",
@@ -320,9 +320,9 @@ class WebScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
+        file_path = "OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="zap.xml",
@@ -390,9 +390,9 @@ class WebScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
+        file_path = "OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="zap.xml",
@@ -434,9 +434,9 @@ class WebScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
+        file_path = "OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="zap.xml",
@@ -489,9 +489,9 @@ class WebScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
+        file_path = "OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="zap.xml",
@@ -592,9 +592,9 @@ class WebScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
+        file_path = "OWASP-ZAP/OWASP-ZAP-v2.7.0.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="zap.xml",

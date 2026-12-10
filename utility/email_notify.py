@@ -4,15 +4,16 @@ from django.core.mail import send_mail
 from archerysettings.models import EmailDb
 
 
-def email_sch_notify(subject, message, organization=None):
+def email_sch_notify(subject, message, organization):
     to_mail = ""
-    all_email = EmailDb.objects.all()
-    if organization is not None:
-        all_email = all_email.filter(organization=organization)
+    if organization is None:
+        raise ValueError("email_sch_notify requires an organization")
+    all_email = EmailDb.objects.filter(organization=organization)
     for email in all_email:
         to_mail = email.recipient_list
 
-    print(to_mail)
+    if not to_mail:
+        return False
     email_from = settings.EMAIL_HOST_USER
     recipient_list = [to_mail]
     try:

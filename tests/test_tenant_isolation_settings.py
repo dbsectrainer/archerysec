@@ -169,5 +169,4 @@ class TenantIsolationSettingsTest(TestCase):
         )
         with mock.patch("utility.email_notify.send_mail") as send:
             email_sch_notify("s", "m", organization=self.org_b)
-        recipients = send.call_args[0][3]
-        self.assertNotIn("a-recipient@example.com", recipients)
+        send.assert_not_called()

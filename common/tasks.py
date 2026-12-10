@@ -8,6 +8,7 @@ functions rely on without pretending that a worker has an HTTP request.
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 
 from celery import shared_task
@@ -46,6 +47,24 @@ def _schedule_owner(schedule):
     )
 
 
+def _target_blocked(target, request, scanner):
+    """Apply the SSRF target policy; return a result dict if blocked, else None.
+
+    Scheduled scans bypass the web views, so they must pass the same guard
+    (and emit the same audit events) as interactive launches.
+    """
+    from common.scan_targets import validate_targets
+    from common.validation import UnsafeTarget
+
+    targets = [t for t in re.split(r"[,\s]+", target or "") if t]
+    try:
+        validate_targets(targets or [""], request=request, scanner=scanner)
+    except UnsafeTarget as exc:
+        logger.warning("Scheduled %s scan blocked by target policy: %s", scanner, exc)
+        return {"status": "blocked", "scanner": scanner, "reason": str(exc)}
+    return None
+
+
 @shared_task(bind=True, max_retries=2, default_retry_delay=300)
 def run_web_scheduled_scan(self, schedule_id):
     """Run one user-defined web scan schedule."""
@@ -74,6 +93,9 @@ def run_web_scheduled_scan(self, schedule_id):
     request = WorkerRequest(user)
     scan_id = uuid.uuid4()
     scanner = (schedule.scanner or "").strip()
+    blocked = _target_blocked(schedule.target, request, scanner)
+    if blocked is not None:
+        return blocked
 
     if scanner == "zap_scan":
         from webscanners.zapscanner.views import launch_zap_scan
@@ -139,12 +161,17 @@ def run_network_scheduled_scan(self, schedule_id):
 
     from networkscanners.views import openvas_scanner
 
+    request = WorkerRequest(user)
+    blocked = _target_blocked(schedule.target, request, scanner)
+    if blocked is not None:
+        return blocked
+
     openvas_scanner(
         scan_ip=schedule.target,
         project_id=project.id,
         sel_profile="",
         user=user,
-        request=WorkerRequest(user),
+        request=request,
     )
     return {
         "status": "ok",

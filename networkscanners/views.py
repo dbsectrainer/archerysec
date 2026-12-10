@@ -50,6 +50,7 @@ from networkscanners.serializers import (NetworkScanDbSerializer,
                                          NetworkScanResultsDbSerializer,
                                          OpenvasScansSerializer,
                                          OpenvasSettingsSerializer)
+from common.audit import audit_request
 from common.scan_targets import validate_targets
 from common.validation import UnsafeTarget
 from projects.models import ProjectDb
@@ -305,6 +306,13 @@ class OpenvasDetails(APIView):
             organization=request.user.organization,
         )
         save_settings_data.save()
+        audit_request(
+            request,
+            "settings.updated",
+            object_type="settings",
+            object_id=setting_id,
+            metadata={"scanner": "Openvas"},
+        )
 
         sel_profile = ""
 
@@ -545,6 +553,10 @@ class OpenvasSettingEnableDetails(APIView):
 
         save_nv_setting.nmap_vulners(
             enabled=nv_enabled, version=nv_version, online=nv_online, timing=nv_timing
+        )
+        audit_request(
+            request, "settings.updated", object_type="settings",
+            metadata={"scanner": "NmapVulners"},
         )
 
         return HttpResponseRedirect(reverse("archerysettings:settings"))

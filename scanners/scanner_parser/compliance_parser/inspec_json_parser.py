@@ -158,7 +158,9 @@ def inspec_report_json(data, project_id, scan_id, request):
                 % (scan_id, total_vul, inspec_failed, inspec_failed, inspec_skipped)
             )
 
-            email_sch_notify(subject=subject, message=message)
+            email_sch_notify(
+        subject=subject, message=message, organization=organization
+    )
 
 
 parser_header_dict = {

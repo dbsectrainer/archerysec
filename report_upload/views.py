@@ -35,6 +35,7 @@ from cloudscanners.models import CloudScansDb
 from compliance.models import DockleScanDb, InspecScanDb
 from networkscanners.models import NetworkScanDb
 from projects.models import ProjectDb
+from common.uploads import UploadTooLarge, enforce_upload_size
 from scanners.scanner_parser import scanner_parser
 from scanners.scanner_parser.network_scanner import OpenVas_Parser
 from staticscanners.models import StaticScansDb
@@ -78,6 +79,11 @@ class Upload(APIView):
         project_id = project["id"]
         scanner = request.POST.get("scanner")
         file = request.FILES["file"]
+        try:
+            enforce_upload_size(file.size)
+        except UploadTooLarge:
+            messages.error(request, "Uploaded report exceeds the maximum allowed size")
+            return HttpResponseRedirect(reverse("report_upload:upload"))
         target = request.POST.get("target")
         scan_id = uuid.uuid4()
         scan_status = "100"

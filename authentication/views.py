@@ -18,7 +18,7 @@ import base64
 import os
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import jwt
 from django.conf import settings
@@ -45,6 +45,7 @@ from stronghold.decorators import public
 from authentication.models import *
 from authentication.serializers import *
 from common.functions import current_epoch, epoch_to_date
+from common.tokens import hash_token, token_matches
 from common.throttles import AuthRateThrottle
 from user_management import permissions
 from user_management.models import *
@@ -160,7 +161,8 @@ class ForgotPassword(APIView):
 
         # Update token in database
         user_detail = UserProfile.objects.filter(email=email).update(
-            pass_token=tokenInLink, token_time=epoch_to_date(int(time.time()))
+            pass_token=hash_token(tokenInLink),
+            token_time=datetime.now() + timedelta(hours=1),
         )
 
         # Never disclose whether an account exists.
@@ -191,7 +193,11 @@ class ResetPassword(APIView):
         if invalid_token == False and re.search(regex, user_detail[0]):
             try:
                 user = UserProfile.objects.get(email=user_detail[0])
-                if user.pass_token == user_detail[2]:
+                if (
+                    token_matches(user.pass_token, user_detail[2])
+                    and user.token_time is not None
+                    and user.token_time >= datetime.now()
+                ):
                     user.set_password(user_password)
                     user.pass_token = None
                     user.token_time = None

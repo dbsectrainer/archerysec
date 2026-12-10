@@ -57,7 +57,8 @@ COPY --from=builder --chown=archerysec:archerysec /app /app
 # The copied tree sits on a root-owned WORKDIR; make the writable runtime
 # locations (media, collected static, gunicorn temp home) owned by the app user.
 RUN mkdir -p /app/media /app/static /app/nikto_result \
-    && chown -R archerysec:archerysec /app
+    && chown -R archerysec:archerysec /app \
+    && ln -s /app/bin/archerysec /usr/local/bin/archerysec
 
 USER archerysec
 

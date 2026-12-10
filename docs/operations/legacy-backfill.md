@@ -70,18 +70,27 @@ and row ids before treating the migration as complete.
 ## Rollback
 
 The backfill only inserts canonical rows; it never mutates legacy tables.
-Delete the backfill rows to roll back:
+Preview, then roll back, per organization (optionally per `--source`):
 
 ```bash
-uv run python manage.py shell -c "
-from findings.models import Scan
-Scan.objects.filter(importer_name='legacy-backfill').delete()
-"
+uv run python manage.py backfill_findings --organization 1 --rollback --dry-run
+uv run python manage.py backfill_findings --organization 1 --rollback
 ```
 
-Deleting a `Scan` cascades to its occurrences; findings shared with API v2
-imports remain. For a full rollback, restore the database backup taken before
-the run. Always take one:
+Rollback removes the backfill scans and their occurrences, then removes the
+findings that exist only because of the backfill. It deliberately **keeps**:
+
+- findings that have since been triaged (status history, notes, an assignee, or
+  a risk acceptance) — reported as `findings_kept_triaged`;
+- findings also observed by a non-backfill scan, or not created by the
+  backfill — reported as `findings_kept_shared`;
+- assets that already existed. Assets created by the backfill are marked with
+  `metadata.legacy_source` and removed only when nothing else uses them. Assets
+  created by a backfill run made **before** this marker existed carry no marker
+  and are left in place.
+
+The command is idempotent. Always take a database backup first; a restore is
+the only way to undo a rollback:
 
 ```bash
 docker compose exec -T db pg_dump -Fc -U "$DB_USER" "$DB_NAME" > pre-backfill.dump

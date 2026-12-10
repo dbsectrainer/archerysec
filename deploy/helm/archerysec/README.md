@@ -24,7 +24,9 @@ helm upgrade --install archerysec deploy/helm/archerysec \
 - No NetworkPolicy, PodDisruptionBudget, HPA, or topology spread constraints.
 - Media uses an `emptyDir` unless a storage class is supplied; multi-replica
   web pods then share no uploads unless RWX storage is configured.
-- No object-storage (S3/MinIO) configuration for raw reports yet.
+- No first-class values for S3/MinIO raw-report storage. The application supports
+  it (`ARCHERYSEC_STORAGE_BACKEND=s3` plus the `AWS_*` variables) but the chart does
+  not template those variables yet.
 - The scanner-runner is not part of this chart; see
   [the scanner-runner design](../../../docs/security/scanner-runner-design.md).
 

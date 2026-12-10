@@ -31,7 +31,7 @@ class ZapSettingsDb(models.Model):
     zap_port = models.IntegerField(blank=False, null=False, default=8090)
     enabled = models.BooleanField(blank=False, null=False)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -56,7 +56,7 @@ class ArachniSettingsDb(models.Model):
     arachni_port = models.TextField(blank=True, null=True)
     arachni_user = models.TextField(blank=True, null=True)
     arachni_pass = EncryptedTextField(blank=True, null=True)
-    created_time = models.DateTimeField(auto_now=True, blank=True)
+    created_time = models.DateTimeField(auto_now_add=True, blank=True)
     created_by = models.ForeignKey(
         UserProfile,
         on_delete=models.SET_NULL,
@@ -79,7 +79,7 @@ class BurpSettingDb(models.Model):
     burp_port = models.TextField(blank=True, null=True)
     burp_api_key = EncryptedTextField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -106,7 +106,7 @@ class OpenvasSettingDb(models.Model):
     user = models.TextField(blank=True, null=True)
     password = EncryptedTextField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -135,7 +135,7 @@ class NmapVulnersSettingDb(models.Model):
     # -T4 | Set timing template (higher is faster)
     timing = models.IntegerField(blank=False, null=False, default=0)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -160,7 +160,7 @@ class EmailDb(models.Model):
     message = models.TextField(blank=True, null=True)
     recipient_list = models.TextField(blank=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -185,7 +185,7 @@ class SettingsDb(models.Model):
     setting_scanner = models.TextField(blank=True, null=True)
     setting_status = models.BooleanField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(

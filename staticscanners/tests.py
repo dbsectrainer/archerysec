@@ -16,7 +16,7 @@
 
 import logging
 
-import requests
+from tests.sample_reports import sample_report
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 
@@ -118,9 +118,9 @@ class StaticScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Bandit/bandit_report.json"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.json",
@@ -178,9 +178,9 @@ class StaticScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Bandit/bandit_report.json"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.json",
@@ -316,9 +316,9 @@ class StaticScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Bandit/bandit_report.json"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.json",
@@ -384,9 +384,9 @@ class StaticScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Bandit/bandit_report.json"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.json",
@@ -428,9 +428,9 @@ class StaticScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Bandit/bandit_report.json"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.json",
@@ -485,9 +485,9 @@ class StaticScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Bandit/bandit_report.json"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.json",
@@ -585,9 +585,9 @@ class StaticScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Bandit/bandit_report.json"
+        file_path = "Bandit/bandit_report.json"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.json",

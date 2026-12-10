@@ -49,7 +49,7 @@ class NetworkScanDb(models.Model):
     scanner = models.TextField(blank=True, null=True)
 
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -96,7 +96,7 @@ class NetworkScanResultsDb(models.Model):
     note = models.TextField(null=True, blank=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -128,7 +128,7 @@ class TaskScheduleDb(models.Model):
     periodic_task = models.TextField(blank=True, null=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(

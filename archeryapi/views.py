@@ -42,6 +42,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from archeryapi.models import OrgAPIKey
+from common.audit import audit_request
+from common.uploads import UploadTooLarge, enforce_upload_size
 from archeryapi.serializers import (GenericScanResultsDbSerializer,
                                     JiraLinkSerializer, OrgAPIKeySerializer)
 from cicd.models import CicdDb
@@ -256,20 +258,36 @@ class UploadScanResult(APIView):
 
     def post(self, request, format=None):
         date_time = datetime.datetime.now()
+        upload = request.data.get("filename")
+        try:
+            if isinstance(upload, UploadedFile):
+                enforce_upload_size(upload.size)
+            elif isinstance(upload, (str, bytes)):
+                enforce_upload_size(len(upload))
+        except UploadTooLarge:
+            return Response(
+                {"error": "Uploaded report exceeds the maximum allowed size"},
+                status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            )
+        if isinstance(upload, UploadedFile):
+            file = upload.read().decode("utf-8")
+        else:
+            file = upload
+
         project_uu_id = request.data.get("project_id")
-        project_id = (
+        project_row = (
             ProjectDb.objects.filter(
                 uu_id=project_uu_id, organization=request.user.organization
             )
             .values("id")
-            .get()["id"]
+            .first()
         )
+        if project_row is None:
+            return Response(
+                {"error": "Project not found"}, status=status.HTTP_404_NOT_FOUND
+            )
+        project_id = project_row["id"]
         scanner = request.data.get("scanner")
-        if isinstance(request.data.get("filename"), UploadedFile):
-            file = request.data.get("filename").read().decode("utf-8")
-        else:
-            file = request.data.get("filename")
-
         scan_url = request.data.get("scan_url")
         scan_id = uuid.uuid4()
         scan_status = "100"
@@ -471,6 +489,10 @@ class APIKey(APIView):
 
         name = request.POST.get("name")
         key_object, api_key = create_api_key(user=user, name=name)
+        audit_request(
+            request, "api_key.created", object_type="api_key",
+            object_id=key_object.uu_id, metadata={"name": name},
+        )
         messages.success(
             request,
             "API key created. Copy it now; it will not be shown again: %s" % api_key,
@@ -498,6 +520,10 @@ class RotateAPIKey(APIView):
                 {"message": "API key not found"}, status=status.HTTP_404_NOT_FOUND
             )
         raw_key = rotate_api_key(key_object)
+        audit_request(
+            request, "api_key.rotated", object_type="api_key",
+            object_id=key_object.uu_id,
+        )
         return Response(
             {
                 "message": "API key rotated; copy it now",
@@ -515,11 +541,7 @@ class DisableAPIKey(APIView):
     )
 
     def put(self, request, api_key_uuid):
-        user = request.user
-        current_org = user.organization
-
         key_object = OrgAPIKey.objects.filter(
-            org_subscription=current_org,
             is_active=True,
             uu_id=api_key_uuid,
             organization=request.user.organization,
@@ -578,7 +600,12 @@ class DeleteAPIKey(APIView):
             item = OrgAPIKey.objects.filter(
                 uu_id=uu_id, organization=request.user.organization
             )
-            item.delete()
+            deleted, _ = item.delete()
+            if deleted:
+                audit_request(
+                    request, "api_key.deleted", object_type="api_key",
+                    object_id=uu_id,
+                )
         return HttpResponseRedirect("/api/access-key/")
 
 

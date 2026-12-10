@@ -68,3 +68,32 @@ def deliver_webhook(self, delivery_id):
         if self.request.retries < self.max_retries:
             raise self.retry(exc=exc)
         return "failed"
+
+
+@shared_task
+def expire_risk_acceptances():
+    """Reopen findings whose risk acceptance has expired.
+
+    Runs across all organizations; each reopen is recorded in the finding's
+    status history and the audit log.
+    """
+    from django.utils import timezone
+
+    from findings.models import Finding, FindingStatus
+    from findings.services import transition_status
+
+    expired = Finding.objects.filter(
+        status=FindingStatus.RISK_ACCEPTED,
+        risk_accepted_until__isnull=False,
+        risk_accepted_until__lte=timezone.now(),
+    )
+    reopened = 0
+    for finding in expired.iterator():
+        transition_status(
+            finding,
+            FindingStatus.OPEN,
+            actor=None,
+            note="Risk acceptance expired",
+        )
+        reopened += 1
+    return {"reopened": reopened}

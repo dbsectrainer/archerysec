@@ -43,7 +43,7 @@ class InspecScanDb(models.Model):
     inspec_skipped = models.IntegerField(blank=True, null=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -121,7 +121,7 @@ class InspecScanResultsDb(models.Model):
     username = models.CharField(max_length=256, null=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -163,7 +163,7 @@ class DockleScanDb(models.Model):
     username = models.CharField(max_length=256, null=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -211,7 +211,7 @@ class DockleScanResultsDb(models.Model):
     alerts = models.TextField(blank=True, null=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(

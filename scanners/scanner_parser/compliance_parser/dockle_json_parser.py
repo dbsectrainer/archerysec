@@ -105,7 +105,9 @@ def dockle_report_json(data, project_id, scan_id, request):
         % (scan_id, total_vul, dockle_failed, dockle_warn, dockle_passed)
     )
 
-    email_sch_notify(subject=subject, message=message)
+    email_sch_notify(
+        subject=subject, message=message, organization=organization
+    )
 
 
 parser_header_dict = {

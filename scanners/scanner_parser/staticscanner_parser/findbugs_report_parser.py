@@ -281,7 +281,9 @@ class FindsecbugsParser(object):
             % (self.scan_id, total_vul, total_high, total_medium, total_low)
         )
 
-        email_sch_notify(subject=subject, message=message)
+        email_sch_notify(
+        subject=subject, message=message, organization=organization
+    )
 
 
 parser_header_dict = {

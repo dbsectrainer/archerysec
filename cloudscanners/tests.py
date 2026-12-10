@@ -16,7 +16,7 @@
 
 import logging
 
-import requests
+from tests.sample_reports import sample_report
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 
@@ -118,9 +118,9 @@ class CloudScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Prisma%20CSPM/prisma-report-sample.csv"
+        file_path = "Prisma CSPM/prisma-report-sample.csv"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.csv",
@@ -178,9 +178,9 @@ class CloudScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Prisma%20CSPM/prisma-report-sample.csv"
+        file_path = "Prisma CSPM/prisma-report-sample.csv"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.csv",
@@ -316,9 +316,9 @@ class CloudScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Prisma%20CSPM/prisma-report-sample.csv"
+        file_path = "Prisma CSPM/prisma-report-sample.csv"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.csv",
@@ -384,9 +384,9 @@ class CloudScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Prisma%20CSPM/prisma-report-sample.csv"
+        file_path = "Prisma CSPM/prisma-report-sample.csv"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.csv",
@@ -426,9 +426,9 @@ class CloudScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Prisma%20CSPM/prisma-report-sample.csv"
+        file_path = "Prisma CSPM/prisma-report-sample.csv"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.csv",
@@ -479,9 +479,9 @@ class CloudScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Prisma%20CSPM/prisma-report-sample.csv"
+        file_path = "Prisma CSPM/prisma-report-sample.csv"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.csv",
@@ -579,9 +579,9 @@ class CloudScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Prisma%20CSPM/prisma-report-sample.csv"
+        file_path = "Prisma CSPM/prisma-report-sample.csv"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.csv",

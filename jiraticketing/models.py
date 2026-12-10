@@ -30,7 +30,7 @@ class jirasetting(models.Model):
     jira_username = EncryptedTextField(blank=True, null=True)
     jira_password = EncryptedTextField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(

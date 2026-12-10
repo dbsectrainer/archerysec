@@ -53,7 +53,7 @@ class CicdDb(models.Model):
     low_vul = models.IntegerField(blank=True, null=True)
     info_vul = models.IntegerField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -76,7 +76,7 @@ class ScannerCommand(models.Model):
     scanner = models.CharField(max_length=50, blank=True)
     command = models.TextField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(

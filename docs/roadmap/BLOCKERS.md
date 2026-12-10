@@ -1,9 +1,9 @@
 # Remaining blockers (Phases 0–2)
 
 **As of:** 2026-12-10
-**State:** all code, test, CI, container, and documentation work available to this
-workstream is complete. Seven roadmap checkboxes and the G0 staffing gate
-remain; every one requires a human action or repository release permission.
+**State:** seven roadmap checkboxes and the G0 staffing gate remain and each
+requires a human action or repository release permission. Separately, a short
+list of engineering gaps is still open (see EXECUTION-STATUS).
 
 | ID  | Blocked item                                         | Why it cannot be completed here                                                                                                                                                               | What is ready                                                                                                 | Unblock action                                                                      |
 | --- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -16,19 +16,25 @@ remain; every one requires a human action or repository release permission.
 | B7  | 3.0-beta is released with a migration guide          | Requires release rights and the G0/G1 gates above                                                                                                                                             | [3.0-beta migration guide](../releases/3.0-beta-migration.md), release checklist                              | Maintainer releases after gates pass                                                |
 | G0  | Two maintainers + one security reviewer committed    | Organizational commitment; cannot be manufactured                                                                                                                                             | Governance roster template, recommendation                                                                    | Named people commit for six months                                                  |
 
-## Evidence that the unblocked work is complete
+## Status of the unblocked work
 
-- 205 tests pass on SQLite and PostgreSQL 16; ruff and migration-drift checks
-  are clean; `check --deploy` reports 0 issues.
+- 276 tests pass on SQLite, including with outbound HTTP blocked; ruff,
+  migration-drift and `check --deploy` checks are clean. PostgreSQL 16 runs in
+  CI and was not re-run in the latest review.
 - Docker image builds and serves `/api/v1/`; Compose stack (web/worker/beat/
-  PostgreSQL/Redis) reaches healthy in ~24.5 s and imports a finding.
-- Helm chart lints/renders; SBOM generation works; importer conformance is
-  21/21 plus 10 real-world reports.
+  PostgreSQL/Redis) reaches healthy and imports a finding (measured earlier;
+  not re-measured after the review changes).
+- Importer conformance is 21/21 on a shallow check plus 10 real-world reports.
+- **Not everything engineering-side is finished.** A follow-up review found and
+  fixed cross-tenant and API-key gaps, but a list of engineering gaps remains:
+  see [Known gaps](EXECUTION-STATUS.md#known-gaps-not-closed).
 - Details: [EXECUTION-STATUS.md](EXECUTION-STATUS.md),
   [baseline report](../reports/2026-12-10-baseline.md).
 
 ## Decision
 
-The code objective is delivered, but the roadmap's Phase 0–2 gates and release
-criteria are not met. Per the goal policy, this workstream is **blocked on
-human/release actions**, not on further implementation.
+The roadmap's Phase 0–2 gates and release criteria are not met. The items in
+the table above are blocked on human/release actions; the engineering gaps in
+EXECUTION-STATUS are not blocked and can proceed in parallel. Nothing should be
+tagged or advertised as 2.0.7, 2.1 or 3.0-beta until the cross-tenant fixes in
+this branch are on the release branch.

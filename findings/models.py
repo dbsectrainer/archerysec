@@ -13,15 +13,7 @@ from django.utils import timezone
 
 from common.fields import EncryptedTextField
 from findings.managers import OrganizationScopedManager
-
-
-class Severity(models.TextChoices):
-    CRITICAL = "critical", "Critical"
-    HIGH = "high", "High"
-    MEDIUM = "medium", "Medium"
-    LOW = "low", "Low"
-    INFO = "info", "Info"
-    UNKNOWN = "unknown", "Unknown"
+from findings.severity_levels import Severity  # noqa: F401  (re-exported)
 
 
 class FindingStatus(models.TextChoices):
@@ -185,6 +177,15 @@ class Scan(TenantModel):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            # Scans that carry an external id (legacy backfill, scanner job id)
+            # are idempotent: one row per (organization, importer, external id).
+            models.UniqueConstraint(
+                fields=["organization", "importer_name", "external_id"],
+                condition=~models.Q(external_id=""),
+                name="findings_scan_unique_external_id",
+            )
+        ]
         indexes = [
             models.Index(fields=["organization", "scanner"]),
             models.Index(fields=["organization", "status"]),
@@ -405,6 +406,13 @@ class AuditEvent(TenantModel):
         ("scan.launched", "Scan launched"),
         ("scan.blocked", "Scan blocked by target policy"),
         ("export.requested", "Export requested"),
+        ("org.created", "Organization created"),
+        ("org.updated", "Organization updated"),
+        ("api_key.rotated", "API key rotated"),
+        ("api_key.deleted", "API key deleted"),
+        ("settings.updated", "Scanner or integration settings updated"),
+        ("settings.deleted", "Scanner or integration settings deleted"),
+        ("user.invited", "User invited"),
     ]
 
     actor = models.ForeignKey(
@@ -452,7 +460,7 @@ class WebhookEndpoint(TenantModel):
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     url = models.URLField(max_length=2048)
     description = models.CharField(max_length=255, blank=True)
-    secret = models.CharField(max_length=128)
+    secret = EncryptedTextField()
     events = models.JSONField(default=list, blank=True)
     is_active = models.BooleanField(default=True)
 

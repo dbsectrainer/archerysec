@@ -8,7 +8,7 @@ from pathlib import Path
 from django.conf import settings
 from django.test import Client, SimpleTestCase, TestCase
 
-from archeryapi.models import OrgAPIKey
+from archeryapi.keys import create_api_key
 from projects.models import ProjectDb
 from user_management.models import Organization, UserProfile
 
@@ -90,12 +90,7 @@ class ApiKeyIsolationTest(TestCase):
             name="B", email="b@example.com", password=PASSWORD, role=1,
             organization=cls.org_b.id,
         )
-        cls.key_a = OrgAPIKey.objects.create(
-            api_key="key-for-org-a",
-            name="test",
-            created_by=cls.user_a,
-            organization=cls.org_a,
-        )
+        cls.key_a, cls.raw_key_a = create_api_key(user=cls.user_a, name="test")
         cls.project_a = ProjectDb.objects.create(
             project_name="a-secret-project", project_disc="", organization=cls.org_a
         )
@@ -110,14 +105,14 @@ class ApiKeyIsolationTest(TestCase):
             "/api/v1/project-create/",
             data={"project_name": "attempted-cross-tenant", "project_disc": "x"},
             content_type="application/json",
-            HTTP_X_API_KEY=self.key_a.api_key,
+            HTTP_X_API_KEY=self.raw_key_a,
         )
         self.assertEqual(response.status_code, 403)
 
     def test_api_key_authenticates_key_owner(self):
         client = Client()
         response = client.get(
-            "/api/v1/project-list/", HTTP_X_API_KEY=self.key_a.api_key
+            "/api/v1/project-list/", HTTP_X_API_KEY=self.raw_key_a
         )
         self.assertEqual(response.status_code, 200)
         payload = response.json()
@@ -129,6 +124,6 @@ class ApiKeyIsolationTest(TestCase):
         self.key_a.save(update_fields=["is_active"])
         client = Client()
         response = client.get(
-            "/api/v1/project-list/", HTTP_X_API_KEY=self.key_a.api_key
+            "/api/v1/project-list/", HTTP_X_API_KEY=self.raw_key_a
         )
         self.assertEqual(response.status_code, 403)

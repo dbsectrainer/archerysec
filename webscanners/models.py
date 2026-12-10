@@ -55,7 +55,7 @@ class WebScansDb(models.Model):
     total_dup = models.TextField(blank=True, null=True)
     scanner = models.TextField(blank=True, null=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True)
-    created_time = models.DateTimeField(auto_now=True, blank=True)
+    created_time = models.DateTimeField(auto_now_add=True, blank=True)
     created_by = models.ForeignKey(
         UserProfile,
         on_delete=models.SET_NULL,
@@ -105,7 +105,7 @@ class WebScanResultsDb(models.Model):
     scanner = models.TextField(editable=False)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -154,7 +154,7 @@ class web_scan_db(models.Model):
     info_vuln = models.IntegerField(blank=True)
     scanner = models.TextField(blank=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -179,7 +179,7 @@ class email_config_db(models.Model):
     email_message = models.TextField(blank=True)
     email_id_to = models.EmailField(blank=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -208,7 +208,7 @@ class task_schedule_db(models.Model):
     scanner = models.TextField(blank=True, null=True)
     periodic_task = models.TextField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -235,7 +235,7 @@ class burp_issue_definitions(models.Model):
     vulnerability_classifications = models.TextField(blank=True, null=True)
     name = models.TextField(blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(

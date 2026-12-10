@@ -37,6 +37,7 @@ from rest_framework.views import APIView
 from selenium import webdriver
 
 from archerysettings.models import EmailDb, SettingsDb, ZapSettingsDb
+from common.audit import audit_request
 from common.scan_targets import validate_targets
 from common.validation import UnsafeTarget
 from projects.models import ProjectDb
@@ -477,6 +478,13 @@ class ZapSettingUpdate(APIView):
             organization=request.user.organization,
         )
         save_zap_data.save()
+        audit_request(
+            request,
+            "settings.updated",
+            object_type="settings",
+            object_id=setting_id,
+            metadata={"scanner": "Zap"},
+        )
 
         save_data = ZapSettingsDb(
             setting_id=setting_id,

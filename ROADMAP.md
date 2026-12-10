@@ -2,7 +2,7 @@
 
 > **Status:** Draft for maintainer sign-off
 >
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-10 (v0.3: checkboxes reconciled with a code review)
 >
 > **Strategy:** Batteries-included, multi-tenant vulnerability orchestration and management
 >
@@ -169,12 +169,12 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 **Deliverables**
 
-- [x] Reproducible development environment (Python 3.12 preferred, 3.11 fallback), lockfile, `.env.example`.
-- [x] Run the full test suite and publish a baseline report: pass/fail/skip, duration, network-dependent and flaky tests.
+- [x] Reproducible development environment (Python 3.12 required; 3.11 is no longer supported), lockfile, `.env.example`.
+- [x] Run the full test suite and publish a baseline report: pass/fail/skip, duration, network-dependent and flaky tests. _(Measured on the modernized stack, not the original 2.0.6 environment; no skip or coverage figures.)_
 - [x] Run `pip-audit`, `python manage.py check --deploy`, Docker build, and startup timing.
-- [x] Triage all 33 open issues: label security, close stale items, assign milestones.
+- [ ] Triage all 33 open issues: label security, close stale items, assign milestones. _(Proposal in `docs/roadmap/issue-triage.md`; not applied on GitHub, which needs upstream write access.)_
 - [x] Write ADRs for positioning, tenancy model, supported scanners, deprecations, and frontend approach.
-- [x] Governance inventory: maintainers, GitHub org, domain, Docker Hub, PyPI, social accounts, trademark status.
+- [x] Governance inventory: maintainers, GitHub org, domain, Docker Hub, PyPI, social accounts, trademark status. _(Inventory done; the maintainer roster and several ownership items are still marked unverified.)_
 - [ ] Recruit 5 design partners (MSSPs and lean product-security teams) and interview at least three to test the wedge before the 3.0 architecture is committed.
 - [ ] Create GitHub Projects, labels, and milestone definitions.
 
@@ -191,10 +191,10 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 
 **Goal:** Close the known cross-tenant leak and the worst default settings now, on the current Django 4.2 codebase. These fixes must not wait ten weeks behind the platform upgrade.
 
-- [x] Fix [#676](https://github.com/archerysec/archerysec/issues/676) and add two-organization regression tests for every scan-result endpoint.
+- [x] Fix [#676](https://github.com/archerysec/archerysec/issues/676) and add two-organization regression tests for every scan-result endpoint. _(The Burp/Arachni export views, organization management and scanner-settings leaks were found later and fixed in the review follow-up. The fix lives on the 2.1/3.0-beta tree; there is no 2.0.x branch yet.)_
 - [x] Remove the debug toolbar from base settings and middleware.
 - [x] Refuse to start without an explicit `SECRET_KEY`; restrict `ALLOWED_HOSTS`; replace CORS-allow-all with an allowlist.
-- [x] Run tests on every pull request (Python 3.10/3.11, matching the current pins).
+- [x] Run tests on every pull request. _(Implemented on Python 3.12, which is what the tree now requires.)_
 - [ ] Publish 2.0.7 with a security advisory.
 
 ---
@@ -208,15 +208,16 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 - [x] Upgrade to Django 5.2 LTS, DRF 3.16, Python 3.12, and PostgreSQL 16.
 - [x] Replace `django-background-tasks` with Celery + Redis; add Celery Beat; migrate scheduled tasks.
 - [x] Replace CoreAPI/`include_docs_urls` with drf-spectacular and publish an OpenAPI 3 schema.
-- [x] Replace abandoned dependencies (`django-easy-pdf`, `xhtml2pdf`, `jsonfield`, `django-s3-storage`, `PyPDF2`/`PyPDF3`, `django-cryptography`, `openvas-lib` Git dependency).
+- [x] Replace abandoned dependencies (`django-easy-pdf`, `xhtml2pdf`, `django-s3-storage`, `PyPDF2`/`PyPDF3`, `django-cryptography`). `jsonfield` remains only as a transitive dependency of `django-notifications-hq`.
+- [ ] Replace the `openvas-lib` Git dependency. _(Still pinned for the legacy OMP plugin; retires with the Greenbone/GMP runner in Phase 3. See ADR 0004.)_
 - [x] Move to `uv` or current Poetry; commit lockfile; generate an SBOM.
-- [x] Publish signed container images with pinned base images.
+- [ ] Publish signed container images with pinned base images. _(`release.yml` signs keylessly with cosign but has not run on a tag; base images are tag-pinned, not digest-pinned.)_
 
 **Security and trust**
 
 - [x] Building on the 2.0.7 fix for #676, introduce organization-scoped managers/querysets.
-- [x] Inventory all 132 `APIView` classes and add object-level permissions.
-- [x] Add two-organization regression tests for every read and write endpoint.
+- [x] Inventory all `APIView` classes (145 APIView/ViewSet classes) and add object-level authorization. _(Implemented as role permissions plus per-view organization-scoped querysets; there are no DRF `has_object_permission` classes.)_
+- [ ] Add two-organization regression tests for every read and write endpoint. _(Broad coverage in `tests/test_tenant_isolation*.py` and `findings/tests`; CI/CD policy endpoints and some dashboards are still untested.)_
 - [x] Encrypt Jira, OpenVAS, Burp, and ZAP credentials; migrate existing data.
 - [x] Hash API keys; add scopes, expiry, and rotation; migrate existing keys.
 - [x] Enable secure cookies, HSTS, and SSL redirect (the other default-setting fixes ship in 2.0.7).
@@ -227,7 +228,7 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 - [x] Extend the 2.0.7 PR workflow to Python 3.12 with Ruff, migration check, Docker build, `pip-audit`, and CodeQL.
 - [x] Dependabot, release workflow, changelog, and version tagging.
 - [x] Multi-stage Docker image: non-root, healthcheck, no `makemigrations` at boot, PostgreSQL 16, Redis, split web/worker.
-- [x] Production Compose profile.
+- [x] Production Compose stack. _(A single `docker-compose.yml` running `settings.production`; no separate profile.)_
 - [x] Backup/restore documentation and upgrade guide.
 
 **Documentation**
@@ -269,24 +270,24 @@ Weeks are relative to the kickoff date, not calendar dates. Calendar dates shoul
 - [x] Add indexes and unique constraints on public IDs, `scan_id`, and fingerprints.
 - [x] Fix `created_time = auto_now`; use `auto_now_add` where appropriate.
 - [x] Migrate and backfill legacy web/network/static/cloud/pentest/compliance data with dry runs and a rollback plan.
-- [x] Keep compatibility views for old URLs during the transition.
+- [ ] Keep compatibility views for old URLs during the transition. _(Old URLs and legacy tables still work, but the legacy UI and upload path do not read the canonical model; no compatibility layer exists.)_
 
 **Importer SDK v2**
 
 - [x] Declarative parser metadata: name, file types, version, supported severities, documentation URL.
 - [x] Pure `parse(payload, context) -> Iterable[FindingDTO]` functions with no Django globals or `request` objects.
 - [x] SARIF importer as the reference implementation.
-- [x] Top 20 tools supported, including ZAP, Trivy, Semgrep, Gitleaks, Bandit, Checkov, dependency-check, Grype, npm audit, and GitLab SAST/SCA.
+- [x] Top 20 tools supported, including ZAP, Trivy, Semgrep, Gitleaks, Bandit, Checkov, dependency-check, Grype, npm audit, and GitLab SAST/SCA. _(21 importers; 10 have real-world fixtures, the rest synthetic.)_
 - [x] Golden fixtures checked into the repository; no network-dependent tests.
 - [x] `archerysec import --dry-run` CLI with a conformance report.
-- [x] Raw report archive (S3/MinIO) for re-parsing and audit.
-- [x] Thread-safety tests for concurrent imports.
+- [x] Raw report archive for re-parsing and audit. _(Local storage is tested; S3/MinIO is configurable but untested.)_
+- [ ] Thread-safety tests for concurrent imports. _(Parsers are tested concurrently; concurrent database imports are not. Uniqueness is enforced by constraints.)_
 
 **Lifecycle and triage**
 
 - [x] Reimport and dedupe: repeated scans update the same finding instead of duplicating it.
 - [x] Status model: open, confirmed, false positive, risk accepted, fixed, duplicate, out of scope.
-- [x] Bulk triage, notes, assignment, tags, and saved filters.
+- [ ] Bulk triage, notes, assignment, tags, and saved filters. _(Bulk status, notes and saved filters exist; assignment and tags are single-finding only, and saved filters are stored but not applied server-side.)_
 - [x] SLA fields and severity normalization (Critical/High/Medium/Low/Info).
 - [x] Risk acceptance with owner, justification, and expiry.
 
@@ -590,6 +591,8 @@ The roadmap is conditional. Each gate must be passed explicitly; a missed gate t
 
 ## 15. Immediate backlog
 
+_Historical: this list predates the phase checklists above, which are the source of truth. See [EXECUTION-STATUS.md](docs/roadmap/EXECUTION-STATUS.md) for current state._
+
 These are the first tickets for act mode. They are ordered by risk, not by feature value.
 
 - [ ] **1. (2.0.7) Fix #676 and add a two-organization regression test for every scan-result endpoint.**
@@ -694,3 +697,4 @@ These are the first tickets for act mode. They are ordered by risk, not by featu
 | ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0.1     | 2026-12-10 | Initial draft based on the repository review and competitive assessment.                                                                                                                                                                                                   |
 | 0.2     | 2026-12-10 | Review revisions: 2.0.7 security patch; committed (2.0.7 + 2.1) vs conditional (3.0) plan; phase scope cuts (UI shell to Phase 3, SCIM to 3.1, AI triage after GA, Jira-only two-way sync); scanner-runner security design; Greenbone over GMP; corrected baseline counts. |
+| 0.3     | 2026-12-10 | Reconciled Phase 0–2 checkboxes with a code review: unchecked overclaimed items (issue triage, openvas-lib, signed/pinned images, compatibility views, thread-safety, assignment/tags), annotated partial ones, and recorded the follow-up cross-tenant fixes. |

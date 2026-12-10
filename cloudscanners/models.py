@@ -49,7 +49,7 @@ class CloudScansDb(models.Model):
     scanner = models.CharField(max_length=256, null=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -100,7 +100,7 @@ class CloudScansResultsDb(models.Model):
     note = models.TextField(null=True, blank=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(

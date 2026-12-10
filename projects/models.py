@@ -71,7 +71,7 @@ class ProjectDb(models.Model):
     low_cloud = models.IntegerField(blank=True, null=True)
 
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -108,7 +108,7 @@ class ProjectScanDb(models.Model):
     date_time = models.DateTimeField(null=True)
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(
@@ -154,7 +154,7 @@ class MonthDb(models.Model):
     )
     updated_time = models.DateTimeField(auto_now=True, blank=True, null=True)
     created_time = models.DateTimeField(
-        auto_now=True,
+        auto_now_add=True,
         blank=True,
     )
     created_by = models.ForeignKey(

@@ -37,6 +37,7 @@ from rest_framework.views import APIView
 import PyArachniapi
 from archerysettings.models import ArachniSettingsDb, SettingsDb
 from jiraticketing.models import jirasetting
+from common.audit import audit_request
 from common.scan_targets import validate_targets
 from common.validation import UnsafeTarget
 from projects.models import ProjectDb
@@ -376,6 +377,13 @@ class ArachniSettingUpdate(APIView):
             organization=request.user.organization,
         )
         setting_dat.save()
+        audit_request(
+            request,
+            "settings.updated",
+            object_type="settings",
+            object_id=setting_id,
+            metadata={"scanner": "Arachni"},
+        )
 
         save_data = ArachniSettingsDb(
             arachni_url=arachnihost,

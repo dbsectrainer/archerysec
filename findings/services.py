@@ -98,6 +98,19 @@ def _sla_due(severity):
     return timezone.now() + timedelta(days=days) if days else None
 
 
+def _sla_is_automatic(finding):
+    """True if ``sla_due`` was derived from severity rather than set by a user."""
+    old_days = SLA_DAYS.get(finding.severity)
+    if finding.sla_due is None:
+        # No SLA applied for info/unknown severities; a cleared SLA on a
+        # severity that has one is a deliberate choice and is preserved.
+        return old_days is None
+    if old_days is None:
+        return False
+    expected = timedelta(days=old_days)
+    return abs((finding.sla_due - finding.first_seen) - expected) < timedelta(minutes=5)
+
+
 def _archive_raw_report(organization, job, file_name, payload):
     safe_name = os.path.basename(file_name or "report.bin") or "report.bin"
     path = f"raw_reports/{organization.pk}/{job.public_id}/{safe_name}"
@@ -311,6 +324,14 @@ def import_report(
                     if SEVERITY_ORDER.get(severity, 0) > SEVERITY_ORDER.get(
                         finding.severity, 0
                     ):
+                        if _sla_is_automatic(finding):
+                            new_days = SLA_DAYS.get(severity)
+                            finding.sla_due = (
+                                finding.first_seen + timedelta(days=new_days)
+                                if new_days
+                                else None
+                            )
+                            update_fields.append("sla_due")
                         finding.severity = severity
                         update_fields.append("severity")
                     if cvss is not None and finding.cvss_score is None:
@@ -490,8 +511,15 @@ def add_note(finding, body, *, author=None):
 def risk_accept(finding, *, actor, reason, until=None, note=""):
     if not reason or not str(reason).strip():
         raise ValueError("risk-acceptance reason is required")
-    if until is not None and until <= timezone.now():
-        raise ValueError("risk acceptance expiry must be in the future")
+    if until is not None:
+        # Match the project's datetime convention (USE_TZ=False stores naive
+        # values), so ISO-8601 input with an offset does not raise TypeError.
+        if timezone.is_aware(until) and not settings.USE_TZ:
+            until = timezone.make_naive(until)
+        elif timezone.is_naive(until) and settings.USE_TZ:
+            until = timezone.make_aware(until)
+        if until <= timezone.now():
+            raise ValueError("risk acceptance expiry must be in the future")
     with transaction.atomic():
         finding.risk_accepted_by = _actor(actor)
         finding.risk_accepted_until = until

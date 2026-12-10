@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from findings.models import Severity
+from findings.severity_levels import Severity
 
 _ALIASES = {
     "critical": Severity.CRITICAL,

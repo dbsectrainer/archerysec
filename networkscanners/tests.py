@@ -16,7 +16,7 @@
 
 import logging
 
-import requests
+from tests.sample_reports import sample_report
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 
@@ -118,9 +118,9 @@ class NetworkScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Openvas/openvas.xml"
+        file_path = "Openvas/openvas.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.xml",
@@ -189,9 +189,9 @@ class NetworkScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Openvas/openvas.xml"
+        file_path = "Openvas/openvas.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.xml",
@@ -333,9 +333,9 @@ class NetworkScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Openvas/openvas.xml"
+        file_path = "Openvas/openvas.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.xml",
@@ -410,9 +410,9 @@ class NetworkScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Openvas/openvas.xml"
+        file_path = "Openvas/openvas.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.xml",
@@ -454,9 +454,9 @@ class NetworkScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Openvas/openvas.xml"
+        file_path = "Openvas/openvas.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.xml",
@@ -511,9 +511,9 @@ class NetworkScanTest(TestCase):
             ProjectDb.objects.filter(project_name="name").values("uu_id").get()["uu_id"]
         )
 
-        file_path = "https://raw.githubusercontent.com/archerysec/report-sample/main/Openvas/openvas.xml"
+        file_path = "Openvas/openvas.xml"
 
-        response = requests.get(file_path)
+        response = sample_report(file_path)
 
         file_n = SimpleUploadedFile(
             name="test.xml",

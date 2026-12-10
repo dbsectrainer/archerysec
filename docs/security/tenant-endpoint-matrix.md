@@ -1,6 +1,7 @@
 # Tenant-isolation test matrix
 
-Every row below is exercised by `tests/test_tenant_isolation.py` with two
+Every row below is exercised by `tests/test_tenant_isolation.py`,
+`tests/test_tenant_isolation_settings.py` or `findings/tests/` with two
 organizations and an administrator in each. "Covered" means a foreign-tenant
 read/delete is asserted not to leak; "gap" is tracked for a later pass.
 
@@ -32,6 +33,13 @@ read/delete is asserted not to leak; "gap" is tracked for a later pass.
 | Scan schedules                             | ✅   | ✅           | Schedule rows/beat entries are organization-scoped (`tests/test_scheduling.py`)                                               |
 | API v2 import + engagement                 | —    | ✅           | Foreign engagement is rejected                                                                                                |
 | Exports (CSV/JSON/YAML)                    | —    | ✅           | Compliance exports and dashboard project export reject foreign scans/projects                                                 |
+| Burp/Arachni result export                 | —    | ✅           | `tests/test_tenant_isolation_settings.py`; foreign scan ids return no rows                                                   |
+| Organization list/add/edit                 | ✅   | ✅           | Superuser only; a tenant Admin gets 403 and nothing changes                                                                   |
+| Scanner settings save/load helpers         | ✅   | ✅           | Saving never deletes another tenant's rows; OpenVAS saved under the caller's organization; loading ignores foreign credentials |
+| Settings-page email notification           | —    | ✅           | Recipient comes only from the caller's organization                                                                           |
+| API v2 transition/notes/risk-accept/bulk   | ✅   | ✅           | `findings/tests/test_lifecycle_and_isolation.py`; foreign ids 404 / `changed: 0`                                              |
+| API v2 asset/engagement detail, saved filters | ✅ | ✅           | Foreign detail 404; shared filters do not cross organizations                                                                 |
+| Scheduled scans                            | —    | ✅           | Blocked targets are refused and audited (`tests/test_scheduled_scan_guard.py`)                                                |
 | Dashboard aggregates                       | ✅   | ✅           | `trend_update` is organization-scoped and no longer iterates all projects                                                     |
 
 ## Reproduce
@@ -41,5 +49,7 @@ DJANGO_SETTINGS_MODULE=archerysecurity.settings.test \
   uv run python manage.py test tests.test_tenant_isolation
 ```
 
-The suite is part of the full run (205 tests) and executes in CI on SQLite and
-PostgreSQL 16.
+The suite is part of the full run and executes in CI on SQLite and PostgreSQL 16.
+
+**Known gaps:** CI/CD policy endpoints and some dashboard views have no two-org
+tests yet.
